@@ -15,7 +15,7 @@ version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.pli
 codesign --verify --strict "$app"
 
 # dmgbuild writes the window layout directly, so this also works on a build machine with no Finder.
-[ -x build/venv/bin/dmgbuild ] || { python3 -m venv build/venv && build/venv/bin/pip install -q -r Scripts/dmg/requirements.txt; }
+[ -x build/venv/bin/dmgbuild ] || { python3 -m venv build/venv && build/venv/bin/pip install -q --disable-pip-version-check -r Scripts/dmg/requirements.txt; }
 swift Scripts/dmg/make-background.swift build/dmg
 dmg="build/$name-$version.dmg"
 rm -f "$dmg"
