@@ -55,7 +55,10 @@ final class SystemEffects: ActionEffects {
         return flags
     }
 
-    private func post(_ event: CGEvent?) throws {
+    /// The Mac can lock halfway through a text or shortcut, and the rest must not reach the lock screen.
+    /// Releases always go through, so nothing is left held down.
+    private func post(_ event: CGEvent?, isRelease: Bool = false, allowsLocked: Bool = false) throws {
+        guard isRelease || allowsLocked || Self.sessionState() == .active else { throw CancellationError() }
         guard let event else { throw ActionFailure("macOS couldn't create the key press") }
         event.setIntegerValueField(.eventSourceUserData, value: MouseButtonBlocker.ownEvent)
         event.post(tap: .cghidEventTap)
@@ -65,7 +68,7 @@ final class SystemEffects: ActionEffects {
         for down in [true, false] {
             let event = CGEvent(keyboardEventSource: CGEventSource(stateID: .hidSystemState), virtualKey: code, keyDown: down)
             event?.flags = flags
-            try post(event)
+            try post(event, isRelease: !down)
             try await wait(0.01)
         }
     }
@@ -82,7 +85,7 @@ final class SystemEffects: ActionEffects {
                 // A modifier on its own is a change of flags, not a key press.
                 event?.type = .flagsChanged
                 event?.flags = down ? held : []
-                try post(event)
+                try post(event, isRelease: !down)
                 try await wait(0.03)
             }
             try await wait(0.06)
@@ -100,7 +103,7 @@ final class SystemEffects: ActionEffects {
                     let event = CGEvent(keyboardEventSource: CGEventSource(stateID: .hidSystemState), virtualKey: 0, keyDown: down)
                     event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
                     event?.flags = []
-                    try post(event)
+                    try post(event, isRelease: !down)
                 }
                 try await wait(0.004)
             }
@@ -118,7 +121,7 @@ final class SystemEffects: ActionEffects {
             for type in [down, up] {
                 let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: position, mouseButton: number)
                 event?.setIntegerValueField(.mouseEventClickState, value: Int64(click))
-                try post(event)
+                try post(event, isRelease: type == up)
                 try await wait(0.02)
             }
         }
@@ -164,7 +167,7 @@ final class SystemEffects: ActionEffects {
         for state in [0xA, 0xB] {
             let event = NSEvent.otherEvent(with: .systemDefined, location: .zero, modifierFlags: .init(rawValue: UInt(state << 8)), timestamp: 0,
                                            windowNumber: 0, context: nil, subtype: 8, data1: code << 16 | state << 8, data2: -1)
-            try post(event?.cgEvent)
+            try post(event?.cgEvent, allowsLocked: true)
         }
     }
 

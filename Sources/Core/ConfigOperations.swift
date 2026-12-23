@@ -93,7 +93,8 @@ public struct ImportCandidate: Sendable, Equatable {
     public func review(saved: [SavedDevice] = [], connected: [(name: String, hardware: HardwareID)] = []) -> [ReviewItem] {
         configurations.flatMap { configuration in
             configuration.mappings.flatMap { mapping in
-                mapping.action.flattened.map { action in
+                // An empty sequence does nothing, but can still stop the key's usual job, so it is listed too.
+                (mapping.action.flattened.isEmpty ? [.nothing] : mapping.action.flattened).map { action in
                     ReviewItem(configuration: configuration.name, device: label(mapping.device, saved: saved, connected: connected), mapping: mapping, action: action)
                 }
             }

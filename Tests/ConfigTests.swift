@@ -177,6 +177,14 @@ struct ConfigurationManagementTests {
         #expect(review.filter { $0.risk == .high }.map(\.detail) == ["Press ⇧⌘4", "echo hi"])
     }
 
+    @Test func reviewListsEveryMapping() throws {
+        var candidate = try Config.readImport(sample)
+        candidate.configurations[0].mappings[0].action = .sequence([.sequence([])])
+        let review = candidate.review()
+        for mapping in candidate.configurations.flatMap(\.mappings) { #expect(review.contains { $0.mapping == mapping }) }
+        #expect(review[0].action == .nothing)
+    }
+
     @Test func reviewRatesIndirectWaysToRunCode() {
         func risk(_ action: KeyAction, inside whole: KeyAction? = nil) -> ReviewItem.Risk {
             ReviewItem(configuration: "", device: "", mapping: Mapping(id: "a", device: "d", key: KeyID("keyboard.f5")!, name: "a", action: whole ?? action), action: action).risk
