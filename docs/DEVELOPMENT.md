@@ -1,0 +1,108 @@
+# Development
+
+## Set up
+
+You need macOS 26 or later, Xcode 27.3 or later, and XcodeGen (`brew install xcodegen`). `dmg.sh` also needs Python 3.
+
+```sh
+git clone https://github.com/slavikme/customize-keys.git
+cd customize-keys
+Scripts/check.sh
+```
+
+The Xcode project isn't in git. `project.yml` describes it, and the scripts generate it. To work in Xcode:
+
+```sh
+xcodegen generate && open CustomizeKeys.xcodeproj
+```
+
+Run `xcodegen generate` again after adding, moving or deleting files. The scripts use
+`/Applications/Xcode.app` unless you set `DEVELOPER_DIR`.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `Scripts/check.sh` | Builds, runs the tests, and draws every screen into `build/screenshots` |
+| `Scripts/install.sh` | Builds a release and copies it to `~/Applications`. Quit the app first |
+| `Scripts/screenshots.sh` | Copies the README's screens from `build/screenshots` into `docs/screenshots` |
+| `Scripts/dmg.sh` | Builds the disk image for a release in `build/` |
+| `swift Scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset` | Redraws the app icon |
+
+## Sign it, so permissions stick
+
+macOS ties permissions to an app's signature. Without an identity the app is signed ad hoc, and macOS
+forgets its permissions after every build. A free Apple Development certificate, made in Xcode's account
+settings, fixes that. Create `Signing.local.xcconfig`, which git ignores:
+
+```
+CODE_SIGN_IDENTITY = <hash from: security find-identity -v -p codesigning>
+DEVELOPMENT_TEAM = <your team ID>
+```
+
+If you also use the released app, change `APP_BUNDLE_ID` and `APP_CONFIG_FOLDER` in `Branding.xcconfig`
+while you work, so the two don't share permissions or a config file. Don't commit that change.
+
+## Test
+
+The tests cover `Sources/Core`: reading and saving config, live reload, imports, key matching, gestures,
+Razer packets, permission states and running actions. Actions run against `FakeEffects`, so no test
+opens an app or presses a key.
+
+The tests can't cover hardware or permissions. If you change those parts, check them by hand:
+
+- [ ] Input Monitoring: grant it, take it away, and see the app notice both.
+- [ ] A shortcut, typed text and a click reach another app.
+- [ ] A key with "Stop the key's usual job" does only its new job, and is normal again after you quit.
+- [ ] Unplugging and reconnecting a device, and sleeping and waking the Mac.
+- [ ] Locking the Mac: only media keys act, and you can type your password.
+- [ ] For a Razer keyboard: special keys work, and return to normal when you pause or quit.
+
+### Screens
+
+Debug builds can draw every screen off screen from sample data, with no permissions and without touching
+your config. `check.sh` does this in light and dark. Add new screens to `Sources/App/ScreenRenderer.swift`.
+
+## Debug
+
+- `~/.config/customize-keys/status.json` shows what the app thinks: config state, devices and permissions.
+- `CustomizeKeys.app/Contents/MacOS/CustomizeKeys --probe-permissions` prints the state of Input Monitoring,
+  then of control.
+- If keys stay blocked after a crash, open the app again. It restores them from `blocked-keys.json`.
+  Unplugging the device or restarting the Mac also clears them.
+
+## Add an action
+
+The compiler points you to most of these, because the switches have no default case:
+
+1. `Sources/Core/Action.swift`: the case, its `Kind`, its summary, and any permission or capability it needs.
+2. `Sources/Core/ConfigCoding.swift`: reading and writing it.
+3. `Sources/Core/ActionRunner.swift`: a method on `ActionEffects`, and the call to it.
+4. `Sources/App/Services/SystemEffects.swift`: what really happens.
+5. `Sources/Core/ConfigOperations.swift`: its `risk` and `detail` in an import review. Rate it high if it
+   could lead to code running. **The compiler won't remind you of this one.**
+6. `Sources/App/Views/Components.swift` and `ActionEditor.swift`: its title, hint, symbol and fields.
+7. `Schema/config.schema.json`, `Schema/AI-GUIDE.md` and `docs/CONFIG.md`.
+8. `Tests`: a round trip in `ConfigTests.swift`, and a run in `InputTests.swift`.
+
+## Rename the app
+
+Edit `Branding.xcconfig`. It sets the name, bundle ID and config folder. The project, scheme and docs keep
+the old name, and a new bundle ID needs its permissions granted again.
+
+## Release
+
+For maintainers:
+
+1. Set `MARKETING_VERSION` and raise `CURRENT_PROJECT_VERSION` in `project.yml`.
+2. In `CHANGELOG.md`, move "Unreleased" under the new version and date, and update the links at the end.
+3. Update the README's screens if they changed: `Scripts/check.sh && Scripts/screenshots.sh`.
+4. Try the disk image: `Scripts/dmg.sh`, then open the file and check the window.
+5. Merge to `main`, then push a tag: `git tag v1.2.3 && git push origin v1.2.3`.
+
+The tag starts the [release workflow](../.github/workflows/release.yml). It runs the tests, checks that the
+tag matches the version, builds the disk image, records where it was built, and publishes the release with
+that version's notes.
+
+Releases are signed ad hoc and not notarized. With a paid Apple developer account, sign with a Developer ID
+and notarize in `dmg.sh`. People could then skip **Open Anyway**, and keep their permissions after updates.

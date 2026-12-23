@@ -1,0 +1,121 @@
+#if DEBUG
+import AppKit
+import KeysCore
+import SwiftUI
+
+/// Draws every screen to a PNG with sample data. Needs no screen recording permission, and
+/// touches no device or real config file.
+enum ScreenRenderer {
+    /// Never shown, but draws its controls as the front window would.
+    private final class FrontWindow: NSWindow {
+        override var isKeyWindow: Bool { true }
+        override var isMainWindow: Bool { true }
+        // AppKit's own controls ask these private questions. This file is left out of release builds.
+        @objc func _hasActiveAppearance() -> Bool { true }
+        @objc func _hasKeyAppearance() -> Bool { true }
+        @objc func hasKeyAppearance() -> Bool { true }
+        @objc func _hasActiveControls() -> Bool { true }
+    }
+
+    static func render(to folder: URL, only: String?) {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for (scheme, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] where only == nil || only == scheme {
+            NSApp.appearance = NSAppearance(named: appearance)
+            for (name, size, view) in screens() { save(view, size: size, appearance: appearance, to: folder.appending(path: "\(name)-\(scheme).png")) }
+        }
+    }
+
+    private static func save(_ view: AnyView, size: CGSize?, appearance: NSAppearance.Name, to url: URL) {
+        let host = NSHostingView(rootView: view.environment(\.appearsActive, true))
+        host.frame.size = size ?? host.fittingSize
+        let window = FrontWindow(contentRect: host.frame, styleMask: size == nil ? [.borderless] : [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: appearance)
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.contentView = host
+        // Let SwiftUI run its first updates.
+        for _ in 0..<6 { RunLoop.main.run(until: .now + 0.05); host.layoutSubtreeIfNeeded() }
+        guard let image = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        host.cacheDisplay(in: host.bounds, to: image)
+        try? image.representation(using: .png, properties: [:])?.write(to: url)
+    }
+
+    private static func screens() -> [(String, CGSize?, AnyView)] {
+        let window = CGSize(width: 1020, height: 700)
+        func main(_ page: Page = .keys, _ change: (AppModel) -> Void = { _ in }) -> AnyView {
+            let model = sample(); model.page = page; change(model)
+            return AnyView(MainView(model: model))
+        }
+        func onboarding(_ step: OnboardingStep, _ permissions: PermissionReading = .init()) -> AnyView {
+            AnyView(OnboardingView(model: sample(permissions: permissions), step: step).frame(minWidth: 900, minHeight: 600).tint(Theme.violet).background(Theme.page))
+        }
+        let ready = PermissionReading(inputMonitoring: .granted, control: .granted)
+        func editor(_ draft: MappingDraft, permissions: PermissionReading = ready, capturing: Bool = false) -> AnyView { AnyView(MappingEditor(model: sample(permissions: permissions), draft: draft)) }
+        var choosing = MappingDraft()
+        choosing.key = KeyID("razer.m3"); choosing.deviceID = "razer"; choosing.name = "M3"
+        let mappings = config.configurations[0].mappings
+        let shared = ImportCandidate(configurations: [Configuration(id: "shared", name: "Editing", mappings: [
+            Mapping(id: "m1", device: "shared", key: KeyID("razer.m1")!, name: "Export", action: .runCommand("~/bin/export-video --quality high")),
+            Mapping(id: "m2", device: "shared", key: KeyID("razer.m2")!, name: "Browser", action: .openApp(app: "com.apple.Safari", hideIfActive: false)),
+            Mapping(id: "wheel", device: "shared", key: KeyID("wheel.down")!, name: "Notes", action: .openURL("https://example.com")),
+            Mapping(id: "next", device: "shared", key: KeyID("razer.next")!, name: "Next Track", action: .media(.next)),
+        ])], devices: [SavedDevice(id: "shared", name: "Studio keyboard", match: DeviceMatch(product: "Desk keyboard"))])
+
+        return [
+            ("01-onboarding-welcome", window, onboarding(.welcome)), ("02-onboarding-input-monitoring", window, onboarding(.inputMonitoring)),
+            ("03-onboarding-control", window, onboarding(.control, .init(inputMonitoring: .granted, control: .partial))),
+            ("04-onboarding-finish", window, onboarding(.finish, ready)),
+            ("05-keys", window, main()), ("06-keys-empty", window, main { $0.selectedDeviceID = "hw:pad" }),
+            ("07-keys-problems", window, main { $0.loadPreview(config, devices: devices, permissions: .init(inputMonitoring: .granted, control: .missing),
+                problem: ConfigError(path: "configurations[0].mappings[2].action.type", message: "“opnApp” is not one of: openApp, openFile, openURL")) }),
+            ("08-add-key-listening", nil, editor(MappingDraft())), ("09-add-key-choose-action", nil, editor(choosing)),
+            ("10-edit-sequence", nil, editor(MappingDraft(mappings[3]))), ("11-edit-shortcut-needs-permission", nil, editor(MappingDraft(mappings[1]), permissions: .init(inputMonitoring: .granted))),
+            ("12-edit-mouse-button", nil, editor(MappingDraft(mappings[5]))),
+            ("13-configurations", window, main(.configurations)),
+            ("14-import-review", nil, AnyView(ImportReview(model: sample(), pending: .init(source: "Editing.json", candidate: shared)).tint(Theme.violet))),
+            ("15-settings", window, main(.settings)), ("16-help", window, main(.help)),
+            ("17-menu-bar", nil, AnyView(MenuBarView(model: sample()) { _ in })),
+            ("18-menu-bar-problems", nil, AnyView(MenuBarView(model: sample(permissions: .init(inputMonitoring: .missing, control: .needsRelaunch))) { _ in })),
+            ("19-permission-helper", nil, AnyView(PermissionHelper(permission: .control) {})), ("20-toast", nil, AnyView(Toast(text: "Work", symbol: "square.stack.3d.up.fill"))),
+            ("21-menu-bar-icon", nil, AnyView(HStack(spacing: 20) { ForEach([false, true], id: \.self) { Image(nsImage: AppDelegate.statusImage(hasIssue: $0)) } }.padding().background(Theme.page).scaleEffect(1))),
+        ]
+    }
+
+    private static func sample(permissions: PermissionReading = .init(inputMonitoring: .granted, control: .granted)) -> AppModel {
+        let model = AppModel(folder: FileManager.default.temporaryDirectory.appending(path: "customize-keys-preview"), isPreview: true)
+        // Slightly in the future, so the glow is at full strength when drawn.
+        model.loadPreview(config, devices: devices, permissions: permissions, activity: ["mouse": .now + 0.2],
+                          lastTrigger: Trigger(name: "M2", summary: "Open Safari", date: .now))
+        model.selectedDeviceID = "razer"
+        return model
+    }
+
+    private static let devices: [DeviceItem] = {
+        @MainActor func item(_ id: String, _ name: String, _ product: String, _ kind: DeviceKind, saved: Bool = true, vendor: VendorState? = nil) -> DeviceItem {
+            let connected = ConnectedDevice(id: id, hardware: HardwareID(vendorID: 1, productID: 1, product: product), kind: kind, transport: "USB", location: 1, vendorState: vendor)
+            return DeviceItem(id: id, name: name, kind: kind, connected: connected, saved: saved ? config.devices.first { $0.id == id } : nil)
+        }
+        return [item("razer", "Desk keyboard", "Razer BlackWidow V4 Low-Profile HyperSpeed", .keyboard, vendor: .active), item("mouse", "MX Master", "MX Master", .mouse),
+                item("hw:pad", "USB Keypad", "USB Keypad", .keypad, saved: false), item("hw:mac", "Apple Internal Keyboard / Trackpad", "Apple Internal Keyboard / Trackpad", .keyboard, saved: false),
+                DeviceItem(id: "pedal", name: "Foot pedal", kind: .other, connected: nil, saved: config.devices.last)]
+    }()
+
+    private static let config: Config = {
+        var config = Config(devices: [("razer", "Desk keyboard"), ("mouse", "MX Master"), ("pedal", "Foot pedal")].map { SavedDevice(id: $0, name: $1, match: DeviceMatch(product: $1)) })
+        func key(_ id: String, _ key: String, _ name: String, _ action: KeyAction, gesture: KeysCore.Gesture = .press, device: String = "razer", apps: [String] = [], block: Bool = false) -> Mapping {
+            Mapping(id: id, device: device, key: KeyID(key)!, name: name, gesture: gesture, action: action, blockOriginal: block, onlyInApps: apps)
+        }
+        config.configurations = [
+            Configuration(id: "everyday", name: "Everyday", mappings: [
+                key("m1", "razer.m1", "M1", .system(.sleepDisplay)), key("f5", "keyboard.f5", "F5", .pressKeys(KeyCombo("cmd+shift+4")!), block: true),
+                key("m2", "razer.m2", "Browser", .openApp(app: "com.apple.Safari", hideIfActive: true)),
+                key("m2-hold", "razer.m2", "Browser", .sequence([.openApp(app: "com.apple.Safari", hideIfActive: false), .wait(seconds: 0.5), .pressKeys(KeyCombo("cmd+t")!)]), gesture: .hold),
+                key("ai", "razer.ai", "AI", .tapModifier(.option, times: 2), apps: ["com.apple.finder"]),
+                key("thumb", "button.4", "Thumb button", .system(.missionControl), device: "mouse", block: true),
+            ]),
+            Configuration(id: "editing", name: "Video editing", summary: "Timeline shortcuts", mappings: []), Configuration(id: "travel", name: "Travel"),
+        ]
+        return config
+    }()
+}
+#endif

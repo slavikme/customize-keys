@@ -1,0 +1,44 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+  HOMEBREW_NO_AUTO_UPDATE: 1
+jobs:
+  test:
+    name: Test and draw the screens
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: brew install xcodegen
+      - run: Scripts/check.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: screenshots, path: build/screenshots, if-no-files-found: ignore }
+  package:
+    name: Build the disk image
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: brew install xcodegen
+      - run: Scripts/dmg.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: disk-image, path: build/*.dmg, retention-days: 7 }
+  app-store:
+    name: Compile without restricted features
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project CustomizeKeys.xcodeproj -scheme CustomizeKeys -configuration AppStore -derivedDataPath build/dd-store CODE_SIGNING_ALLOWED=NO -quiet build

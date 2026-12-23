@@ -1,0 +1,7 @@
+build/
+*.xcodeproj
+Signing.local.xcconfig
+.DS_Store
+xcuserdata/
+*.dmg
+__pycache__/

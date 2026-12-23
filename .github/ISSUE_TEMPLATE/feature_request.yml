@@ -1,0 +1,11 @@
+name: Suggest an idea
+description: Something the app could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes: { label: "What would you like to do?", description: The goal helps more than the solution. }
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes: { label: "How do you do it today?" }

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/slavikme/customize-keys/discussions
+    about: Get help or share your setup.
+  - name: Report a security problem
+    url: https://github.com/slavikme/customize-keys/security/advisories/new
+    about: Please report these privately.

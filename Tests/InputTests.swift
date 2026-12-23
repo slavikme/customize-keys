@@ -1,0 +1,354 @@
+import Foundation
+import Testing
+@testable import KeysCore
+
+struct KeyIDTests {
+    @Test(arguments: ["keyboard.f5", "keyboard.leftCommand", "media.playPause", "button.4", "wheel.up", "wheel.left", "hat.3",
+                      "razer.m1", "razer.playPause", "usage:0x0C/0x0999", "usage:0x02/0x00C4", "usage:0x01/0x0037=-1", "report:04:20FF"])
+    func roundTrips(_ text: String) { #expect(KeyID(text)?.description == text) }
+
+    @Test(arguments: ["", "f5", "keyboard.", "keyboard.f99", "button.0", "button.x", "razer.zz", "usage:1", "usage:0x1/0x2/0x3", "report:04:2", "report:04:zz", "hat.9"])
+    func rejects(_ text: String) { #expect(KeyID(text) == nil) }
+
+    @Test func acceptsOtherSpellings() {
+        #expect(KeyID("Keyboard.F5") == .usage(page: 7, usage: 0x3E))
+        #expect(KeyID("usage:0x07/0x003E")?.description == "keyboard.f5")
+        #expect(KeyID("usage:7/62")?.description == "keyboard.f5")
+    }
+
+    @Test func everyNamedKeyRoundTrips() {
+        for (usage, name) in KeyID.keyboardNames { #expect(KeyID("keyboard.\(name.id)") == .usage(page: 7, usage: usage)) }
+        for (usage, name) in KeyID.mediaNames { #expect(KeyID("media.\(name.id)") == .usage(page: 12, usage: usage)) }
+    }
+
+    @Test func blockingRules() {
+        #expect(KeyID("keyboard.f5")!.canBlockWithMapping)
+        #expect(KeyID("button.1")!.blockableMouseButton == nil)
+        #expect(KeyID("button.2")!.blockableMouseButton == nil)
+        #expect(KeyID("button.4")!.blockableMouseButton == 3)
+        #expect(!KeyID("razer.m1")!.hasNativeEffect)
+    }
+}
+
+struct KeyComboTests {
+    @Test func parses() {
+        #expect(KeyCombo("Cmd + Shift + 4")?.description == "shift+cmd+4")
+        #expect(KeyCombo("ctrl+alt+del")?.key == "forwarddelete")
+        #expect(KeyCombo("cmd++")?.description == "shift+cmd+=")
+        #expect(KeyCombo("option+space")?.keyCode == 49)
+        #expect(KeyCombo("cmd") == nil)
+        #expect(KeyCombo("a+b") == nil)
+        #expect(KeyCombo("shift+cmd+4")?.symbols == "⇧⌘4")
+    }
+}
+
+struct RazerTests {
+    @Test func packetSwitchesDeviceMode() {
+        let on = RazerProtocol.deviceModePacket(driver: true, transactionID: 0x1F)
+        #expect(on.count == 90)
+        #expect(Array(on[0..<10]) == [0, 0x1F, 0, 0, 0, 2, 0, 4, 3, 0])
+        #expect(on[88] == 2 ^ 4 ^ 3)
+        #expect(RazerProtocol.deviceModePacket(driver: false, transactionID: 0x1F)[88] == 2 ^ 4)
+    }
+
+    @Test func onlyKnownModels() {
+        #expect(RazerProtocol.model(vendorID: 0x1532, productID: 0x02CC) != nil)
+        #expect(RazerProtocol.model(vendorID: 0x1532, productID: 0x02C9) != nil)
+        #expect(RazerProtocol.model(vendorID: 0x1532, productID: 0x0001) == nil)
+        #expect(RazerProtocol.model(vendorID: 0x046D, productID: 0x02CC) == nil)
+    }
+
+    @Test func decodesPressesOnce() {
+        var decoder = RazerProtocol.Decoder()
+        let m1 = RazerProtocol.keys[0], ai = RazerProtocol.keys[4]
+        let result1 = decoder.decode([0x04, 0x20, 0])
+        #expect(result1 == [.down(m1)])
+        let result2 = decoder.decode([0x04, 0x20, 0])
+        #expect(result2 == [], "the second interface repeats the press")
+        let result3 = decoder.decode([0x04, 0xF7])
+        #expect(result3 == [.up(m1), .down(ai)])
+        let result4 = decoder.decode([0x04, 0x00])
+        #expect(result4 == [.up(ai)])
+        let result5 = decoder.decode([0x04, 0x00])
+        #expect(result5 == [])
+        let result6 = decoder.decode([0x01, 0x20])
+        #expect(result6 == [])
+        let result7 = decoder.decode([0x04])
+        #expect(result7 == [])
+    }
+}
+
+struct GestureTests {
+    let all: [Gesture: String] = [.press: "press", .doublePress: "double", .hold: "hold"]
+
+    @Test func plainPressIsImmediate() {
+        var engine = GestureEngine<String, String>()
+        let result8 = engine.press("k", options: [.press: "press"], at: 0)
+        #expect(result8 == ["press"])
+        let result9 = engine.press("k", options: [.press: "press"], at: 0.1)
+        #expect(result9 == [], "key repeat")
+        let result10 = engine.release("k", at: 0.2)
+        #expect(result10 == [])
+        let result11 = engine.press("k", options: [.press: "press"], at: 0.3)
+        #expect(result11 == ["press"])
+        #expect(engine.nextDeadline == nil)
+    }
+
+    @Test func singlePressWaitsForASecond() {
+        var engine = GestureEngine<String, String>()
+        let result12 = engine.press("k", options: all, at: 0)
+        #expect(result12 == [])
+        let result13 = engine.release("k", at: 0.1)
+        #expect(result13 == [])
+        let result14 = engine.advance(to: 0.2)
+        #expect(result14 == [])
+        let result15 = engine.advance(to: engine.nextDeadline!)
+        #expect(result15 == ["press"])
+        #expect(engine.nextDeadline == nil)
+    }
+
+    @Test func doublePress() {
+        var engine = GestureEngine<String, String>()
+        _ = engine.press("k", options: all, at: 0)
+        _ = engine.release("k", at: 0.1)
+        let result16 = engine.press("k", options: all, at: 0.2)
+        #expect(result16 == ["double"])
+        let result17 = engine.release("k", at: 0.3)
+        #expect(result17 == [])
+        let result18 = engine.advance(to: 5)
+        #expect(result18 == [])
+    }
+
+    @Test func hold() {
+        var engine = GestureEngine<String, String>()
+        _ = engine.press("k", options: all, at: 0)
+        let result19 = engine.advance(to: 0.5)
+        #expect(result19 == ["hold"])
+        let result20 = engine.release("k", at: 0.9)
+        #expect(result20 == [])
+        let result21 = engine.advance(to: 5)
+        #expect(result21 == [])
+    }
+
+    @Test func holdOnlyIgnoresTaps() {
+        var engine = GestureEngine<String, String>()
+        _ = engine.press("k", options: [.hold: "hold"], at: 0)
+        let result22 = engine.release("k", at: 0.1)
+        #expect(result22 == [])
+    }
+
+    @Test func lateTimerNeverLosesAPress() {
+        var engine = GestureEngine<String, String>()
+        _ = engine.press("k", options: all, at: 0)
+        _ = engine.release("k", at: 0.1)
+        let result23 = engine.press("k", options: all, at: 3)
+        #expect(result23 == ["press"])
+        let result24 = engine.release("k", at: 4)
+        #expect(result24 == ["hold"])
+    }
+
+    @Test func keysAreIndependentAndForgettable() {
+        var engine = GestureEngine<String, String>()
+        _ = engine.press("a", options: all, at: 0)
+        let result25 = engine.press("b", options: [.press: "b"], at: 0)
+        #expect(result25 == ["b"])
+        engine.forget { $0 == "a" }
+        #expect(engine.nextDeadline == nil)
+    }
+}
+
+struct MatchingTests {
+    func mapping(_ id: String, apps: [String] = [], gesture: Gesture = .press, enabled: Bool = true, block: Bool = false) -> Mapping {
+        Mapping(id: id, device: "kb", key: KeyID("keyboard.f5")!, name: id, gesture: gesture, action: .nothing,
+                blockOriginal: block, onlyInApps: apps, enabled: enabled)
+    }
+
+    @Test func appSpecificBeatsGeneral() {
+        let configuration = Configuration(id: "c", name: "C", mappings: [mapping("any"), mapping("safari", apps: ["s"]), mapping("off", gesture: .hold, enabled: false)])
+        let key = KeyID("keyboard.f5")!
+        #expect(configuration.options(device: "kb", key: key, frontApp: "s")[.press]?.id == "safari")
+        #expect(configuration.options(device: "kb", key: key, frontApp: "x")[.press]?.id == "any")
+        #expect(configuration.options(device: "kb", key: key, frontApp: nil)[.press]?.id == "any")
+        #expect(configuration.options(device: "kb", key: key, frontApp: nil)[.hold] == nil)
+        #expect(configuration.options(device: "other", key: key, frontApp: nil).isEmpty)
+    }
+
+    @Test func blockedKeysOnlyFromEnabledMappings() {
+        #expect(Configuration(id: "c", name: "C", mappings: [mapping("a", block: true)]).blockedKeys(device: "kb", frontApp: "s").count == 1)
+        #expect(Configuration(id: "c", name: "C", mappings: [mapping("a", enabled: false, block: true)]).blockedKeys(device: "kb", frontApp: "s").isEmpty)
+    }
+
+    @Test func appSpecificKeysAreOnlyBlockedInThatApp() {
+        let configuration = Configuration(id: "c", name: "C", mappings: [mapping("a", apps: ["s"], block: true)])
+        #expect(configuration.blockedKeys(device: "kb", frontApp: "s").count == 1)
+        #expect(configuration.blockedKeys(device: "kb", frontApp: "x").isEmpty)
+        #expect(configuration.blockedKeys(device: "kb", frontApp: nil).isEmpty)
+    }
+
+    @Test func deviceMatching() {
+        let razer = HardwareID(vendorID: 0x1532, productID: 0x02CC, product: "K", serial: "1")
+        #expect(razer.match().productIDs == [0x02CC, 0x02C9], "cable and dongle are one keyboard")
+        #expect(!DeviceMatch().matches(razer))
+        let twin = HardwareID(vendorID: 1, productID: 2, serial: "A")
+        #expect(!twin.match(hasTwin: true).matches(HardwareID(vendorID: 1, productID: 2, serial: "B")))
+        #expect(twin.match().matches(HardwareID(vendorID: 1, productID: 2, serial: "B")))
+        let builtIn = HardwareID(product: "Apple Internal Keyboard / Trackpad")
+        #expect(builtIn.match().matches(builtIn))
+        #expect(!builtIn.match().matches(razer))
+    }
+
+    @Test func groupsInterfacesAndSkipsSensors() {
+        let id = HardwareID(vendorID: 1, productID: 2, product: "K")
+        let keys = InterfaceInfo(id: 1, hardware: id, location: 9, usages: [.init(1, 6)])
+        let control = InterfaceInfo(id: 2, hardware: id, location: 9, usages: [.init(0xFF00, 1)])
+        #expect(keys.group == control.group)
+        #expect(keys.isInput && !control.isInput && control.isVendorDefined)
+        #expect(!InterfaceInfo(id: 3, hardware: HardwareID(product: "PMU tdie4"), usages: [.init(0xFF00, 5)]).isInput)
+        #expect(DeviceKind.of([keys, control]) == .keyboard)
+    }
+}
+
+struct BlockingTests {
+    typealias Entry = KeyBlocking.Entry
+    let none = KeyBlocking.nowhere
+
+    @Test func addsAndRemovesOnlyItsOwn() {
+        let theirs = Entry(source: 0x7_0000_0039, destination: 0x7_0000_0029)
+        let on = KeyBlocking.apply(current: [theirs], ours: [:], wanted: [5])
+        #expect(on.entries == [theirs, Entry(source: 5, destination: none)])
+        #expect(KeyBlocking.apply(current: on.entries, ours: on.ours, wanted: []).entries == [theirs])
+    }
+
+    @Test func restoresWhatItReplaced() {
+        let theirs = Entry(source: 5, destination: 6)
+        let on = KeyBlocking.apply(current: [theirs], ours: [:], wanted: [5])
+        #expect(on.entries == [Entry(source: 5, destination: none)])
+        let again = KeyBlocking.apply(current: on.entries, ours: on.ours, wanted: [5])
+        #expect(again.entries == on.entries && again.ours == on.ours)
+        #expect(KeyBlocking.apply(current: on.entries, ours: on.ours, wanted: []).entries == [theirs])
+    }
+
+    @Test func leavesTheUsersOwnDeadKeys() {
+        let theirs = Entry(source: 5, destination: none)
+        #expect(KeyBlocking.apply(current: [theirs], ours: [:], wanted: []).entries == [theirs])
+        let on = KeyBlocking.apply(current: [theirs], ours: [:], wanted: [5])
+        #expect(KeyBlocking.apply(current: on.entries, ours: on.ours, wanted: []).entries == [theirs])
+    }
+
+    @Test func readsAppleFunctionKeyMap() {
+        #expect(KeyBlocking.functionKeyAliases("0x0007003a,0xff010021,0x0007003b,0x000c0070") == [0x7_0000_003A: 0xFF01_0000_0021, 0x7_0000_003B: 0xC_0000_0070])
+        #expect(KeyBlocking.functionKeyAliases(nil).isEmpty)
+        #expect(KeyBlocking.functionKeyAliases("junk,1").isEmpty)
+    }
+}
+
+struct PermissionTests {
+    @Test func reportsOnlyChanges() {
+        var tracker = PermissionTracker()
+        let result26 = tracker.update(.init(inputMonitoring: .missing, control: .missing))
+        #expect(result26 == [], "the first reading is not a change")
+        let result27 = tracker.update(.init(inputMonitoring: .granted, control: .missing))
+        #expect(result27 == [.granted(.inputMonitoring)])
+        let result28 = tracker.update(.init(inputMonitoring: .granted, control: .partial))
+        #expect(result28 == [])
+        let result29 = tracker.update(.init(inputMonitoring: .granted, control: .granted))
+        #expect(result29 == [.granted(.control)])
+        let result30 = tracker.update(.init(inputMonitoring: .missing, control: .partial))
+        #expect(result30 == [.revoked(.inputMonitoring), .revoked(.control)])
+        let result31 = tracker.update(.init(inputMonitoring: .missing, control: .missing))
+        #expect(result31 == [])
+    }
+
+    @Test func freshHelperCorrectsStaleAnswers() {
+        let stale = PermissionReading(inputMonitoring: .granted, control: .missing)
+        let merged = stale.merged(withFresh: .init(inputMonitoring: .missing, control: .granted))
+        #expect(merged == .init(inputMonitoring: .missing, control: .needsRelaunch))
+    }
+
+    @Test func controlIsOnlyNeededWhenUsed() throws {
+        #expect(!PermissionTracker.isNeeded(.control, by: Config()))
+        #expect(PermissionTracker.isNeeded(.control, by: try Config.read(sample).config))
+    }
+}
+
+@MainActor
+final class FakeEffects: ActionEffects {
+    var log: [String] = []
+    var failing: String?
+    private func record(_ text: String) throws { log.append(text); if text == failing { throw ActionFailure("boom") } }
+    func openApp(_ app: String, hideIfActive: Bool) throws { try record("app \(app) \(hideIfActive)") }
+    func openFile(_ path: String) throws { try record("file \(path)") }
+    func openURL(_ url: String) throws { try record("url \(url)") }
+    func press(_ combo: KeyCombo) throws { try record("press \(combo)") }
+    func tap(_ modifier: ModifierKey, times: Int) throws { try record("tap \(modifier.rawValue) \(times)") }
+    func type(_ text: String) throws { try record("type \(text)") }
+    func click(_ button: MouseButton, count: Int) throws { try record("click \(button.rawValue) \(count)") }
+    func media(_ command: MediaCommand) throws { try record("media \(command.rawValue)") }
+    func system(_ command: SystemCommand) throws { try record("system \(command.rawValue)") }
+    func runCommand(_ command: String) throws { try record("run \(command)") }
+    func runShortcut(_ name: String) throws { try record("shortcut \(name)") }
+    func runAppleScript(_ script: String) throws { try record("script \(script)") }
+    func switchConfiguration(_ target: String) throws { try record("switch \(target)") }
+    func showMessage(_ text: String) throws { try record("message \(text)") }
+    func wait(_ seconds: Double) throws { try record("wait \(seconds)") }
+}
+
+@MainActor
+struct ActionTests {
+    let effects = FakeEffects()
+
+    @Test func dispatchesEveryKind() async throws {
+        let runner = ActionRunner(effects: effects, canControl: { true })
+        try await runner.run(.sequence([
+            .openApp(app: "a", hideIfActive: true), .openFile(path: "f"), .openURL("u"), .pressKeys(KeyCombo("cmd+a")!), .tapModifier(.option, times: 2),
+            .typeText("t"), .click(.left, count: 1), .media(.next), .system(.lockScreen), .runCommand("c"), .runShortcut("s"), .runAppleScript("x"),
+            .switchConfiguration("next"), .showMessage("m"), .wait(seconds: 1), .nothing,
+        ]))
+        #expect(effects.log == ["app a true", "file f", "url u", "press cmd+a", "tap option 2", "type t", "click left 1", "media next",
+                                "system lockScreen", "run c", "shortcut s", "script x", "switch next", "message m", "wait 1.0"])
+    }
+
+    @Test func sequenceStopsAtFailure() async {
+        effects.failing = "run b"
+        let runner = ActionRunner(effects: effects, canControl: { true })
+        await #expect(throws: ActionFailure.self) { try await runner.run(.sequence([.runCommand("a"), .runCommand("b"), .runCommand("c")])) }
+        #expect(effects.log == ["run a", "run b"])
+    }
+
+    @Test func missingPermissionStopsTheWholeSequenceBeforeItStarts() async {
+        let runner = ActionRunner(effects: effects, canControl: { false })
+        await #expect { try await runner.run(.sequence([.runCommand("a"), .typeText("t")])) } throws: { ($0 as? ActionFailure)?.missing == .control }
+        #expect(effects.log.isEmpty)
+    }
+
+    @Test func restrictedActionsAreRefusedWithoutTheCapability() async throws {
+        let runner = ActionRunner(effects: effects, capabilities: [], canControl: { true })
+        await #expect(throws: ActionFailure.self) { try await runner.run(.runCommand("a")) }
+        try await runner.run(.openURL("u"))
+        #expect(effects.log == ["url u"])
+    }
+
+    @Test func onlyMediaKeysWorkWhileLocked() async throws {
+        let runner = ActionRunner(effects: effects, session: { .locked }, canControl: { true })
+        try await runner.run(.media(.next))
+        for action in [KeyAction.runCommand("a"), .openURL("u"), .typeText("t"), .sequence([.media(.next), .runCommand("a")])] {
+            await #expect(throws: CancellationError.self) { try await runner.run(action) }
+        }
+        let away = ActionRunner(effects: effects, session: { .away }, canControl: { true })
+        await #expect(throws: CancellationError.self) { try await away.run(.media(.next)) }
+        #expect(effects.log == ["media next"])
+    }
+
+    @Test func lockingStopsASequenceHalfway() async {
+        let effects = effects
+        let runner = ActionRunner(effects: effects, session: { effects.log.count < 2 ? .active : .locked }, canControl: { true })
+        await #expect(throws: CancellationError.self) { try await runner.run(.sequence([.runCommand("a"), .system(.lockScreen), .typeText("t")])) }
+        #expect(effects.log == ["run a", "system lockScreen"])
+    }
+
+    @Test func describesItself() {
+        #expect(KeyAction.pressKeys(KeyCombo("cmd+shift+4")!).summary() == "Press ⇧⌘4")
+        #expect(KeyAction.openApp(app: "/Applications/Some App.app", hideIfActive: false).summary() == "Open Some App")
+        #expect(KeyAction.tapModifier(.option, times: 2).summary() == "Double-tap Option ⌥")
+    }
+}

@@ -1,0 +1,29 @@
+name: Something isn't working
+description: Report a bug
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, and what did you expect?", placeholder: "I pressed F5. The screenshot tool opened, but the page also reloaded." }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to make it happen, placeholder: "1. …" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: CustomizeKeys version, description: At the top of Settings in the app., placeholder: "1.0.0" }
+    validations: { required: true }
+  - type: input
+    id: macos
+    attributes: { label: macOS version and Mac, placeholder: "27.3, MacBook Air M4" }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Device and connection, placeholder: "Logitech MX Master 3S, Bluetooth" }
+  - type: textarea
+    id: status
+    attributes:
+      label: status.json
+      description: From ~/.config/customize-keys. Remove anything private first, such as serial numbers.
+      render: json

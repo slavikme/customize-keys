@@ -1,0 +1,21 @@
+name: Support my device
+description: Special keys that do nothing in the app
+labels: [device support]
+body:
+  - type: input
+    id: model
+    attributes: { label: Exact model }
+    validations: { required: true }
+  - type: input
+    id: ids
+    attributes: { label: Vendor and product IDs, description: "Listed for the device in ~/.config/customize-keys/status.json. Cable and dongle can differ.", placeholder: "0x1532 / 0x02CC by cable" }
+    validations: { required: true }
+  - type: textarea
+    id: keys
+    attributes: { label: "Which keys, and what happens in “Add a key” when you press them?" }
+    validations: { required: true }
+  - type: checkboxes
+    id: test
+    attributes:
+      label: Testing
+      options: [{ label: I can test a build on this device }]

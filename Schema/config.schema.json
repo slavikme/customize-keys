@@ -1,0 +1,551 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CustomizeKeys configuration",
+  "type": "object",
+  "required": [
+    "version",
+    "activeConfiguration",
+    "configurations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paused": {
+          "type": "boolean",
+          "default": false,
+          "description": "True stops every key action"
+        },
+        "notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify about failed actions and lost permissions"
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "default": false,
+          "description": "False shows the welcome screens at the next launch"
+        }
+      }
+    },
+    "activeConfiguration": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The id of the configuration in use"
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/device"
+      }
+    },
+    "configurations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/configuration"
+      }
+    }
+  },
+  "$defs": {
+    "device": {
+      "type": "object",
+      "required": [
+        "id",
+        "match"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "match": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "vendorID": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0[xX][0-9a-fA-F]{1,4}|[0-9]{1,5})$"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            },
+            "productIDs": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0[xX][0-9a-fA-F]{1,4}|[0-9]{1,5})$"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  }
+                ]
+              }
+            },
+            "product": {
+              "type": "string",
+              "minLength": 1
+            },
+            "serial": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Every field given must match. Copy this from status.json"
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mapping"
+          }
+        }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "required": [
+        "device",
+        "key",
+        "action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional. Must be unique in the configuration"
+        },
+        "device": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of an entry in devices"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^([A-Za-z]+\\.[A-Za-z0-9]+|usage:.+/.+|report:[0-9A-Fa-f]+:[0-9A-Fa-f]+)$",
+          "description": "Such as keyboard.f5, media.playPause, button.4, wheel.up, razer.m1"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gesture": {
+          "enum": [
+            "press",
+            "doublePress",
+            "hold"
+          ],
+          "default": "press"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "description": {
+          "type": "string",
+          "description": "Leave out to have one written from the action"
+        },
+        "blockOriginal": {
+          "type": "boolean",
+          "default": false,
+          "description": "Stop the key's normal effect, where macOS allows it"
+        },
+        "onlyInApps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Bundle identifiers. Leave out for everywhere"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "openApp"
+            },
+            "app": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Bundle identifier such as com.apple.Safari, or the full path of an app"
+            },
+            "hideIfActive": {
+              "type": "boolean",
+              "description": "Hide the app if it is already in front"
+            }
+          },
+          "required": [
+            "type",
+            "app"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "openFile"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A file or folder. ~ is allowed"
+            }
+          },
+          "required": [
+            "type",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "openURL"
+            },
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A full address, including https:// or an app's own scheme"
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "pressKeys"
+            },
+            "keys": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Modifiers cmd, shift, option, ctrl, fn and one key, joined by +. Example: cmd+shift+4"
+            }
+          },
+          "required": [
+            "type",
+            "keys"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "tapModifier"
+            },
+            "modifier": {
+              "enum": [
+                "option",
+                "rightOption",
+                "command",
+                "rightCommand",
+                "control",
+                "shift",
+                "fn"
+              ]
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 2
+            }
+          },
+          "required": [
+            "type",
+            "modifier"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "typeText"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "click"
+            },
+            "button": {
+              "enum": [
+                "left",
+                "right",
+                "middle"
+              ],
+              "default": "left"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2,
+              "default": 1
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "media"
+            },
+            "command": {
+              "enum": [
+                "playPause",
+                "next",
+                "previous",
+                "volumeUp",
+                "volumeDown",
+                "mute",
+                "brightnessUp",
+                "brightnessDown"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "command"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "system"
+            },
+            "command": {
+              "enum": [
+                "lockScreen",
+                "sleepDisplay",
+                "sleepMac",
+                "screenSaver",
+                "missionControl",
+                "showDesktop",
+                "screenshot",
+                "toggleDarkMode"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "command"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "runCommand"
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Runs in zsh as the user, with a login shell"
+            }
+          },
+          "required": [
+            "type",
+            "command"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "runShortcut"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name of a shortcut in Apple's Shortcuts app"
+            }
+          },
+          "required": [
+            "type",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "runAppleScript"
+            },
+            "script": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "type",
+            "script"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "switchConfiguration"
+            },
+            "configuration": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A configuration id, or next to cycle"
+            }
+          },
+          "required": [
+            "type",
+            "configuration"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "showMessage"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "wait"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "type",
+            "seconds"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "sequence"
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "steps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "nothing"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

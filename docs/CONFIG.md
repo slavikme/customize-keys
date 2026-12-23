@@ -1,0 +1,126 @@
+# The config file
+
+Everything the app does is in `~/.config/customize-keys/config.json`. Edit it with any
+editor, or ask an AI to. Changes apply as soon as the file is saved.
+
+| File | Written by | Purpose |
+|---|---|---|
+| `config.json` | You, an AI or the app | Settings, devices and every configuration |
+| `status.json` | The app | Whether the config loaded, connected devices, permissions |
+| `config.schema.json` | The app | JSON Schema, for editors that check as you type |
+| `AI-GUIDE.md` | The app | Instructions for an AI editing the file |
+| `backups/` | The app | The last 20 versions, and `last-good.json` |
+| `blocked-keys.json` | The app | Which keys are switched off, so they can be restored after a crash |
+
+The files are readable only by your user account. The config can be a symlink into a dotfiles folder.
+
+**If an edit is invalid**, the last working version keeps running. The app shows what is wrong
+and where, and refuses to overwrite the broken file until you fix it or restore a working one.
+Unknown fields are ignored with a warning, and are dropped the next time the app saves.
+
+## Example
+
+```json
+{
+  "$schema": "./config.schema.json",
+  "version": 1,
+  "settings": { "paused": false, "notifications": true, "onboardingCompleted": true },
+  "activeConfiguration": "everyday",
+  "devices": [
+    { "id": "mouse", "name": "My mouse", "match": { "vendorID": "0x046D", "productIDs": ["0xB034"] } },
+    { "id": "built-in", "name": "MacBook keyboard", "match": { "product": "Apple Internal Keyboard / Trackpad" } }
+  ],
+  "configurations": [
+    {
+      "id": "everyday",
+      "name": "Everyday",
+      "mappings": [
+        {
+          "device": "mouse",
+          "key": "button.4",
+          "name": "Thumb button",
+          "blockOriginal": true,
+          "action": { "type": "system", "command": "missionControl" }
+        },
+        {
+          "device": "built-in",
+          "key": "keyboard.f5",
+          "name": "F5",
+          "gesture": "hold",
+          "onlyInApps": ["com.apple.Safari"],
+          "description": "Reload, then say so",
+          "action": {
+            "type": "sequence",
+            "steps": [
+              { "type": "pressKeys", "keys": "cmd+r" },
+              { "type": "wait", "seconds": 0.5 },
+              { "type": "showMessage", "text": "Reloaded" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Mapping fields
+
+| Field | Required | Meaning |
+|---|---|---|
+| `device` | yes | The `id` of an entry in `devices` |
+| `key` | yes | Which key; see below |
+| `action` | yes | What it does; see below |
+| `name` | | Defaults to the key's own name |
+| `gesture` | | `press` (default), `doublePress` or `hold` |
+| `description` | | Defaults to a sentence made from the action |
+| `blockOriginal` | | `true` stops the key's normal effect, where macOS allows it |
+| `onlyInApps` | | Bundle identifiers. An app-specific mapping beats a general one |
+| `enabled` | | `false` keeps the mapping but switches it off |
+| `id` | | Unique in its configuration. Made from the other fields if left out |
+
+## Keys
+
+| Form | Examples |
+|---|---|
+| `keyboard.` | `a`, `5`, `f1` to `f24`, `return`, `space`, `leftOption`, `keypad5`, `printScreen` |
+| `media.` | `playPause`, `next`, `previous`, `volumeUp`, `mute`, `calculator`, `search` |
+| `button.` | `1` left, `2` right, `3` middle, `4` and up for extra buttons, and controller buttons |
+| `wheel.` | `up`, `down`, `left`, `right` |
+| `hat.` | `0` (up) clockwise to `7`, for a D-pad |
+| `razer.` | `m1` to `m4`, `ai`, `previous`, `playPause`, `next` |
+| `usage:` | `usage:0x0C/0x00CD`: any HID control, by usage page and usage |
+| `report:` | `report:04:2000`: a raw report from a device with its own protocol |
+
+The easiest way to find a key's name is to add it in the app, then look in the file.
+
+## Actions
+
+| `type` | Fields |
+|---|---|
+| `openApp` | `app` (bundle identifier or path), `hideIfActive` |
+| `openFile` | `path` |
+| `openURL` | `url` |
+| `pressKeys` * | `keys`, such as `cmd+shift+4` |
+| `tapModifier` * | `modifier`, `times` (default 2) |
+| `typeText` * | `text` |
+| `click` * | `button`, `count` |
+| `media` | `command`: `playPause`, `next`, `previous`, `volumeUp`, `volumeDown`, `mute`, `brightnessUp` *, `brightnessDown` * |
+| `system` | `command`: `lockScreen`, `sleepDisplay`, `sleepMac`, `screenSaver`, `missionControl`, `showDesktop`, `screenshot`, `toggleDarkMode` |
+| `runCommand` | `command`, run by zsh |
+| `runShortcut` | `name` of a shortcut in the Shortcuts app |
+| `runAppleScript` | `script` |
+| `switchConfiguration` | `configuration`: an id, or `next` |
+| `showMessage` | `text` |
+| `wait` | `seconds`, up to 60 |
+| `sequence` | `steps`: a list of actions |
+| `nothing` | none; useful with `blockOriginal` to make a key do nothing |
+
+\* Needs permission to control the Mac.
+
+While the Mac is locked, only keys whose action is `media` work, and no key is blocked.
+
+## Not in the file
+
+- **Start at login** belongs to macOS, so switch it in the app or in System Settings.
+- **Permissions** can only be granted by you, in System Settings.

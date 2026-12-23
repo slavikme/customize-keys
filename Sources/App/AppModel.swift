@@ -1,0 +1,527 @@
+import AppKit
+import KeysCore
+import Observation
+import ServiceManagement
+import UserNotifications
+
+/// A row in the device list: connected, saved, or both.
+struct DeviceItem: Identifiable, Equatable {
+    var id: String
+    var name: String
+    var kind: DeviceKind
+    var connected: ConnectedDevice?
+    var saved: SavedDevice?
+}
+
+struct Trigger: Equatable {
+    var name: String
+    var summary: String
+    var date: Date
+}
+
+struct Failure: Equatable {
+    var title: String
+    var message: String
+    var missing: Permission?
+}
+
+struct CapturedKey: Equatable {
+    var deviceID: String
+    var key: KeyID
+}
+
+enum Page: String, CaseIterable, Identifiable {
+    case keys, configurations, settings, help
+    var id: Self { self }
+}
+
+/// Connects devices, configuration and actions, and holds what the interface shows.
+@Observable
+final class AppModel {
+    private(set) var config = Config()
+    private(set) var problem: ConfigError?
+    private(set) var warnings: [String] = []
+    private(set) var devices: [DeviceItem] = []
+    private(set) var permissions = PermissionReading()
+    private(set) var loginStatus = SMAppService.Status.notRegistered
+    private(set) var lastTrigger: Trigger?
+    var failure: Failure?
+    /// When each device was last used, for the glow in the list.
+    private(set) var activity: [String: Date] = [:]
+    private(set) var captured: CapturedKey?
+    private(set) var isCapturing = false
+    private(set) var isFirstRun = false
+
+    var page = Page.keys
+    var selectedDeviceID: String?
+    var showsOnboarding = false
+    var pendingImport: PendingImport?
+
+    struct PendingImport: Identifiable {
+        let id = UUID()
+        var source: String
+        var candidate: ImportCandidate
+    }
+
+    @ObservationIgnored let store: ConfigStore
+    @ObservationIgnored let isPreview: Bool
+    @ObservationIgnored private let hid = HIDService()
+    @ObservationIgnored private let effects = SystemEffects()
+    @ObservationIgnored private var blocker: KeyBlocker?
+    @ObservationIgnored private let mouseBlocker = MouseButtonBlocker()
+    @ObservationIgnored private lazy var runner = ActionRunner(effects: effects, session: { SystemEffects.sessionState() }) { CGPreflightPostEventAccess() }
+    @ObservationIgnored private var gestures = GestureEngine<GestureKey, Mapping>()
+    @ObservationIgnored private var gestureTimer: Timer?
+    @ObservationIgnored private var tracker = PermissionTracker()
+    @ObservationIgnored private var freshReading: PermissionReading?
+    @ObservationIgnored private var running: Set<String> = []
+    @ObservationIgnored private var statusTask: Task<Void, Never>?
+    @ObservationIgnored private var lastNotified: [String: Date] = [:]
+    @ObservationIgnored private var observers: [Any] = []
+    @ObservationIgnored private var session = SessionState.active
+    @ObservationIgnored private var tick = 0
+    /// Set by the app delegate.
+    @ObservationIgnored var showToast: (String, String) -> Void = { _, _ in }
+    @ObservationIgnored var showWindow: () -> Void = {}
+    @ObservationIgnored var onPermissionGranted: (Permission) -> Void = { _ in }
+
+    private struct GestureKey: Hashable { var device: String, key: KeyID }
+
+    init(folder: URL = AppInfo.configFolder, isPreview: Bool = false) {
+        store = ConfigStore(folder: folder)
+        self.isPreview = isPreview
+    }
+
+    // MARK: Starting and stopping
+
+    func start() {
+        store.onChange = { [weak self] in self?.configChanged() }
+        do { isFirstRun = try store.start() } catch {
+            failure = Failure(title: "The config folder can't be used", message: error.localizedDescription)
+        }
+        writeCompanionFiles()
+        blocker = KeyBlocker(folder: store.folder)
+        effects.onSwitchConfiguration = { [weak self] in try self?.switchConfiguration($0) }
+        effects.onMessage = { [weak self] in self?.showToast($0, $1) }
+        hid.onDevicesChanged = { [weak self] in self?.devicesChanged() }
+        hid.onKey = { [weak self] in self?.received($0, $1, $2) }
+        configChanged()
+        hid.start()
+        refreshPermissions()
+        refreshLoginStatus()
+        showsOnboarding = !config.settings.onboardingCompleted
+
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.poll() } }
+        timer.tolerance = 0.5
+        RunLoop.main.add(timer, forMode: .common)
+        let workspace = NSWorkspace.shared.notificationCenter
+        observers = [
+            workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.hid.reassertVendors() }
+            },
+            // Keys can be blocked in some apps only.
+            workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.updateBlocking() }
+            },
+            // Leaving System Settings is when a permission has most likely changed.
+            workspace.addObserver(forName: NSWorkspace.didDeactivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+                let id = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
+                MainActor.assumeIsolated { if id == "com.apple.systempreferences" { self?.checkFreshPermissions() } }
+            },
+        ]
+        observers += [NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification].map {
+            workspace.addObserver(forName: $0, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.refreshSession() } }
+        }
+        observers += ["com.apple.screenIsLocked", "com.apple.screenIsUnlocked"].map {
+            DistributedNotificationCenter.default().addObserver(forName: Notification.Name($0), object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshSession() }
+            }
+        }
+        refreshSession()
+    }
+
+    /// Locking gives every key its usual job back, so a password can be typed, and drops half-finished presses.
+    private func refreshSession() {
+        let now = SystemEffects.sessionState()
+        guard now != session else { return }
+        session = now
+        isCapturing = false
+        gestureTimer?.invalidate()
+        gestures = GestureEngine()
+        updateBlocking()
+    }
+
+    func stop() {
+        guard !isPreview else { return }
+        hid.stop()
+        blocker?.apply([])
+    }
+
+    private func poll() {
+        tick += 1
+        refreshSession()
+        refreshPermissions()
+        // A separate check is only worth starting while the user is likely to be granting something.
+        if showsOnboarding || isWaitingForGrant, tick % 2 == 0 { checkFreshPermissions() }
+        refreshLoginStatus()
+    }
+
+    // MARK: Configuration
+
+    private func configChanged() {
+        let before = config
+        config = store.config
+        if problem != store.problem, let new = store.problem { notify("config", title: "Your config file has a mistake", body: new.localizedDescription) }
+        problem = store.problem
+        warnings = store.warnings
+        hid.vendorsEnabled = !config.settings.paused
+        if before.activeConfiguration != config.activeConfiguration || before.settings.paused != config.settings.paused {
+            gestures = GestureEngine()
+        }
+        devicesChanged()
+    }
+
+    /// Makes a change and saves it. Returns whether that worked.
+    @discardableResult
+    func edit(_ change: (inout Config) -> Void) -> Bool {
+        do { try store.update(change); return true } catch {
+            failure = Failure(title: "Your change wasn't saved", message: error.localizedDescription)
+            return false
+        }
+    }
+
+    func activate(_ id: String) {
+        guard id != config.activeConfiguration else { return }
+        if edit({ $0.activeConfiguration = id }) { showToast(config.active?.name ?? id, "square.stack.3d.up.fill") }
+    }
+
+    private func switchConfiguration(_ target: String) throws {
+        try store.update { if target == "next" { $0.activateNext() } else { $0.activeConfiguration = target } }
+        showToast(config.active?.name ?? target, "square.stack.3d.up.fill")
+    }
+
+    func editActive(_ change: (inout Configuration) -> Void) -> Bool {
+        edit { config in
+            guard let index = config.configurations.firstIndex(where: { $0.id == config.activeConfiguration }) else { return }
+            change(&config.configurations[index])
+        }
+    }
+
+    func restore(_ backup: ConfigStore.Backup? = nil) {
+        do { try store.restore(backup) } catch { failure = Failure(title: "That version couldn't be restored", message: error.localizedDescription) }
+    }
+
+    func beginImport(from url: URL) {
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            pendingImport = PendingImport(source: url.lastPathComponent, candidate: try Config.readImport(text))
+        } catch { failure = Failure(title: "“\(url.lastPathComponent)” can't be imported", message: error.localizedDescription) }
+    }
+
+    /// Called once the user has reviewed what an import can do.
+    func finishImport(_ pending: PendingImport) {
+        edit { config in
+            _ = config.add(pending.candidate)
+        }
+        pendingImport = nil
+    }
+
+    // MARK: Devices
+
+    private func devicesChanged() {
+        guard !isPreview else { return }
+        var items: [DeviceItem] = []
+        for device in hid.devices {
+            let saved = config.device(for: device.hardware)
+            if let saved, items.contains(where: { $0.saved?.id == saved.id }) { continue }
+            items.append(DeviceItem(id: saved?.id ?? "hw:\(device.id)", name: saved?.name ?? device.detectedName, kind: device.kind, connected: device, saved: saved))
+        }
+        for saved in config.devices where !items.contains(where: { $0.saved?.id == saved.id }) {
+            items.append(DeviceItem(id: saved.id, name: saved.name, kind: guessKind(saved), connected: nil, saved: saved))
+        }
+        // A device that was just saved changes id. Keep it selected.
+        if let selected = devices.first(where: { $0.id == selectedDeviceID }), !items.contains(where: { $0.id == selected.id }) {
+            selectedDeviceID = items.first { $0.connected != nil && $0.connected?.id == selected.connected?.id }?.id
+        }
+        if items != devices { devices = items }
+        if selectedDeviceID == nil {
+            selectedDeviceID = (items.first { !mappings(for: $0.id).isEmpty && $0.connected != nil } ?? items.first)?.id
+        }
+        gestures.forget { key in !hid.devices.contains { $0.id == key.device } }
+        updateBlocking()
+        writeStatusSoon()
+    }
+
+    private func guessKind(_ saved: SavedDevice) -> DeviceKind {
+        let keys = config.configurations.flatMap(\.mappings).filter { $0.device == saved.id }.map(\.key)
+        return keys.contains { if case .usage(KeyID.buttonPage, _) = $0 { true } else { false } } ? .mouse : .keyboard
+    }
+
+    func mappings(for deviceID: String) -> [Mapping] { config.active?.mappings.filter { $0.device == deviceID } ?? [] }
+
+    func rename(_ item: DeviceItem, to name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name != item.name else { return }
+        edit { config in
+            let final = name.isEmpty ? item.connected?.detectedName ?? item.name : name
+            guard let id = self.savedID(for: item, in: &config), let index = config.devices.firstIndex(where: { $0.id == id }) else { return }
+            config.devices[index].name = final
+        }
+    }
+
+    /// The device's id in the config file, saving it first if this is its first customization.
+    func savedID(for item: DeviceItem, in config: inout Config) -> String? {
+        if let saved = item.saved { return saved.id }
+        guard let device = item.connected else { return nil }
+        let hasTwin = hid.devices.contains {
+            $0.id != device.id && $0.hardware.vendorID == device.hardware.vendorID && $0.hardware.productID == device.hardware.productID && $0.hardware.serial != device.hardware.serial
+        }
+        return config.saveDevice(device.hardware, name: item.name, hasTwin: hasTwin)
+    }
+
+    func forget(_ item: DeviceItem) {
+        guard let id = item.saved?.id else { return }
+        edit { config in
+            config.devices.removeAll { $0.id == id }
+            for index in config.configurations.indices { config.configurations[index].mappings.removeAll { $0.device == id } }
+        }
+    }
+
+    private func updateBlocking() {
+        guard let active = config.active else { return }
+        let isActing = !config.settings.paused && session == .active, front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let blocked = hid.devices.map { device in
+            (device: device, keys: isActing ? config.device(for: device.hardware).map { active.blockedKeys(device: $0.id, frontApp: front) } ?? [] : [])
+        }
+        blocker?.apply(blocked)
+        mouseBlocker.setButtons(Set(blocked.flatMap(\.keys).compactMap(\.blockableMouseButton)))
+    }
+
+    // MARK: Keys
+
+    func startCapture() { captured = nil; isCapturing = true }
+    func stopCapture() { isCapturing = false }
+
+    private func received(_ device: ConnectedDevice, _ key: KeyID, _ phase: KeyPhase) {
+        let saved = config.device(for: device.hardware)
+        guard session == .active else {
+            // Only media keys work while locked, and nothing is shown or captured.
+            if session == .locked, !config.settings.paused, phase != .up,
+               let mapping = options(for: key, savedDevice: saved?.id)[.press], session.allows(mapping.action) { perform(mapping) }
+            return
+        }
+        let itemID = saved?.id ?? "hw:\(device.id)"
+        if phase != .up, activity[itemID].map({ Date.now.timeIntervalSince($0) > 0.15 }) ?? true { activity[itemID] = .now }
+
+        if isCapturing {
+            // The left button is how the user reaches Cancel.
+            if phase != .up, key != .usage(page: KeyID.buttonPage, usage: 1) {
+                isCapturing = false
+                captured = CapturedKey(deviceID: itemID, key: key)
+            }
+            return
+        }
+        guard !config.settings.paused else { return }
+        let id = GestureKey(device: device.id, key: key), now = ProcessInfo.processInfo.systemUptime
+        var fired: [Mapping] = []
+        if phase != .up {
+            let options = options(for: key, savedDevice: saved?.id)
+            if let button = key.blockableMouseButton, options.values.contains(where: \.blockOriginal) { mouseBlocker.pressed(button) }
+            fired += gestures.press(id, options: options, at: now)
+        }
+        if phase != .down { fired += gestures.release(id, at: now) }
+        fired.forEach(perform)
+        scheduleGestureTimer()
+    }
+
+    private func options(for key: KeyID, savedDevice: String?) -> [Gesture: Mapping] {
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let options = savedDevice.flatMap { config.active?.options(device: $0, key: key, frontApp: front) } ?? [:]
+        if options.isEmpty, case .vendor(let module, let name) = key, let native = VendorCatalog.key(module: module, id: name)?.nativeMedia {
+            // The special mode turned this key's own job off, so do it on the key's behalf.
+            return [.press: Mapping(id: "native", device: "", key: key, name: key.displayName, action: .media(native))]
+        }
+        return options
+    }
+
+    private func scheduleGestureTimer() {
+        gestureTimer?.invalidate()
+        guard let deadline = gestures.nextDeadline else { return }
+        let timer = Timer(timeInterval: max(0.001, deadline - ProcessInfo.processInfo.systemUptime), repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.gestures.advance(to: ProcessInfo.processInfo.systemUptime).forEach(self.perform)
+                self.scheduleGestureTimer()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        gestureTimer = timer
+    }
+
+    func summary(_ mapping: Mapping) -> String { mapping.summary ?? summary(mapping.action) }
+
+    func summary(_ action: KeyAction) -> String {
+        action.summary(appName: Self.appName) { id in self.config.configurations.first { $0.id == id }?.name ?? id }
+    }
+
+    static func appName(_ app: String) -> String {
+        guard let url = SystemEffects.appURL(app) else { return KeyAction.plainAppName(app) }
+        return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+    }
+
+    func perform(_ mapping: Mapping) {
+        // A long sequence shouldn't pile up on itself when its key is pressed again.
+        if case .sequence = mapping.action, !running.insert(mapping.id).inserted { return }
+        lastTrigger = Trigger(name: mapping.name, summary: summary(mapping), date: .now)
+        Task {
+            defer { running.remove(mapping.id) }
+            do { try await runner.run(mapping.action) } catch is CancellationError {} catch {
+                let failure = Failure(title: "\(mapping.name) didn't work", message: error.localizedDescription, missing: (error as? ActionFailure)?.missing)
+                self.failure = failure
+                notify("action:\(mapping.id)", title: failure.title, body: failure.message)
+            }
+        }
+    }
+
+    // MARK: Permissions
+
+    /// The permission the user is turning on in System Settings right now.
+    private(set) var waitingFor: Permission?
+    var isWaitingForGrant: Bool { waitingFor != nil }
+    func stopWaiting() { waitingFor = nil }
+
+    private func refreshPermissions() {
+        let own = PermissionService.read()
+        let reading = freshReading.map(own.merged) ?? own
+        if reading != permissions { permissions = reading }
+        if let waiting = waitingFor, reading[waiting] == .needsRelaunch { waitingFor = nil; onPermissionGranted(waiting) }
+        for change in tracker.update(reading) {
+            switch change {
+            case .granted(let permission):
+                if waitingFor == permission { waitingFor = nil }
+                hid.refresh()
+                updateBlocking()
+                if failure?.missing == permission { failure = nil }
+                onPermissionGranted(permission)
+            case .revoked(let permission):
+                hid.refresh()
+                guard PermissionTracker.isNeeded(permission, by: config) else { continue }
+                notify("permission", title: "\(AppInfo.name) lost a permission",
+                       body: "\(PermissionService.settingsName(permission)) was turned off, so some keys have stopped working. Click to fix it.")
+            }
+            writeStatusSoon()
+        }
+    }
+
+    private func checkFreshPermissions() {
+        Task {
+            guard let fresh = await PermissionService.readFresh() else { return }
+            freshReading = fresh
+            refreshPermissions()
+        }
+    }
+
+    func request(_ permission: Permission) {
+        waitingFor = permission
+        PermissionService.request(permission)
+        // Give macOS's own prompt a moment to appear first, then have the right page ready behind it.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { PermissionService.openSettings(permission) }
+    }
+
+    var missingPermissions: [Permission] {
+        Permission.allCases.filter { permissions[$0] != .granted && PermissionTracker.isNeeded($0, by: config) }
+    }
+
+    func relaunch() {
+        let process = Process()
+        process.executableURL = URL(filePath: "/bin/sh")
+        // Waits for this copy to exit, since only one may run.
+        process.arguments = ["-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.1; done; open \"$1\"", String(getpid()), Bundle.main.bundlePath]
+        do { try process.run(); NSApp.terminate(nil) } catch { failure = Failure(title: "Couldn't relaunch", message: error.localizedDescription) }
+    }
+
+    // MARK: System integration
+
+    private func refreshLoginStatus() {
+        let status = SMAppService.mainApp.status
+        if status != loginStatus { loginStatus = status }
+    }
+
+    func setStartsAtLogin(_ on: Bool) {
+        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch {
+            failure = Failure(title: "Start at login couldn't be changed", message: error.localizedDescription)
+        }
+        refreshLoginStatus()
+    }
+
+    func askForNotifications() async -> Bool {
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])) ?? false
+    }
+
+    private func notify(_ kind: String, title: String, body: String) {
+        guard !isPreview, config.settings.notifications, lastNotified[kind].map({ Date.now.timeIntervalSince($0) > 30 }) ?? true else { return }
+        lastNotified[kind] = .now
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: kind, content: content, trigger: nil))
+    }
+
+    // MARK: Files for people and AIs
+
+    private func writeCompanionFiles() {
+        for name in ["config.schema.json", "AI-GUIDE.md"] {
+            guard let source = Bundle.main.url(forResource: name, withExtension: nil), let text = try? String(contentsOf: source, encoding: .utf8) else { continue }
+            let target = store.folder.appending(path: name)
+            if (try? String(contentsOf: target, encoding: .utf8)) != text { try? ConfigStore.secureWrite(text, to: target) }
+        }
+    }
+
+    private func writeStatusSoon() {
+        guard !isPreview else { return }
+        statusTask?.cancel()
+        statusTask = Task {
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            try? ConfigStore.secureWrite(statusText(), to: store.folder.appending(path: "status.json"))
+        }
+    }
+
+    /// Describes the app's state. Never includes keys that were pressed.
+    private func statusText() -> String {
+        func hex(_ id: Int) -> JSONValue { .string("0x" + String(format: "%04X", id)) }
+        let connected = devices.filter { $0.connected != nil }.map { item -> JSONValue in
+            let match = item.saved?.match ?? item.connected!.hardware.match()
+            return .fields([
+                ("detectedName", .string(item.connected!.detectedName)), ("kind", .string(item.kind.label)),
+                ("savedAs", item.saved.map { .string($0.id) }),
+                ("match", .fields([
+                    ("vendorID", match.vendorID.map(hex)), ("productIDs", match.productIDs.isEmpty ? nil : .array(match.productIDs.map(hex))),
+                    ("product", match.product.map(JSONValue.string)), ("serial", match.serial.map(JSONValue.string)),
+                ])),
+                ("specialKeys", item.connected?.vendorState == nil ? nil : .array(RazerProtocol.keys.map { .string("\(RazerProtocol.moduleID).\($0.id)") })),
+            ])
+        }
+        return JSONValue.fields([
+            ("note", .string("Written by \(AppInfo.name). Edit config.json instead.")),
+            ("updated", .string(Date.now.formatted(.iso8601))),
+            ("config", .fields([
+                ("state", .string(problem == nil ? "ok" : "error")), ("error", problem.map { .string($0.localizedDescription) }),
+                ("warnings", warnings.isEmpty ? nil : .array(warnings.map(JSONValue.string))), ("activeConfiguration", .string(config.activeConfiguration)),
+            ])),
+            ("permissions", .fields(Permission.allCases.map { ($0.rawValue, .string(permissions[$0].rawValue)) })),
+            ("connectedDevices", .array(connected)),
+        ]).serialized()
+    }
+}
+
+// MARK: - Sample data for screenshots
+
+extension AppModel {
+    func loadPreview(_ config: Config, devices: [DeviceItem], permissions: PermissionReading, activity: [String: Date] = [:],
+                     problem: ConfigError? = nil, lastTrigger: Trigger? = nil, captured: CapturedKey? = nil, capturing: Bool = false) {
+        self.config = config; self.devices = devices; self.permissions = permissions; self.activity = activity
+        self.problem = problem; self.lastTrigger = lastTrigger
+        self.captured = captured; isCapturing = capturing; loginStatus = .enabled
+    }
+}

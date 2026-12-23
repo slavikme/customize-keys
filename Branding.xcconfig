@@ -1,0 +1,9 @@
+// Change the app's name here. Nothing else needs editing, apart from the docs.
+APP_NAME = CustomizeKeys
+APP_BUNDLE_ID = app.customizekeys.CustomizeKeys
+// The folder in ~/.config that holds the config file.
+APP_CONFIG_FOLDER = customize-keys
+
+// Optional and not committed: DEVELOPMENT_TEAM and CODE_SIGN_IDENTITY for this Mac.
+CODE_SIGN_IDENTITY = -
+#include? "Signing.local.xcconfig"
