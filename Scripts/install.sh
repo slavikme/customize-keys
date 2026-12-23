@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds a release and copies it to ~/Applications. Quit the app first.
 cd "$(dirname "$0")/.." || exit 1
+mkdir -p build
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 xcodegen generate -q || exit 1
 xcodebuild -project CustomizeKeys.xcodeproj -scheme CustomizeKeys -configuration Release -derivedDataPath build/dd-release ARCHS="$(uname -m)" -quiet build \

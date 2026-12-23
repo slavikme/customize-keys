@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds, then runs the tests and draws every screen into build/screenshots at the same time.
 cd "$(dirname "$0")/.." || exit 1
+mkdir -p build
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 xcodegen generate -q || exit 1
 build="xcodebuild -project CustomizeKeys.xcodeproj -scheme CustomizeKeys -configuration Debug -derivedDataPath build/dd"

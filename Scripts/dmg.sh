@@ -2,6 +2,7 @@
 # Builds the disk image people download: build/CustomizeKeys-<version>.dmg, for Apple silicon and Intel.
 # Always signed ad hoc, so that nobody's certificate, which contains their name, ends up in a public file.
 cd "$(dirname "$0")/.." || exit 1
+mkdir -p build
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 set -e
 xcodegen generate -q
