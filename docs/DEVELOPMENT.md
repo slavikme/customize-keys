@@ -97,12 +97,17 @@ For maintainers:
 1. Set `MARKETING_VERSION` and raise `CURRENT_PROJECT_VERSION` in `project.yml`.
 2. In `CHANGELOG.md`, move "Unreleased" under the new version and date, and update the links at the end.
 3. Update the README's screens if they changed: `Scripts/check.sh && Scripts/screenshots.sh`.
-4. Try the disk image: `Scripts/dmg.sh`, then open the file and check the window.
-5. Merge to `main`, then push a tag: `git tag v1.2.3 && git push origin v1.2.3`.
+4. Merge to `main` and wait for CI to pass.
+5. Build the disk image, signed and notarized, then open it and check the window:
+   ```sh
+   SIGN_IDENTITY="Developer ID Application" NOTARY_PROFILE=notary Scripts/dmg.sh
+   ```
+6. Push a tag, then make the release with that version's notes from `CHANGELOG.md`:
+   ```sh
+   git tag v1.2.3 && git push origin v1.2.3
+   gh release create v1.2.3 build/CustomizeKeys-1.2.3.dmg build/CustomizeKeys-1.2.3.dmg.sha256 --verify-tag
+   ```
 
-The tag starts the [release workflow](../.github/workflows/release.yml). It runs the tests, checks that the
-tag matches the version, builds the disk image, records where it was built, and publishes the release with
-that version's notes.
-
-Releases are signed ad hoc and not notarized. With a paid Apple developer account, sign with a Developer ID
-and notarize in `dmg.sh`. People could then skip **Open Anyway**, and keep their permissions after updates.
+Releases are made on the maintainer's Mac, so the signing key never leaves it. You need a paid Apple
+developer account, a Developer ID Application certificate, and a login saved once with
+`xcrun notarytool store-credentials notary`. The certificate shows its owner's name to anyone who looks.

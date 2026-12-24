@@ -60,8 +60,7 @@ func draw() {
         chevron.lineWidth = 6; chevron.lineCapStyle = .round; chevron.lineJoinStyle = .round
         color(0xFFD58A, 0.35 + CGFloat(step) * 0.32).setStroke(); chevron.stroke()
     }
-    text("First time you open it, macOS will say it can't check the app.", y: 357, size: 12.5, weight: .semibold, color(0xFFFFFF, 0.88))
-    text("Go to System Settings › Privacy & Security, scroll down and choose Open Anyway.", y: 376, size: 12.5, weight: .regular, color(0xFFFFFF, 0.72))
+    text("Then open it from Applications. A short guide takes it from there.", y: 366, size: 12.5, weight: .medium, color(0xFFFFFF, 0.8))
 }
 
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

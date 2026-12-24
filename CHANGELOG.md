@@ -5,6 +5,13 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-24
+
+### Changed
+
+- Signed with a Developer ID and notarized by Apple, so macOS opens the app without a warning. macOS asks for
+  the app's permissions once more after this update.
+
 ## [1.0.0] - 2026-12-23
 
 The first public release.
@@ -21,5 +28,6 @@ The first public release.
 - A welcome guide for permissions, and a warning if one is taken away.
 - M1 to M4 and AI on the Razer BlackWidow V4 Low-Profile HyperSpeed.
 
-[Unreleased]: https://github.com/slavikme/customize-keys/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/slavikme/customize-keys/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/slavikme/customize-keys/releases/tag/v1.0.1
 [1.0.0]: https://github.com/slavikme/customize-keys/releases/tag/v1.0.0

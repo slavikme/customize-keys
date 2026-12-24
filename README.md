@@ -94,14 +94,10 @@ You need macOS 26 or later.
 
 1. Download the `.dmg` from the [latest release](https://github.com/slavikme/customize-keys/releases/latest).
 2. Open it and drag CustomizeKeys onto the Applications folder.
-3. Open the app. macOS will say it can't check it. Go to **System Settings › Privacy & Security**, scroll
-   down and choose **Open Anyway**.
+3. Open the app. The first time, macOS asks whether to open an app from the internet. Choose **Open**.
 
-> [!NOTE]
-> Step 3 is needed because releases aren't notarized by Apple, which requires a paid developer account.
-> To check that a download was built from this code, run
-> `gh attestation verify CustomizeKeys-*.dmg --repo slavikme/customize-keys`. You can also
-> [build it yourself](docs/DEVELOPMENT.md).
+Releases are signed with a Developer ID and notarized by Apple. You can also
+[build it yourself](docs/DEVELOPMENT.md).
 
 ### Permissions
 
@@ -119,8 +115,9 @@ The welcome guide takes you through these:
 
 The second one is called that on macOS 27.3. The app shows the name your version uses.
 
-**After an update,** macOS may ask for both again, because releases aren't signed with a Developer ID. If
-a switch is already on but keys don't work, remove CustomizeKeys from that list and add it again.
+**Updating from 1.0.0:** macOS asks for both once more, because 1.0.1 is the first version signed with a
+Developer ID. If a switch is already on but keys don't work, remove CustomizeKeys from that list and add it
+again.
 
 ### Uninstall
 
