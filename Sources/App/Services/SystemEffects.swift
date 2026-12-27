@@ -141,16 +141,18 @@ final class SystemEffects: ActionEffects {
     }
 
     func media(_ command: MediaCommand) async throws {
+        // macOS shows its volume bar only for a key press. Without the permission for that, the volume changes without it.
+        let pressesKeys = CGPreflightPostEventAccess()
         switch command {
         case .playPause where Self.sendMediaCommand?(2, nil) == true: return
         case .next where Self.sendMediaCommand?(4, nil) == true: return
         case .previous where Self.sendMediaCommand?(5, nil) == true: return
-        case .volumeUp where Volume.change(by: 1 / 16): return
-        case .volumeDown where Volume.change(by: -1 / 16): return
-        case .mute where Volume.toggleMute(): return
+        case .volumeUp where !pressesKeys && Volume.change(by: 1 / 16): return
+        case .volumeDown where !pressesKeys && Volume.change(by: -1 / 16): return
+        case .mute where !pressesKeys && Volume.toggleMute(): return
         default: break
         }
-        guard CGPreflightPostEventAccess() else {
+        guard pressesKeys else {
             throw ActionFailure("“\(command.label)” needs permission to press keys on this Mac", missing: .control)
         }
         // The codes in <IOKit/hidsystem/ev_keymap.h>.
