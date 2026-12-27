@@ -35,6 +35,14 @@ final class RazerSupport {
         let queue = DispatchQueue(label: "razer")
         init(_ device: IOHIDDevice) { self.device = device }
 
+        /// `DispatchWorkItem` takes any closure, even one tied to the main thread, which then crashes on `queue`.
+        /// `@Sendable` here makes sure the work isn't tied to it.
+        func schedule(after delay: TimeInterval, _ work: @escaping @Sendable () -> Void) -> DispatchWorkItem {
+            let job = DispatchWorkItem(block: work)
+            queue.asyncAfter(deadline: .now() + delay, execute: job)
+            return job
+        }
+
         func send(_ packet: [UInt8]) -> Bool { exchange(packet).map(RazerProtocol.succeeded) ?? false }
 
         private func exchange(_ packet: [UInt8]) -> [UInt8]? {
@@ -136,7 +144,7 @@ final class RazerSupport {
         let link = link, model = model, chosen = lighting, wanted = onlyReads ? nil : lighting
         // A change that this replaces may still echo for a moment.
         ignoresBrightnessUntil = wanted != nil ? .distantFuture : min(ignoresBrightnessUntil, .now + 1)
-        let job = DispatchWorkItem {
+        lightingJob = link.schedule(after: delay) {
             let worked = wanted.map { link.apply($0, model: model) } ?? true
             let now = link.readLighting(transactionID: model.transactionID)
             Task { @MainActor in
@@ -149,8 +157,6 @@ final class RazerSupport {
                 if !onlyReads, self.lightingFailed == worked { self.lightingFailed = !worked; self.onChange() }
             }
         }
-        lightingJob = job
-        link.queue.asyncAfter(deadline: .now() + delay, execute: job)
     }
 
     /// Follows the keyboard's own brightness controls.
