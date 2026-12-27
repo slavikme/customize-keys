@@ -124,7 +124,7 @@ the app running.
 
 The Razer roller changes the volume, and mutes when pressed, unless you give it something else to do. `rollerUp` and
 `rollerDown` work by cable only, and can't be held. Older `wheel.up` and `wheel.down`
-mappings on that keyboard still work.
+mappings on that keyboard still work, and keep the direction they had: `wheel.up` was turning the roller down.
 
 The easiest way to find a key's name is to add it in the app, then look in the file.
 

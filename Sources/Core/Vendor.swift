@@ -150,12 +150,13 @@ public enum RazerProtocol {
     /// Media controls the special keys and roller send in normal mode: next, previous, play/pause, mute, volume up and down.
     public static let normalModeUsages: Set<UInt32> = [0xB5, 0xB6, 0xCD, 0xE2, 0xE9, 0xEA]
 
-    static let rollerUp = VendorKey("rollerUp", "Roller Up", nil, native: .volumeUp, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: 1))
-    static let rollerDown = VendorKey("rollerDown", "Roller Down", nil, native: .volumeDown, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: -1))
+    // Version 1.0 named turns by the wheel's sign, which is the opposite of the way the roller turns.
+    static let rollerUp = VendorKey("rollerUp", "Roller Up", nil, native: .volumeUp, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: -1))
+    static let rollerDown = VendorKey("rollerDown", "Roller Down", nil, native: .volumeDown, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: 1))
 
-    /// In special mode the roller reports turns as a mouse wheel.
+    /// In special mode the roller reports turns as a mouse wheel. Turning it up sends a negative number.
     public static func rollerKey(wheel: Int) -> KeyID? {
-        wheel == 0 ? nil : .vendor(module: moduleID, key: (wheel > 0 ? rollerUp : rollerDown).id)
+        wheel == 0 ? nil : .vendor(module: moduleID, key: (wheel < 0 ? rollerUp : rollerDown).id)
     }
 
     public static func deviceModePacket(driver: Bool, transactionID: UInt8) -> [UInt8] {

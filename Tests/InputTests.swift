@@ -84,8 +84,8 @@ struct RazerTests {
         #expect(result33 == [.down(press)])
         let result34 = decoder.decode([0x04, 0x00])
         #expect(result34 == [.up(press)])
-        #expect(RazerProtocol.rollerKey(wheel: 1) == KeyID("razer.rollerUp"))
-        #expect(RazerProtocol.rollerKey(wheel: -1) == KeyID("razer.rollerDown"))
+        #expect(RazerProtocol.rollerKey(wheel: -1) == KeyID("razer.rollerUp"))
+        #expect(RazerProtocol.rollerKey(wheel: 1) == KeyID("razer.rollerDown"))
         #expect(RazerProtocol.rollerKey(wheel: 0) == nil)
         #expect(["rollerUp", "rollerDown", "rollerPress"].map { VendorCatalog.key(module: "razer", id: $0)?.nativeMedia } == [.volumeUp, .volumeDown, .mute])
         #expect(KeyID("razer.rollerUp")!.isMomentary && !KeyID("razer.rollerPress")!.isMomentary && !KeyID("razer.m1")!.isMomentary)
@@ -93,6 +93,7 @@ struct RazerTests {
 
     @Test func everyKeyWithAUsualJobRevealsNormalMode() {
         #expect(RazerProtocol.normalModeUsages.count == RazerProtocol.keys.filter { $0.nativeMedia != nil }.count)
+        #expect(KeyID.mediaNames[0xE9]?.id == "volumeUp" && KeyID.mediaNames[0xEA]?.id == "volumeDown")
         for usage in RazerProtocol.normalModeUsages { #expect(KeyID.mediaNames[usage] != nil) }
     }
 
@@ -109,9 +110,11 @@ struct RazerTests {
         func option(_ keys: [String], _ pressed: String) -> String? {
             Configuration(id: "c", name: "C", mappings: keys.map(mapping)).options(device: "kb", key: KeyID(pressed)!, frontApp: nil)[.press]?.id
         }
-        #expect(option(["wheel.up"], "razer.rollerUp") == "wheel.up")
-        #expect(option(["wheel.up", "razer.rollerUp"], "razer.rollerUp") == "razer.rollerUp")
-        #expect(option(["wheel.up"], "razer.rollerDown") == nil)
+        // They keep the physical direction they had, which was named the other way round.
+        #expect(option(["wheel.up"], "razer.rollerDown") == "wheel.up")
+        #expect(option(["wheel.down"], "razer.rollerUp") == "wheel.down")
+        #expect(option(["wheel.down", "razer.rollerUp"], "razer.rollerUp") == "razer.rollerUp")
+        #expect(option(["wheel.up"], "razer.rollerUp") == nil)
         #expect(option(["razer.rollerUp"], "wheel.up") == nil)
     }
 
