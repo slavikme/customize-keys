@@ -7,9 +7,9 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ### Added
 
-- Lighting for the Razer BlackWidow V4 Low-Profile HyperSpeed: on or off, color and brightness. The app sets it
-  again when the keyboard reconnects or the Mac wakes, and follows brightness changed on the keyboard. It leaves
-  the lights alone until you choose something.
+- Lighting for the Razer BlackWidow V4 Low-Profile HyperSpeed. The app shows the keyboard's real brightness and
+  color, and can change either one or turn the lights off. It sets your choice again when the keyboard reconnects or
+  the Mac wakes, and follows brightness changed on the keyboard. Until you change something, it only reads.
 - Its roller can be customized: turn up, turn down and press. Turning needs the cable.
 
 ### Fixed

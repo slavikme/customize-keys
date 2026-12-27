@@ -66,7 +66,7 @@ Unknown fields are ignored with a warning, and are dropped the next time the app
 
 ## Lighting
 
-A supported Razer keyboard can have one steady color. It belongs to the device, so it stays the same in every
+The brightness and color of a supported Razer keyboard. This belongs to the device, so it stays the same in every
 configuration:
 
 ```json
@@ -80,10 +80,11 @@ configuration:
 | Field | Default | Meaning |
 |---|---|---|
 | `on` | `true` | `false` turns the lights off |
-| `color` | `#FFFFFF` | Red, green and blue as `#RRGGBB` |
+| `color` | | One steady color, as `#RRGGBB`. Left out, the keyboard keeps its color or effect and only the brightness is set |
 | `brightness` | `100` | Percent |
 
-Without `lighting`, the app never touches the keyboard's lights. With it, the app sets them when you change it,
+Without `lighting`, the app shows the keyboard's lighting but never changes it. `status.json` has the current state as
+`lightingNow`. With it, the app sets them when you change it,
 when the keyboard connects and when the Mac wakes. If you change the brightness on the keyboard itself, the app
 saves that here. Exports leave lighting out, and imports ignore it.
 

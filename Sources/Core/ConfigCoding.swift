@@ -239,7 +239,7 @@ extension Lighting {
     }
 
     var json: JSONValue {
-        .fields([("on", .bool(on)), ("color", .string(color.text)), ("brightness", .number(Double(brightness)))])
+        .fields([("on", .bool(on)), ("color", color.map { .string($0.text) }), ("brightness", .number(Double(brightness)))])
     }
 }
 

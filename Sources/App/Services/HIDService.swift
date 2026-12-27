@@ -53,7 +53,9 @@ final class HIDService {
     private(set) var devices: [ConnectedDevice] = []
     var onDevicesChanged: () -> Void = {}
     /// The user changed the brightness on the device itself.
-    var onBrightness: (ConnectedDevice, UInt8) -> Void = { _, _ in }
+    var onBrightness: (_ device: String, UInt8) -> Void = { _, _ in }
+    /// What a device's lights are really doing, whenever that becomes known.
+    var onLighting: (_ device: String, LightingStatus) -> Void = { _, _ in }
     var onKey: (ConnectedDevice, KeyID, KeyPhase) -> Void = { _, _, _ in }
 
     private let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -67,6 +69,8 @@ final class HIDService {
     var lighting: (HardwareID) -> Lighting? = { _ in nil }
 
     func updateLighting() { for device in devices { vendors[device.id]?.setLighting(lighting(device.hardware)) } }
+
+    func refreshLighting() { for vendor in vendors.values { vendor.refreshLighting() } }
 
     /// Vendor modes are on only while the app is acting on keys.
     var vendorsEnabled = true { didSet { if vendorsEnabled != oldValue { refresh() } } }
@@ -156,7 +160,8 @@ final class HIDService {
 
     private func updateVendor(_ id: String, model: RazerProtocol.Model, members: [Interface]) -> VendorState {
         guard let control = members.first(where: { $0.info.maxFeatureReport == RazerProtocol.packetSize }) else { return .failed }
-        let vendor = vendors[id] ?? RazerSupport(model: model, device: control.device) { [weak self] in self?.refresh() }
+        let vendor = vendors[id] ?? RazerSupport(model: model, device: control.device, onChange: { [weak self] in self?.refresh() },
+                                                 onLighting: { [weak self] in self?.onLighting(id, $0) }, onBrightness: { [weak self] in self?.onBrightness(id, $0) })
         vendors[id] = vendor
         guard IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted else { return .off }
         if !control.isOpen { open(control, supported: true) }
@@ -302,7 +307,7 @@ final class HIDService {
     private func received(_ report: [UInt8], id: UInt32, from interface: Interface) {
         guard let device = devices.first(where: { $0.id == interface.info.group }) else { return }
         if let vendor = vendors[device.id] {
-            if let level = vendor.chosenBrightness(report) { onBrightness(device, level) }
+            vendor.readBrightness(report)
             for event in vendor.decode(report) {
                 switch event {
                 case .down(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .down)

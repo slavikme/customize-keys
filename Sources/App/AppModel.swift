@@ -48,6 +48,8 @@ final class AppModel {
     var failure: Failure?
     /// When each device was last used, for the glow in the list.
     private(set) var activity: [String: Date] = [:]
+    /// What each connected device's lights are really doing, by `ConnectedDevice.id`.
+    private(set) var lightingNow: [String: LightingStatus] = [:]
     private(set) var captured: CapturedKey?
     private(set) var isCapturing = false
     private(set) var isFirstRun = false
@@ -106,6 +108,7 @@ final class AppModel {
         effects.onMessage = { [weak self] in self?.showToast($0, $1) }
         hid.onDevicesChanged = { [weak self] in self?.devicesChanged() }
         hid.lighting = { [weak self] in self?.config.device(for: $0)?.lighting }
+        hid.onLighting = { [weak self] in self?.lightingNow[$0] = $1; self?.writeStatusSoon() }
         hid.onBrightness = { [weak self] in self?.brightnessChanged(on: $0, level: $1) }
         hid.onKey = { [weak self] in self?.received($0, $1, $2) }
         configChanged()
@@ -251,6 +254,7 @@ final class AppModel {
         if selectedDeviceID == nil {
             selectedDeviceID = (items.first { !mappings(for: $0.id).isEmpty && $0.connected != nil } ?? items.first)?.id
         }
+        for id in lightingNow.keys where !hid.devices.contains(where: { $0.id == id }) { lightingNow[id] = nil }
         gestures.forget { key in !hid.devices.contains { $0.id == key.device } }
         updateBlocking()
         writeStatusSoon()
@@ -283,6 +287,9 @@ final class AppModel {
         return config.saveDevice(device.hardware, name: item.name, hasTwin: hasTwin)
     }
 
+    /// For when the window comes to the front, since not every change is announced.
+    func refreshLighting() { if !isPreview { hid.refreshLighting() } }
+
     /// Nil stops managing the lighting and leaves it as it is.
     func setLighting(_ lighting: Lighting?, for item: DeviceItem) {
         guard lighting != item.saved?.lighting else { return }
@@ -294,11 +301,11 @@ final class AppModel {
 
     /// Follows a change made on the keyboard, so the next reconnect doesn't undo it. Waits for the last of a run of
     /// steps, and for the keyboard to still be there, since one that is dropping out may report nonsense.
-    private func brightnessChanged(on device: ConnectedDevice, level: UInt8) {
+    private func brightnessChanged(on id: String, level: UInt8) {
         brightnessTask?.cancel()
         brightnessTask = Task {
             try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled, hid.devices.contains(where: { $0.id == device.id }), let saved = config.device(for: device.hardware),
+            guard !Task.isCancelled, let device = hid.devices.first(where: { $0.id == id }), let saved = config.device(for: device.hardware),
                   let lighting = saved.lighting, lighting.following(level: level) != lighting else { return }
             edit { config in
                 guard let index = config.devices.firstIndex(where: { $0.id == saved.id }) else { return }
@@ -517,6 +524,11 @@ final class AppModel {
         }
     }
 
+    private func lightingJSON(_ item: DeviceItem) -> JSONValue? {
+        guard case .known(let now)? = item.connected.flatMap({ lightingNow[$0.id] }), let shown = Lighting.shown(chosen: nil, now: now) else { return nil }
+        return .fields([("on", .bool(shown.on)), ("color", now.color.map { .string($0.text) }), ("brightness", .number(shown.on ? Double(shown.brightness) : 0))])
+    }
+
     /// Describes the app's state. Never includes keys that were pressed.
     private func statusText() -> String {
         func hex(_ id: Int) -> JSONValue { .string("0x" + String(format: "%04X", id)) }
@@ -531,6 +543,7 @@ final class AppModel {
                 ])),
                 ("specialKeys", item.connected?.vendorState == nil ? nil : .array(RazerProtocol.keys.map { .string("\(RazerProtocol.moduleID).\($0.id)") })),
                 ("supportsLighting", item.connected?.vendorState == nil ? nil : .bool(true)),
+                ("lightingNow", lightingJSON(item)),
             ])
         }
         return JSONValue.fields([
@@ -550,9 +563,10 @@ final class AppModel {
 
 extension AppModel {
     func loadPreview(_ config: Config, devices: [DeviceItem], permissions: PermissionReading, activity: [String: Date] = [:],
-                     problem: ConfigError? = nil, lastTrigger: Trigger? = nil, captured: CapturedKey? = nil, capturing: Bool = false) {
+                     problem: ConfigError? = nil, lastTrigger: Trigger? = nil, captured: CapturedKey? = nil, capturing: Bool = false,
+                     lightingNow: [String: LightingStatus] = [:]) {
         self.config = config; self.devices = devices; self.permissions = permissions; self.activity = activity
         self.problem = problem; self.lastTrigger = lastTrigger
-        self.captured = captured; isCapturing = capturing; loginStatus = .enabled
+        self.captured = captured; self.lightingNow = lightingNow; isCapturing = capturing; loginStatus = .enabled
     }
 }

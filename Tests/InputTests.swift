@@ -128,6 +128,34 @@ struct RazerTests {
         #expect(packets.count == 1 && Array(packets[0][6..<11]) == [0x0F, 0x04, 1, 5, 0])
     }
 
+    @Test func brightnessAloneLeavesTheEffectAlone() {
+        let dim = Lighting(brightness: 20)
+        #expect(RazerProtocol.lightingPackets(dim, transactionID: 0x1F).map { Array($0[6..<11]) } == [[0x0F, 0x04, 1, 5, 0x33]])
+        #expect(RazerProtocol.lightingChecks(dim, transactionID: 0x1F).allSatisfy { $0.query[7] == 0x84 })
+    }
+
+    @Test func readsTheRealLighting() {
+        let white = Lighting.RGB(red: 255, green: 255, blue: 255), queries = RazerProtocol.lightingQueries(transactionID: 0x1F)
+        #expect(Array(queries.brightness[5...9]) == [3, 0x0F, 0x84, 0, 5] && Array(queries.effect[5...9]) == [12, 0x0F, 0x82, 0, 5])
+        let level: [UInt8] = [0, 5, 0x33], steady: [UInt8] = [0, 5, 1, 0, 0, 1, 255, 255, 255, 0], other: [UInt8] = [0, 5, 0x0E, 0x02, 0x28, 0, 0, 0, 0, 0]
+        #expect(RazerProtocol.currentLighting(brightness: level[...], effect: steady[...]) == CurrentLighting(level: 0x33, color: white))
+        #expect(RazerProtocol.currentLighting(brightness: level[...], effect: other[...]) == CurrentLighting(level: 0x33))
+        #expect(RazerProtocol.currentLighting(brightness: level[...], effect: nil) == CurrentLighting(level: 0x33))
+        #expect(RazerProtocol.currentLighting(brightness: nil, effect: steady[...]) == nil, "no guessing")
+        #expect(RazerProtocol.currentLighting(brightness: ([0, 4, 0x33] as [UInt8])[...], effect: nil) == nil, "another light")
+    }
+
+    @Test func showsWhatTheKeyboardHasAndStartsFromIt() {
+        let white = Lighting.RGB(red: 255, green: 255, blue: 255), now = CurrentLighting(level: 0x33, color: white)
+        #expect(Lighting.shown(chosen: nil, now: now) == Lighting(brightness: 20), "a first change must not fix the colour")
+        #expect(Lighting.shown(chosen: nil, now: nil) == nil)
+        #expect(Lighting.shown(chosen: Lighting(brightness: 70), now: nil) == Lighting(brightness: 70))
+        #expect(Lighting.shown(chosen: Lighting(color: white, brightness: 70), now: now) == Lighting(color: white, brightness: 20))
+        #expect(Lighting.shown(chosen: Lighting(brightness: 70), now: CurrentLighting(level: 0)) == Lighting(on: false, brightness: 70))
+        #expect(now.applying(Lighting(brightness: 100)) == CurrentLighting(level: 255, color: white))
+        #expect(now.applying(Lighting(on: false)) == CurrentLighting(level: 0, color: white))
+    }
+
     @Test func followsBrightnessChangedOnTheKeyboard() {
         #expect(RazerProtocol.reportedBrightness([0x05, 0x08, 0xE6, 0]) == 0xE6)
         #expect(RazerProtocol.reportedBrightness([0x04, 0x08, 0xE6]) == nil)
@@ -143,7 +171,7 @@ struct RazerTests {
     }
 
     @Test func lightingIsOnlyWrittenWhenItDiffers() {
-        let checks = RazerProtocol.lightingChecks(Lighting(), transactionID: 0x1F)
+        let checks = RazerProtocol.lightingChecks(Lighting(color: .init(red: 255, green: 255, blue: 255)), transactionID: 0x1F)
         #expect(checks.map { Array($0.query[5...9]) } == [[3, 0x0F, 0x84, 0, 5], [12, 0x0F, 0x82, 0, 5], [3, 0x0F, 0x84, 1, 5], [12, 0x0F, 0x82, 1, 5]])
         var response = checks[1].query
         response[0] = 0x02

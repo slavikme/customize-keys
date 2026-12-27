@@ -171,7 +171,7 @@ private struct DeviceDetail: View {
     }
 }
 
-/// Lighting for a device whose vendor module supports it. Nothing is sent until the user turns this on.
+/// Shows what the keyboard's lights are really doing. Nothing is sent until the user changes something.
 private struct LightingCard: View {
     let model: AppModel
     let item: DeviceItem
@@ -179,42 +179,64 @@ private struct LightingCard: View {
     @State private var draft: Lighting?
     @State private var saving: Task<Void, Never>?
 
-    private var current: Lighting? { draft ?? item.saved?.lighting }
+    private var status: LightingStatus {
+        item.connected.flatMap { model.lightingNow[$0.id] } ?? (item.connected?.vendorState == .failed ? .unreadable : .reading)
+    }
+    private var now: CurrentLighting? { if case .known(let now) = status { now } else { nil } }
+    private var shown: Lighting? { draft ?? Lighting.shown(chosen: item.saved?.lighting, now: now) }
+    /// What is really lit, unless the user is choosing a colour right now.
+    private var color: Lighting.RGB? { draft?.color ?? (now == nil ? shown?.color : now?.color) }
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: current?.on == false ? "lightbulb.slash" : "lightbulb").foregroundStyle(.secondary).frame(width: 18)
+            Image(systemName: shown?.on == false ? "lightbulb.slash" : "lightbulb").foregroundStyle(.secondary).frame(width: 18)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Lighting").fontWeight(.semibold)
-                if item.connected?.lightingFailed == true {
-                    Text("The keyboard didn't accept it. Unplug it and plug it in again.").font(.caption).foregroundStyle(.orange)
-                } else if current == nil {
-                    Text("Set by the keyboard itself").font(.caption).foregroundStyle(.secondary)
-                }
+                if let note { Text(note.text).font(.caption).foregroundStyle(note.isProblem ? .orange : .secondary).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 8)
-            if let lighting = current {
-                if lighting.on {
-                    ColorPicker("Color", selection: Binding(get: { Color(lighting.color) }, set: { change(\.color, to: Lighting.RGB($0)) }), supportsOpacity: false)
-                        .labelsHidden().help("Color").accessibilityLabel("Lighting color")
-                    Image(systemName: "sun.max").foregroundStyle(.secondary).accessibilityHidden(true)
-                    Slider(value: Binding(get: { Double(lighting.brightness) }, set: { change(\.brightness, to: Int($0.rounded())) }), in: 1...100)
-                        .frame(width: 120).help("Brightness").accessibilityLabel("Brightness")
-                    Text("\(lighting.brightness)%").monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
-                }
-                Toggle("Lighting", isOn: Binding(get: { lighting.on }, set: { change(\.on, to: $0) })).toggleStyle(.switch).controlSize(.small).labelsHidden()
+            if let lighting = shown { controls(lighting) }
+            if status == .unreadable { Button("Try again") { model.refreshLighting() } }
+            if item.saved?.lighting != nil {
                 Menu { Button("Stop managing the lighting") { saving?.cancel(); draft = nil; model.setLighting(nil, for: item) } } label: { MoreIcon() }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-            } else {
-                Button("Set lighting") { model.setLighting(Lighting(), for: item) }
             }
         }
         .card(padding: 11)
         .onDisappear { if let draft { saving?.cancel(); model.setLighting(draft, for: item) } }
     }
 
-    private func change<Value>(_ field: WritableKeyPath<Lighting, Value>, to value: Value) {
-        var lighting = current ?? Lighting()
+    private var note: (text: String, isProblem: Bool)? {
+        if item.connected?.lightingFailed == true { return ("The keyboard didn't accept it. Unplug it and plug it in again.", true) }
+        switch status {
+        case .reading where model.permissions.inputMonitoring != .granted:
+            return ("Needs “\(PermissionService.settingsName(.inputMonitoring))” to read the brightness.", true)
+        case .reading: return ("Reading the brightness…", false)
+        case .unreadable: return (shown == nil ? "The brightness couldn't be read." : "The brightness couldn't be read. This is your last setting.", true)
+        case .known: return shown?.on == true && color == nil ? ("Keyboard's own effect", false) : nil
+        }
+    }
+
+    @ViewBuilder private func controls(_ lighting: Lighting) -> some View {
+        if lighting.on {
+            if let color {
+                ColorPicker("Color", selection: Binding(get: { Color(color) }, set: { change(\.color, to: Lighting.RGB($0)) }), supportsOpacity: false)
+                    .labelsHidden().help("Color").accessibilityLabel("Lighting color")
+            } else {
+                Button("Set color") { change(\.color, to: .init(red: 255, green: 255, blue: 255)) }.fixedSize().help("Replace the effect with one steady color")
+            }
+            Image(systemName: "sun.max").foregroundStyle(.secondary).accessibilityHidden(true)
+            Slider(value: Binding(get: { Double(lighting.brightness) }, set: { change(\.brightness, to: Int($0.rounded())) }), in: 1...100)
+                .frame(width: 120).help("Brightness").accessibilityLabel("Brightness")
+            Text("\(lighting.brightness)%").monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
+        } else {
+            Text("Off").foregroundStyle(.secondary)
+        }
+        Toggle("Lighting", isOn: Binding(get: { lighting.on }, set: { change(\.on, to: $0) })).toggleStyle(.switch).controlSize(.small).labelsHidden()
+    }
+
+    private func change<Value: Equatable>(_ field: WritableKeyPath<Lighting, Value>, to value: Value) {
+        guard var lighting = shown, lighting[keyPath: field] != value else { return }
         lighting[keyPath: field] = value
         draft = lighting
         saving?.cancel()

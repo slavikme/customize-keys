@@ -65,6 +65,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         window?.makeKeyAndOrderFront(nil)
     }
 
+    func windowDidBecomeKey(_ notification: Notification) { model.refreshLighting() }
+
     func windowWillClose(_ notification: Notification) { NSApp.setActivationPolicy(.accessory) }
 
     // MARK: Menu bar

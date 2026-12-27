@@ -48,6 +48,9 @@ struct ConfigReadingTests {
         #expect(!(try Config.read(sample).config.text().contains("lighting")))
         func reading(_ lighting: String) -> String { sample.replacingOccurrences(of: "\"name\": \"Desk\",", with: "\"name\": \"Desk\", \"lighting\": \(lighting),") }
         #expect(try Config.read(reading("{}")).config.devices[0].lighting == Lighting())
+        let dim = try Config.read(reading("{\"brightness\": 20}")).config
+        #expect(dim.devices[0].lighting == Lighting(brightness: 20) && !dim.text().contains("color"), "brightness alone keeps the effect")
+        #expect(try Config.read(dim.text()).config == dim)
         let config = try Config.read(reading("{\"on\": false, \"color\": \"#ff8000\", \"brightness\": 40}")).config
         #expect(config.devices[0].lighting == Lighting(on: false, color: .init(red: 255, green: 128, blue: 0), brightness: 40))
         #expect(try Config.read(config.text()).config == config)

@@ -16,7 +16,7 @@ public struct VendorKey: Hashable, Sendable {
     }
 }
 
-/// How a device's keys are lit: one steady colour.
+/// How the user wants a device's keys lit.
 public struct Lighting: Hashable, Sendable {
     public struct RGB: Hashable, Sendable {
         public var red: UInt8, green: UInt8, blue: UInt8
@@ -33,11 +33,12 @@ public struct Lighting: Hashable, Sendable {
     }
 
     public var on: Bool
-    public var color: RGB
+    /// One steady colour, or nil to keep whatever colour or effect the device has.
+    public var color: RGB?
     /// Percent.
     public var brightness: Int
 
-    public init(on: Bool = true, color: RGB = RGB(red: 255, green: 255, blue: 255), brightness: Int = 100) {
+    public init(on: Bool = true, color: RGB? = nil, brightness: Int = 100) {
         self.on = on; self.color = color; self.brightness = brightness
     }
 
@@ -48,8 +49,30 @@ public struct Lighting: Hashable, Sendable {
         return Lighting(on: true, color: color, brightness: max(1, (Int(level) * 100 + 127) / 255))
     }
 
+    /// What to show and to start changes from: the user's choice, corrected by what the device really has.
+    /// Nil if neither is known. The colour stays nil unless the user chose one.
+    public static func shown(chosen: Lighting?, now: CurrentLighting?) -> Lighting? {
+        guard let now else { return chosen }
+        return (chosen ?? Lighting()).following(level: now.level)
+    }
+
     /// The brightness a device is given, from 0 to 255.
-    var level: UInt8 { on ? UInt8((min(max(brightness, 0), 100) * 255 + 50) / 100) : 0 }
+    public var level: UInt8 { on ? UInt8((min(max(brightness, 0), 100) * 255 + 50) / 100) : 0 }
+}
+
+/// What a device's lights are doing, as read from the device.
+public struct CurrentLighting: Hashable, Sendable {
+    /// From 0 to 255.
+    public var level: UInt8
+    /// Nil if it is showing an effect rather than one steady colour.
+    public var color: Lighting.RGB?
+
+    public init(level: UInt8, color: Lighting.RGB? = nil) { self.level = level; self.color = color }
+
+    /// What this becomes once the device has done what the user asked.
+    public func applying(_ lighting: Lighting) -> CurrentLighting {
+        CurrentLighting(level: lighting.level, color: lighting.on ? lighting.color ?? color : color)
+    }
 }
 
 public enum VendorCatalog {
@@ -128,29 +151,47 @@ public enum RazerProtocol {
     private static let live: UInt8 = 0x00, saved: UInt8 = 0x01
 
     /// Commands that save this lighting in the keyboard, which also shows it at once.
-    /// Off is zero brightness, so the colour stays as it was.
+    /// Off is zero brightness, so the colour stays as it was. Without a colour, only the brightness is touched.
     public static func lightingPackets(_ lighting: Lighting, transactionID: UInt8) -> [[UInt8]] {
         let brightness = packet(commandClass: 0x0F, command: 0x04, arguments: [saved, backlight, lighting.level], transactionID: transactionID)
-        guard lighting.on else { return [brightness] }
-        return [packet(commandClass: 0x0F, command: 0x02, arguments: [saved, backlight] + effect(lighting), transactionID: transactionID), brightness]
+        guard lighting.on, let color = lighting.color else { return [brightness] }
+        return [packet(commandClass: 0x0F, command: 0x02, arguments: [saved, backlight] + steady(color), transactionID: transactionID), brightness]
     }
 
     /// Questions for the keyboard, with how each answer starts if it already has this lighting.
     public static func lightingChecks(_ lighting: Lighting, transactionID: UInt8) -> [(query: [UInt8], expected: [UInt8])] {
         [live, saved].flatMap { store in
-            let brightness = (query: packet(commandClass: 0x0F, command: 0x84, arguments: [store, backlight, 0], transactionID: transactionID),
-                              expected: [store, backlight, lighting.level])
-            guard lighting.on else { return [brightness] }
-            let arguments = [store, backlight] + [UInt8](repeating: 0, count: 10)
-            return [brightness, (query: packet(commandClass: 0x0F, command: 0x82, arguments: arguments, transactionID: transactionID),
-                                 expected: [store, backlight] + effect(lighting))]
+            let brightness = (query: brightnessQuery(store, transactionID), expected: [store, backlight, lighting.level])
+            guard lighting.on, let color = lighting.color else { return [brightness] }
+            return [brightness, (query: effectQuery(store, transactionID), expected: [store, backlight] + steady(color))]
         }
     }
 
-    /// One steady colour.
-    private static func effect(_ lighting: Lighting) -> [UInt8] {
-        [0x01, 0x00, 0x00, 0x01, lighting.color.red, lighting.color.green, lighting.color.blue]
+    /// Questions about what the lights are doing now, answered by `currentLighting`. They change nothing.
+    public static func lightingQueries(transactionID: UInt8) -> (brightness: [UInt8], effect: [UInt8]) {
+        (brightnessQuery(live, transactionID), effectQuery(live, transactionID))
     }
+
+    /// Reads both answers. Nil if the brightness isn't in them, since a guess would be worse.
+    public static func currentLighting(brightness: ArraySlice<UInt8>?, effect: ArraySlice<UInt8>?) -> CurrentLighting? {
+        guard let brightness = brightness.map(Array.init), brightness.count >= 3, brightness.starts(with: [live, backlight]) else { return nil }
+        var color: Lighting.RGB?
+        if let effect = effect.map(Array.init), effect.count >= 9, effect.starts(with: [live, backlight] + steady(.init(red: 0, green: 0, blue: 0)).prefix(4)) {
+            color = .init(red: effect[6], green: effect[7], blue: effect[8])
+        }
+        return CurrentLighting(level: brightness[2], color: color)
+    }
+
+    private static func brightnessQuery(_ store: UInt8, _ transactionID: UInt8) -> [UInt8] {
+        packet(commandClass: 0x0F, command: 0x84, arguments: [store, backlight, 0], transactionID: transactionID)
+    }
+
+    private static func effectQuery(_ store: UInt8, _ transactionID: UInt8) -> [UInt8] {
+        packet(commandClass: 0x0F, command: 0x82, arguments: [store, backlight] + [UInt8](repeating: 0, count: 10), transactionID: transactionID)
+    }
+
+    /// The effect that shows one steady colour.
+    private static func steady(_ color: Lighting.RGB) -> [UInt8] { [0x01, 0x00, 0x00, 0x01, color.red, color.green, color.blue] }
 
     /// The new brightness, if this input report says it was changed on the keyboard.
     public static func reportedBrightness(_ report: [UInt8]) -> UInt8? {

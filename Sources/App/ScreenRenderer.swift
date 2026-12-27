@@ -46,6 +46,13 @@ enum ScreenRenderer {
             let model = sample(); model.page = page; change(model)
             return AnyView(MainView(model: model))
         }
+        func lighting(_ status: LightingStatus) -> AnyView {
+            main { model in
+                var items = devices
+                items[0].saved?.lighting = nil
+                model.loadPreview(config, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": status])
+            }
+        }
         func onboarding(_ step: OnboardingStep, _ permissions: PermissionReading = .init()) -> AnyView {
             AnyView(OnboardingView(model: sample(permissions: permissions), step: step).frame(minWidth: 900, minHeight: 600).tint(Theme.violet).background(Theme.page))
         }
@@ -66,7 +73,7 @@ enum ScreenRenderer {
             ("03-onboarding-control", window, onboarding(.control, .init(inputMonitoring: .granted, control: .partial))),
             ("04-onboarding-finish", window, onboarding(.finish, ready)),
             ("05-keys", window, main()), ("06-keys-empty", window, main { $0.selectedDeviceID = "hw:pad" }),
-            ("06b-keys-roller-lighting", window, main { model in
+            ("06b-keys-roller", window, main { model in
                 var changed = config, items = devices
                 changed.devices[0].lighting = nil
                 changed.configurations[0].mappings = [("razer.rollerUp", KeyAction.pressKeys(KeyCombo("cmd+=")!)), ("razer.rollerDown", .pressKeys(KeyCombo("cmd+-")!)), ("razer.rollerPress", .media(.mute))].map {
@@ -74,8 +81,10 @@ enum ScreenRenderer {
                 }
                 items[0].saved = changed.devices[0]
                 items[0].connected?.rollerScrolls = true
-                model.loadPreview(changed, devices: items, permissions: ready)
+                model.loadPreview(changed, devices: items, permissions: ready, lightingNow: ["razer": .known(CurrentLighting(level: 0x33, color: .init(red: 255, green: 255, blue: 255)))])
             }),
+            ("06c-lighting-effect", window, lighting(.known(CurrentLighting(level: 0x80)))), ("06d-lighting-unreadable", window, lighting(.unreadable)),
+            ("06e-lighting-off", window, lighting(.known(CurrentLighting(level: 0)))),
             ("07-keys-problems", window, main { $0.loadPreview(config, devices: devices, permissions: .init(inputMonitoring: .granted, control: .missing),
                 problem: ConfigError(path: "configurations[0].mappings[2].action.type", message: "“opnApp” is not one of: openApp, openFile, openURL")) }),
             ("08-add-key-listening", nil, editor(MappingDraft())), ("09-add-key-choose-action", nil, editor(choosing)),
@@ -95,7 +104,8 @@ enum ScreenRenderer {
         let model = AppModel(folder: FileManager.default.temporaryDirectory.appending(path: "customize-keys-preview"), isPreview: true)
         // Slightly in the future, so the glow is at full strength when drawn.
         model.loadPreview(config, devices: devices, permissions: permissions, activity: ["mouse": .now + 0.2],
-                          lastTrigger: Trigger(name: "M2", summary: "Open Safari", date: .now))
+                          lastTrigger: Trigger(name: "M2", summary: "Open Safari", date: .now),
+                          lightingNow: ["razer": .known(CurrentLighting(level: 204, color: config.devices[0].lighting?.color))])
         model.selectedDeviceID = "razer"
         return model
     }

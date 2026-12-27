@@ -120,7 +120,7 @@
         "lighting": {
           "type": "object",
           "additionalProperties": false,
-          "description": "One steady color for the whole keyboard. Only for devices with supportsLighting in status.json. Leave out to leave the lighting alone",
+          "description": "Lighting for the whole keyboard. Only for devices with supportsLighting in status.json. Leave out to leave the lighting alone",
           "properties": {
             "on": {
               "type": "boolean",
@@ -129,7 +129,7 @@
             "color": {
               "type": "string",
               "pattern": "^#?[0-9A-Fa-f]{6}$",
-              "default": "#FFFFFF"
+              "description": "One steady color, such as #FF8800. Leave out to keep the keyboard's current color or effect"
             },
             "brightness": {
               "type": "integer",

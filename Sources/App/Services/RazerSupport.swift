@@ -2,6 +2,10 @@ import Foundation
 import IOKit.hid
 import KeysCore
 
+enum LightingStatus: Equatable {
+    case reading, known(CurrentLighting), unreadable
+}
+
 /// Switches one supported Razer keyboard between normal mode and the mode in which its special keys report,
 /// and sets its lighting.
 /// The only code in the app that sends anything to a device.
@@ -15,9 +19,15 @@ final class RazerSupport {
     private var lighting: Lighting?
     private var lightingJob: DispatchWorkItem?
     private(set) var lightingFailed = false
+    /// What the keyboard's lights are really doing.
+    private(set) var lightingStatus = LightingStatus.reading { didSet { if lightingStatus != oldValue { onLighting(lightingStatus) } } }
+    private var hasStartedLighting = false, isSyncing = false, lightingGeneration = 0
     /// Until then, a brightness report may be the echo of this app's own change.
     private var ignoresBrightnessUntil = Date.distantPast
     private let onChange: () -> Void
+    private let onLighting: (LightingStatus) -> Void
+    /// The user changed the brightness on the keyboard itself.
+    private let onBrightness: (UInt8) -> Void
 
     /// Each command takes about 60 ms, so they run in order away from the main thread.
     private nonisolated final class Link: @unchecked Sendable {
@@ -37,6 +47,12 @@ final class RazerSupport {
 
         private func ask(_ packet: [UInt8]) -> ArraySlice<UInt8>? { exchange(packet).flatMap { RazerProtocol.answer(to: packet, in: $0) } }
 
+        func readLighting(transactionID: UInt8) -> CurrentLighting? {
+            let queries = RazerProtocol.lightingQueries(transactionID: transactionID)
+            guard let brightness = ask(queries.brightness) else { return nil }
+            return RazerProtocol.currentLighting(brightness: brightness, effect: ask(queries.effect))
+        }
+
         /// Writes only if something differs, because this goes into the keyboard's own memory, which wears.
         func apply(_ lighting: Lighting, transactionID: UInt8) -> Bool {
             let isAlreadySet = RazerProtocol.lightingChecks(lighting, transactionID: transactionID).allSatisfy { check in
@@ -46,8 +62,8 @@ final class RazerSupport {
         }
     }
 
-    init(model: RazerProtocol.Model, device: IOHIDDevice, onChange: @escaping () -> Void) {
-        self.model = model; link = Link(device); self.onChange = onChange
+    init(model: RazerProtocol.Model, device: IOHIDDevice, onChange: @escaping () -> Void, onLighting: @escaping (LightingStatus) -> Void, onBrightness: @escaping (UInt8) -> Void) {
+        self.model = model; link = Link(device); self.onChange = onChange; self.onLighting = onLighting; self.onBrightness = onBrightness
     }
 
     func decode(_ report: [UInt8]) -> [RazerProtocol.Decoder.Event] { state == .active ? decoder.decode(report) : [] }
@@ -72,7 +88,7 @@ final class RazerSupport {
                 guard self.wanted else { return }
                 if !worked, attempt < 4 { return self.activate(attempt: attempt + 1, delay: Double(attempt)) }
                 self.state = worked ? .active : .failed
-                self.applyLighting(delay: 0)
+                self.syncLighting(delay: 0)
                 self.onChange()
             }
         }
@@ -81,48 +97,64 @@ final class RazerSupport {
     func reassert() {
         guard state != .starting, Date.now.timeIntervalSince(lastReassert) > 2 else { return }
         lastReassert = .now
-        if wanted { activate(attempt: 1, delay: 0.1) } else { applyLighting(delay: 0.1) }
+        if wanted { activate(attempt: 1, delay: 0.1) } else { syncLighting(delay: 0.1) }
     }
 
-    /// Nil leaves the lighting as it is.
+    // MARK: Lighting
+
+    /// Nil only reads the lighting and leaves it as it is.
     func setLighting(_ new: Lighting?) {
-        guard new != lighting else { return }
-        let isFirst = lighting == nil
+        guard new != lighting || !hasStartedLighting else { return }
         lighting = new
-        // Turning the special keys on comes first, and applies the lighting when it finishes.
-        if state != .starting || new == nil { applyLighting(delay: isFirst ? 0.5 : 0) }
+        if let new, case .known(let now) = lightingStatus { lightingStatus = .known(now.applying(new)) }
+        // Turning the special keys on comes first, and does this when it finishes.
+        if state != .starting { syncLighting(delay: hasStartedLighting ? 0 : 0.5) }
     }
 
-    private func applyLighting(attempt: Int = 1, delay: TimeInterval) {
+    /// Looks again, in case the keyboard's own controls changed something without saying so.
+    func refreshLighting() {
+        guard state != .starting, !isSyncing else { return }
+        syncLighting(delay: 0, onlyReads: true)
+    }
+
+    /// Applies the user's choice, if there is one, then reads what the keyboard really has.
+    private func syncLighting(attempt: Int = 1, delay: TimeInterval, onlyReads: Bool = false) {
         lightingJob?.cancel()
-        guard let lighting else { return lightingFinished(true) }
-        ignoresBrightnessUntil = .distantFuture
-        let link = link, transactionID = model.transactionID
+        lightingGeneration += 1
+        let generation = lightingGeneration
+        hasStartedLighting = true
+        isSyncing = true
+        let link = link, transactionID = model.transactionID, chosen = lighting, wanted = onlyReads ? nil : lighting
+        // A change that this replaces may still echo for a moment.
+        ignoresBrightnessUntil = wanted != nil ? .distantFuture : min(ignoresBrightnessUntil, .now + 1)
         let job = DispatchWorkItem {
-            let worked = link.apply(lighting, transactionID: transactionID)
+            let worked = wanted.map { link.apply($0, transactionID: transactionID) } ?? true
+            let now = link.readLighting(transactionID: transactionID)
             Task { @MainActor in
-                guard lighting == self.lighting else { return }
-                if !worked, attempt < 4 { return self.applyLighting(attempt: attempt + 1, delay: Double(attempt)) }
-                self.lightingFinished(worked)
+                guard generation == self.lightingGeneration else { return }
+                if !worked || now == nil, attempt < 4 { return self.syncLighting(attempt: attempt + 1, delay: Double(attempt), onlyReads: onlyReads) }
+                self.isSyncing = false
+                if wanted != nil { self.ignoresBrightnessUntil = .now + 1 }
+                self.lightingStatus = now.map(LightingStatus.known) ?? .unreadable
+                if onlyReads, let now, let chosen, chosen.level != now.level, chosen.color == nil || chosen.color == now.color {
+                    // Only the brightness moved, so it was the user. A keyboard that reset itself loses its colour too.
+                    self.onBrightness(now.level)
+                }
+                if !onlyReads, self.lightingFailed == worked { self.lightingFailed = !worked; self.onChange() }
             }
         }
         lightingJob = job
         link.queue.asyncAfter(deadline: .now() + delay, execute: job)
     }
 
-    /// The brightness the user just chose on the keyboard, if this report says so.
-    func chosenBrightness(_ report: [UInt8]) -> UInt8? {
-        lighting != nil && Date.now > ignoresBrightnessUntil ? RazerProtocol.reportedBrightness(report) : nil
+    /// Follows the keyboard's own brightness controls.
+    func readBrightness(_ report: [UInt8]) {
+        guard let level = RazerProtocol.reportedBrightness(report), Date.now > ignoresBrightnessUntil else { return }
+        if case .known(let now) = lightingStatus { lightingStatus = .known(CurrentLighting(level: level, color: now.color)) } else { refreshLighting() }
+        onBrightness(level)
     }
 
-    private func lightingFinished(_ worked: Bool) {
-        ignoresBrightnessUntil = .now + 1
-        guard lightingFailed == worked else { return }
-        lightingFailed = !worked
-        onChange()
-    }
-
-    func disconnected() { wanted = false; state = .off; lighting = nil; lightingJob?.cancel() }
+    func disconnected() { wanted = false; state = .off; lighting = nil; lightingJob?.cancel(); lightingGeneration += 1 }
 
     func deactivateAndWait() {
         guard wanted else { return }
