@@ -26,6 +26,7 @@ Run `xcodegen generate` again after adding, moving or deleting files. The script
 | `Scripts/check.sh` | Builds, runs the tests, and draws every screen into `build/screenshots` |
 | `Scripts/install.sh` | Builds a release and copies it to `~/Applications`. Quit the app first |
 | `Scripts/screenshots.sh` | Copies the README's screens from `build/screenshots` into `docs/screenshots` |
+| `Scripts/measure-key-lights.sh` | Finds out which light belongs to which key on a Razer keyboard, by asking you. Quit the app first. `--dry-run` needs no keyboard |
 | `Scripts/dmg.sh` | Builds the disk image for a release in `build/` |
 | `swift Scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset` | Redraws the app icon |
 
@@ -61,6 +62,8 @@ The tests can't cover hardware or permissions. If you change those parts, check 
 - [ ] For its lighting: the app shows the real brightness before anything is set, and moving the slider keeps the
       current effect. Color, brightness and off work, and come back after unplugging the keyboard. Brightness
       changed on the keyboard shows up in the app.
+- [ ] For its key colors: the right keys light up, and the colors come back after turning the lights off and on,
+      unplugging the keyboard, and sleep.
 
 ### Screens
 

@@ -32,8 +32,11 @@ If nothing happens, the device probably needs a command to switch those keys on.
 6. If the keyboard has a roller that scrolls in special mode, add the product ID to `rollerProductIDs`. First make
    sure nothing else uses that interface. A dongle that also carries a mouse would lose its pointer.
 7. Try the lighting. The app offers it for every model in the list, so check that color, brightness and off all work.
-8. Check that the keys return to normal when you pause and when you quit.
-9. Add the model to the table in the README and to the changelog.
+8. For colors on single keys, quit the app and run `Scripts/measure-key-lights.sh`. It lights a few columns at a time
+   and asks what you see, which takes about 3 minutes. Then put the result in the model's `keyLights`, as
+   `KeyLights("""…""")`.
+9. Check that the keys return to normal when you pause and when you quit.
+10. Add the model to the table in the README and to the changelog.
 
 In your pull request, say which connections you tested (cable, dongle, Bluetooth) and on which macOS version.
 

@@ -11,6 +11,11 @@ struct DeviceItem: Identifiable, Equatable {
     var kind: DeviceKind
     var connected: ConnectedDevice?
     var saved: SavedDevice?
+
+    /// Where its keys' lights are, if single keys can be coloured.
+    var keyLights: KeyLights? {
+        connected.flatMap { RazerProtocol.model(vendorID: $0.hardware.vendorID, productID: $0.hardware.productID)?.keyLights }
+    }
 }
 
 struct Trigger: Equatable {
@@ -543,6 +548,7 @@ final class AppModel {
                 ])),
                 ("specialKeys", item.connected?.vendorState == nil ? nil : .array(RazerProtocol.keys.map { .string("\(RazerProtocol.moduleID).\($0.id)") })),
                 ("supportsLighting", item.connected?.vendorState == nil ? nil : .bool(true)),
+                ("lightableKeys", item.keyLights.map { .array($0.positions.keys.map(\.description).sorted().map(JSONValue.string)) }),
                 ("lightingNow", lightingJSON(item)),
             ])
         }

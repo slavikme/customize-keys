@@ -54,6 +54,11 @@ struct ConfigReadingTests {
         let config = try Config.read(reading("{\"on\": false, \"color\": \"#ff8000\", \"brightness\": 40}")).config
         #expect(config.devices[0].lighting == Lighting(on: false, color: .init(red: 255, green: 128, blue: 0), brightness: 40))
         #expect(try Config.read(config.text()).config == config)
+        let keys = try Config.read(reading("{\"keys\": {\"razer.m1\": \"#00FF00\", \"keyboard.w\": \"#FF0000\"}}")).config
+        #expect(keys.devices[0].lighting == Lighting(color: .white, keys: [KeyID("keyboard.w")!: .init(red: 255, green: 0, blue: 0), KeyID("razer.m1")!: .init(red: 0, green: 255, blue: 0)]))
+        #expect(try Config.read(keys.text()).config == keys)
+        #expect(failure(reading("{\"keys\": {\"keyboard.nope\": \"#FF0000\"}}"))?.path == "devices[0].lighting.keys")
+        #expect(failure(reading("{\"keys\": {\"keyboard.w\": 3}}"))?.path == "devices[0].lighting.keys.keyboard.w")
         #expect(failure(reading("{\"color\": \"red\"}"))?.path == "devices[0].lighting.color")
         #expect(failure(reading("{\"brightness\": 101}"))?.path == "devices[0].lighting.brightness")
         #expect(failure(reading("true"))?.path == "devices[0].lighting")

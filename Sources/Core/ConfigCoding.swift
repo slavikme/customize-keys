@@ -235,11 +235,25 @@ extension Lighting {
             guard let color = RGB(text) else { throw reader.fail("color", "“\(text)” is not a color. Write it like #FF8800") }
             self.color = color
         }
+        if let keys = reader.value("keys") {
+            guard case .object(let members) = keys else { throw reader.fail("keys", "should be an object like { \"keyboard.w\": \"#FF0000\" }, but is \(keys.typeName)") }
+            for member in members {
+                guard let key = KeyID(member.key) else { throw reader.fail("keys", "“\(member.key)” is not a known key") }
+                guard case .string(let text) = member.value, let color = RGB(text) else { throw reader.fail("keys.\(member.key)", "is not a color. Write it like \"#FF8800\"") }
+                self.keys[key] = color
+            }
+            // Colours for single keys replace any effect, so the other keys need a colour too.
+            if !self.keys.isEmpty, color == nil { color = .white }
+        }
         reader.finish()
     }
 
     var json: JSONValue {
-        .fields([("on", .bool(on)), ("color", color.map { .string($0.text) }), ("brightness", .number(Double(brightness)))])
+        let keys = keys.map { (name: $0.description, color: $1) }.sorted { $0.name < $1.name }
+        return .fields([
+            ("on", .bool(on)), ("color", color.map { .string($0.text) }), ("brightness", .number(Double(brightness))),
+            ("keys", keys.isEmpty ? nil : .object(keys.map { .init($0.name, .string($0.color.text)) })),
+        ])
     }
 }
 

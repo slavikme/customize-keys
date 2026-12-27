@@ -85,6 +85,7 @@ enum ScreenRenderer {
             }),
             ("06c-lighting-effect", window, lighting(.known(CurrentLighting(level: 0x80)))), ("06d-lighting-unreadable", window, lighting(.unreadable)),
             ("06e-lighting-off", window, lighting(.known(CurrentLighting(level: 0)))),
+            ("06f-key-colors", nil, AnyView(KeyColorsSheet(lights: sampleLights, lighting: Lighting(color: .init(red: 0x7C, green: 0x5C, blue: 0xFF), keys: sampleColors), change: { _ in }, selected: KeyID("keyboard.w")))),
             ("07-keys-problems", window, main { $0.loadPreview(config, devices: devices, permissions: .init(inputMonitoring: .granted, control: .missing),
                 problem: ConfigError(path: "configurations[0].mappings[2].action.type", message: "“opnApp” is not one of: openApp, openFile, openURL")) }),
             ("08-add-key-listening", nil, editor(MappingDraft())), ("09-add-key-choose-action", nil, editor(choosing)),
@@ -99,6 +100,18 @@ enum ScreenRenderer {
             ("21-menu-bar-icon", nil, AnyView(HStack(spacing: 20) { ForEach([false, true], id: \.self) { Image(nsImage: AppDelegate.statusImage(hasIssue: $0)) } }.padding().background(Theme.page).scaleEffect(1))),
         ]
     }
+
+    /// Only for drawing. It isn't the layout of any real keyboard.
+    private static let sampleLights = KeyLights("""
+        escape      f1          f2         f3 f4 f5    f6 f7 f8    f9          f10          f11       f12
+        grave       1           2          3  4  5     6  7  8     9           0            minus     delete
+        tab         q           w          e  r  t     y  u  i     o           p            leftBracket backslash
+        capsLock    a           s          d  f  g     h  j  k     l           semicolon    quote     return
+        leftShift   z           x          c  v  b     n  m  comma period      slash        up        rightShift
+        leftControl leftOption leftCommand -  -  space -  -  -     rightCommand left        down      right
+        """)!
+    private static let sampleColors = Dictionary(uniqueKeysWithValues: ["w", "a", "s", "d"].map { (KeyID("keyboard.\($0)")!, Lighting.RGB(red: 0xFF, green: 0x73, blue: 0x5C)) }
+        + ["escape", "return"].map { (KeyID("keyboard.\($0)")!, Lighting.RGB(red: 0xFF, green: 0xD0, blue: 0x40)) })
 
     private static func sample(permissions: PermissionReading = .init(inputMonitoring: .granted, control: .granted)) -> AppModel {
         let model = AppModel(folder: FileManager.default.temporaryDirectory.appending(path: "customize-keys-preview"), isPreview: true)

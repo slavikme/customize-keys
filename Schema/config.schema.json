@@ -137,6 +137,14 @@
               "maximum": 100,
               "default": 100,
               "description": "Percent"
+            },
+            "keys": {
+              "type": "object",
+              "description": "Colors for single keys, such as { \"keyboard.w\": \"#FF0000\" }. All other keys have color, or white without it. Only keys listed as lightableKeys in status.json",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^#?[0-9A-Fa-f]{6}$"
+              }
             }
           }
         }

@@ -178,6 +178,7 @@ private struct LightingCard: View {
     /// Follows the controls at once. Saved a moment after the last change, since dragging makes many.
     @State private var draft: Lighting?
     @State private var saving: Task<Void, Never>?
+    @State private var isColoringKeys = false
 
     private var status: LightingStatus {
         item.connected.flatMap { model.lightingNow[$0.id] } ?? (item.connected?.vendorState == .failed ? .unreadable : .reading)
@@ -185,9 +186,33 @@ private struct LightingCard: View {
     private var now: CurrentLighting? { if case .known(let now) = status { now } else { nil } }
     private var shown: Lighting? { draft ?? Lighting.shown(chosen: item.saved?.lighting, now: now) }
     /// What is really lit, unless the user is choosing a colour right now.
-    private var color: Lighting.RGB? { draft?.color ?? (now == nil ? shown?.color : now?.color) }
+    private var color: Lighting.RGB? { draft?.color ?? (now == nil || now?.showsKeyColors == true ? shown?.color : now?.color) }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            main
+            if item.keyLights != nil, let shown, shown.on {
+                HStack(spacing: 12) {
+                    Image(systemName: "keyboard").foregroundStyle(.secondary).frame(width: 18)
+                    Text(shown.keys.isEmpty ? "All keys have the same color" : shown.keys.count == 1 ? "1 key has its own color" : "\(shown.keys.count) keys have their own color").foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    Button("Key colors…") { isColoringKeys = true }
+                }
+            }
+        }
+        .card(padding: 11)
+        .sheet(isPresented: $isColoringKeys) {
+            if let lights = item.keyLights, let shown {
+                KeyColorsSheet(lights: lights, lighting: Lighting(on: shown.on, color: color, brightness: shown.brightness, keys: shown.keys)) { keys in
+                    // The other keys keep the colour they have now.
+                    change { $0.keys = keys; $0.color = $0.color ?? color ?? .white }
+                }
+            }
+        }
+        .onDisappear { if let draft { saving?.cancel(); model.setLighting(draft, for: item) } }
+    }
+
+    private var main: some View {
         HStack(spacing: 12) {
             Image(systemName: shown?.on == false ? "lightbulb.slash" : "lightbulb").foregroundStyle(.secondary).frame(width: 18)
             VStack(alignment: .leading, spacing: 1) {
@@ -202,8 +227,6 @@ private struct LightingCard: View {
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             }
         }
-        .card(padding: 11)
-        .onDisappear { if let draft { saving?.cancel(); model.setLighting(draft, for: item) } }
     }
 
     private var note: (text: String, isProblem: Bool)? {
@@ -220,24 +243,26 @@ private struct LightingCard: View {
     @ViewBuilder private func controls(_ lighting: Lighting) -> some View {
         if lighting.on {
             if let color {
-                ColorPicker("Color", selection: Binding(get: { Color(color) }, set: { change(\.color, to: Lighting.RGB($0)) }), supportsOpacity: false)
+                ColorPicker("Color", selection: Binding(get: { Color(color) }, set: { color in change { $0.color = Lighting.RGB(color) } }), supportsOpacity: false)
                     .labelsHidden().help("Color").accessibilityLabel("Lighting color")
             } else {
-                Button("Set color") { change(\.color, to: .init(red: 255, green: 255, blue: 255)) }.fixedSize().help("Replace the effect with one steady color")
+                Button("Set color") { change { $0.color = .white } }.fixedSize().help("Replace the effect with one steady color")
             }
             Image(systemName: "sun.max").foregroundStyle(.secondary).accessibilityHidden(true)
-            Slider(value: Binding(get: { Double(lighting.brightness) }, set: { change(\.brightness, to: Int($0.rounded())) }), in: 1...100)
+            Slider(value: Binding(get: { Double(lighting.brightness) }, set: { value in change { $0.brightness = Int(value.rounded()) } }), in: 1...100)
                 .frame(width: 120).help("Brightness").accessibilityLabel("Brightness")
             Text("\(lighting.brightness)%").monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
         } else {
             Text("Off").foregroundStyle(.secondary)
         }
-        Toggle("Lighting", isOn: Binding(get: { lighting.on }, set: { change(\.on, to: $0) })).toggleStyle(.switch).controlSize(.small).labelsHidden()
+        Toggle("Lighting", isOn: Binding(get: { lighting.on }, set: { on in change { $0.on = on } })).toggleStyle(.switch).controlSize(.small).labelsHidden()
     }
 
-    private func change<Value: Equatable>(_ field: WritableKeyPath<Lighting, Value>, to value: Value) {
-        guard var lighting = shown, lighting[keyPath: field] != value else { return }
-        lighting[keyPath: field] = value
+    private func change(_ body: (inout Lighting) -> Void) {
+        guard let shown else { return }
+        var lighting = shown
+        body(&lighting)
+        guard lighting != shown else { return }
         draft = lighting
         saving?.cancel()
         saving = Task {

@@ -53,12 +53,20 @@ final class RazerSupport {
             return RazerProtocol.currentLighting(brightness: brightness, effect: ask(queries.effect))
         }
 
-        /// Writes only if something differs, because this goes into the keyboard's own memory, which wears.
-        func apply(_ lighting: Lighting, transactionID: UInt8) -> Bool {
-            let isAlreadySet = RazerProtocol.lightingChecks(lighting, transactionID: transactionID).allSatisfy { check in
-                ask(check.query)?.starts(with: check.expected) == true
+        /// Whether single keys were last given colours. Used only on `queue`.
+        private var showsKeyColors = false
+
+        /// Writes only what differs, because this goes into the keyboard's own memory, which wears.
+        /// Colours for single keys don't, so they are always sent.
+        func apply(_ lighting: Lighting, model: RazerProtocol.Model) -> Bool {
+            for step in RazerProtocol.lightingSteps(lighting, transactionID: model.transactionID) {
+                let isAlreadySet = step.checks.allSatisfy { ask($0.query)?.starts(with: $0.expected) == true }
+                if !isAlreadySet || (showsKeyColors && lighting.keys.isEmpty), ask(step.packet) == nil { return false }
             }
-            return isAlreadySet || RazerProtocol.lightingPackets(lighting, transactionID: transactionID).allSatisfy { ask($0) != nil }
+            let packets = RazerProtocol.keyColorPackets(lighting, lights: model.keyLights, transactionID: model.transactionID)
+            guard packets.allSatisfy({ ask($0) != nil }) else { return false }
+            if lighting.on { showsKeyColors = !packets.isEmpty }
+            return true
         }
     }
 
@@ -104,6 +112,7 @@ final class RazerSupport {
 
     /// Nil only reads the lighting and leaves it as it is.
     func setLighting(_ new: Lighting?) {
+        let new = new?.limited(to: model.keyLights)
         guard new != lighting || !hasStartedLighting else { return }
         lighting = new
         if let new, case .known(let now) = lightingStatus { lightingStatus = .known(now.applying(new)) }
@@ -124,22 +133,19 @@ final class RazerSupport {
         let generation = lightingGeneration
         hasStartedLighting = true
         isSyncing = true
-        let link = link, transactionID = model.transactionID, chosen = lighting, wanted = onlyReads ? nil : lighting
+        let link = link, model = model, chosen = lighting, wanted = onlyReads ? nil : lighting
         // A change that this replaces may still echo for a moment.
         ignoresBrightnessUntil = wanted != nil ? .distantFuture : min(ignoresBrightnessUntil, .now + 1)
         let job = DispatchWorkItem {
-            let worked = wanted.map { link.apply($0, transactionID: transactionID) } ?? true
-            let now = link.readLighting(transactionID: transactionID)
+            let worked = wanted.map { link.apply($0, model: model) } ?? true
+            let now = link.readLighting(transactionID: model.transactionID)
             Task { @MainActor in
                 guard generation == self.lightingGeneration else { return }
                 if !worked || now == nil, attempt < 4 { return self.syncLighting(attempt: attempt + 1, delay: Double(attempt), onlyReads: onlyReads) }
                 self.isSyncing = false
                 if wanted != nil { self.ignoresBrightnessUntil = .now + 1 }
                 self.lightingStatus = now.map(LightingStatus.known) ?? .unreadable
-                if onlyReads, let now, let chosen, chosen.level != now.level, chosen.color == nil || chosen.color == now.color {
-                    // Only the brightness moved, so it was the user. A keyboard that reset itself loses its colour too.
-                    self.onBrightness(now.level)
-                }
+                if onlyReads, let now, let chosen, chosen.differsOnlyInBrightness(from: now) { self.onBrightness(now.level) }
                 if !onlyReads, self.lightingFailed == worked { self.lightingFailed = !worked; self.onChange() }
             }
         }
@@ -150,7 +156,7 @@ final class RazerSupport {
     /// Follows the keyboard's own brightness controls.
     func readBrightness(_ report: [UInt8]) {
         guard let level = RazerProtocol.reportedBrightness(report), Date.now > ignoresBrightnessUntil else { return }
-        if case .known(let now) = lightingStatus { lightingStatus = .known(CurrentLighting(level: level, color: now.color)) } else { refreshLighting() }
+        if case .known(let now) = lightingStatus { lightingStatus = .known(CurrentLighting(level: level, color: now.color, showsKeyColors: now.showsKeyColors)) } else { refreshLighting() }
         onBrightness(level)
     }
 

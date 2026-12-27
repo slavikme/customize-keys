@@ -72,8 +72,11 @@ with `--probe-permissions` to get a current one.
 - **Vendor commands are opt-in per model.** `RazerSupport` is the only code that sends anything to a device,
   and only to models listed in `RazerProtocol.models`. Pausing or quitting puts the keyboard back to normal.
 - **Lighting is left alone until the user sets it.** The app shows what it reads from the keyboard, not what is in
-  the config. It reads after connecting, after a change and when the window comes to the front. Lighting is saved in the keyboard's own memory, so the app reads it
-  first and writes only what differs. Only effects tested on the model are offered.
+  the config. It reads after connecting, after a change and when the window comes to the front. Lighting is saved in
+  the keyboard's own memory, so the app reads it first and writes only what differs. Only effects tested on the model
+  are offered.
+- **Colors for single keys need measured positions.** `KeyLights` names the key at each place in a model's grid of
+  lights. Until a model has one, the app doesn't offer them, because a guessed layout would light the wrong keys.
 - **Blocked keys are written down** in `blocked-keys.json`, so a crash can't leave them dead.
 - **While the Mac is locked**, only media keys act and nothing is blocked. Presses still reach the app then,
   and a blocked letter could get in the way of a password.

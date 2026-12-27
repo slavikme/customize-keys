@@ -81,12 +81,18 @@ configuration:
 |---|---|---|
 | `on` | `true` | `false` turns the lights off |
 | `color` | | One steady color, as `#RRGGBB`. Left out, the keyboard keeps its color or effect and only the brightness is set |
-| `brightness` | `100` | Percent |
+| `brightness` | `100` | Percent, for all keys |
+| `keys` | | Colors for single keys, such as `{ "keyboard.w": "#FF0000" }`. All other keys have `color`, or white if it is left out |
 
 Without `lighting`, the app shows the keyboard's lighting but never changes it. `status.json` has the current state as
-`lightingNow`. With it, the app sets them when you change it,
-when the keyboard connects and when the Mac wakes. If you change the brightness on the keyboard itself, the app
-saves that here. Exports leave lighting out, and imports ignore it.
+`lightingNow`. With it, the app sets the lights when you change something, when the keyboard connects and when the
+Mac wakes. If you change the brightness on the keyboard itself, the app saves that here. Exports leave lighting out,
+and imports ignore it.
+
+`keys` works only for models whose key positions have been measured. `status.json` lists the keys that can have a
+color as `lightableKeys`, and the app ignores any others. No model has been measured yet. The keyboard saves the color
+for all keys, but probably not those for single keys, so they may last only until it is unplugged or sleeps without
+the app running.
 
 ## Mapping fields
 

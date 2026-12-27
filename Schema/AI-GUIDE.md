@@ -49,6 +49,8 @@ Only write `config.json`. The app owns `status.json`, `config.schema.json`, this
 - Lighting belongs to a device, not a configuration: `"lighting": { "on": true, "color": "#FF8800", "brightness": 80 }`
   in an entry of `devices`. It works only where `status.json` has `supportsLighting`, and `lightingNow` there
   is what the keyboard shows. Leave `color` out to change only the brightness, and `lighting` out to change nothing.
+  `"keys": { "keyboard.w": "#FF0000" }` inside it colors single keys, but only those in `lightableKeys` in
+  `status.json`. If that is missing, the device can't do it.
 - `pressKeys`, `tapModifier`, `typeText`, `click` and brightness need the `control`
   permission. If `status.json` says it is not `granted`, tell the user; only they can grant it.
 - Commands run as the user, straight away, when the key is pressed. Check with the user before adding

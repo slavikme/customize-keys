@@ -21,6 +21,7 @@ public struct Lighting: Hashable, Sendable {
     public struct RGB: Hashable, Sendable {
         public var red: UInt8, green: UInt8, blue: UInt8
         public init(red: UInt8, green: UInt8, blue: UInt8) { self.red = red; self.green = green; self.blue = blue }
+        public static let white = RGB(red: 255, green: 255, blue: 255)
 
         /// Reads `#RRGGBB`.
         public init?(_ text: String) {
@@ -37,16 +38,35 @@ public struct Lighting: Hashable, Sendable {
     public var color: RGB?
     /// Percent.
     public var brightness: Int
+    /// Keys with a colour of their own. All others have `color`.
+    public var keys: [KeyID: RGB]
 
-    public init(on: Bool = true, color: RGB? = nil, brightness: Int = 100) {
-        self.on = on; self.color = color; self.brightness = brightness
+    public init(on: Bool = true, color: RGB? = nil, brightness: Int = 100, keys: [KeyID: RGB] = [:]) {
+        self.on = on; self.color = color; self.brightness = brightness; self.keys = keys
+    }
+
+    /// Without the keys whose lights aren't known, which can't be coloured.
+    public func limited(to lights: KeyLights?) -> Lighting {
+        var result = self
+        result.keys = keys.filter { lights?.positions[$0.key] != nil }
+        return result
     }
 
     /// This lighting after the brightness was changed on the device itself. Dimming to nothing turns it off,
     /// and keeps the last brightness for when it is turned on again.
     public func following(level: UInt8) -> Lighting {
-        guard level > 0 else { return Lighting(on: false, color: color, brightness: brightness) }
-        return Lighting(on: true, color: color, brightness: max(1, (Int(level) * 100 + 127) / 255))
+        var result = self
+        result.on = level > 0
+        if level > 0 { result.brightness = max(1, (Int(level) * 100 + 127) / 255) }
+        return result
+    }
+
+    /// Whether the user changed the brightness on the device and nothing else is different. A device that reset
+    /// itself loses its colours too.
+    public func differsOnlyInBrightness(from now: CurrentLighting) -> Bool {
+        guard level != now.level else { return false }
+        if !keys.isEmpty { return now.showsKeyColors || !on }
+        return color == nil || color == now.color
     }
 
     /// What to show and to start changes from: the user's choice, corrected by what the device really has.
@@ -66,12 +86,17 @@ public struct CurrentLighting: Hashable, Sendable {
     public var level: UInt8
     /// Nil if it is showing an effect rather than one steady colour.
     public var color: Lighting.RGB?
+    /// Whether it shows colours sent for each key. The device can't tell which.
+    public var showsKeyColors: Bool
 
-    public init(level: UInt8, color: Lighting.RGB? = nil) { self.level = level; self.color = color }
+    public init(level: UInt8, color: Lighting.RGB? = nil, showsKeyColors: Bool = false) {
+        self.level = level; self.color = color; self.showsKeyColors = showsKeyColors
+    }
 
     /// What this becomes once the device has done what the user asked.
     public func applying(_ lighting: Lighting) -> CurrentLighting {
-        CurrentLighting(level: lighting.level, color: lighting.on ? lighting.color ?? color : color)
+        guard lighting.on, let new = lighting.color else { return CurrentLighting(level: lighting.level, color: color, showsKeyColors: showsKeyColors) }
+        return lighting.keys.isEmpty ? CurrentLighting(level: lighting.level, color: new) : CurrentLighting(level: lighting.level, showsKeyColors: true)
     }
 }
 
@@ -98,6 +123,9 @@ public enum RazerProtocol {
         /// Connections on which the interface that scrolls belongs to the roller alone. A dongle may also carry
         /// a mouse, which must never be taken over.
         public let rollerProductIDs: Set<Int>
+        /// Where each key's light is, as measured on this model with `Scripts/measure-key-lights.sh`. Nil until then,
+        /// and the app doesn't offer colours for single keys.
+        public var keyLights: KeyLights?
     }
 
     public static let models = [
@@ -150,22 +178,57 @@ public enum RazerProtocol {
     private static let backlight: UInt8 = 0x05
     private static let live: UInt8 = 0x00, saved: UInt8 = 0x01
 
-    /// Commands that save this lighting in the keyboard, which also shows it at once.
-    /// Off is zero brightness, so the colour stays as it was. Without a colour, only the brightness is touched.
-    public static func lightingPackets(_ lighting: Lighting, transactionID: UInt8) -> [[UInt8]] {
-        let brightness = packet(commandClass: 0x0F, command: 0x04, arguments: [saved, backlight, lighting.level], transactionID: transactionID)
-        guard lighting.on, let color = lighting.color else { return [brightness] }
-        return [packet(commandClass: 0x0F, command: 0x02, arguments: [saved, backlight] + steady(color), transactionID: transactionID), brightness]
+    /// One change to the lighting: the command, and questions that show whether it is needed.
+    public struct LightingStep: Sendable {
+        public let packet: [UInt8]
+        /// How each answer starts if the keyboard already has this.
+        public let checks: [(query: [UInt8], expected: [UInt8])]
     }
 
-    /// Questions for the keyboard, with how each answer starts if it already has this lighting.
-    public static func lightingChecks(_ lighting: Lighting, transactionID: UInt8) -> [(query: [UInt8], expected: [UInt8])] {
-        [live, saved].flatMap { store in
-            let brightness = (query: brightnessQuery(store, transactionID), expected: [store, backlight, lighting.level])
-            guard lighting.on, let color = lighting.color else { return [brightness] }
-            return [brightness, (query: effectQuery(store, transactionID), expected: [store, backlight] + steady(color))]
+    /// What it takes to save this lighting in the keyboard, which also shows it at once.
+    /// Off is zero brightness, so the colour stays as it was. Without a colour, only the brightness is touched.
+    public static func lightingSteps(_ lighting: Lighting, transactionID: UInt8) -> [LightingStep] {
+        let brightness = LightingStep(
+            packet: packet(commandClass: 0x0F, command: 0x04, arguments: [saved, backlight, lighting.level], transactionID: transactionID),
+            checks: [live, saved].map { (brightnessQuery($0, transactionID), [$0, backlight, lighting.level]) })
+        guard lighting.on, let color = lighting.color else { return [brightness] }
+        // Colours for single keys are shown on top of the saved colour, so what is live is meant to differ.
+        let stores = lighting.keys.isEmpty ? [live, saved] : [saved]
+        let effect = LightingStep(
+            packet: packet(commandClass: 0x0F, command: 0x02, arguments: [saved, backlight] + steady(color), transactionID: transactionID),
+            checks: stores.map { (effectQuery($0, transactionID), [$0, backlight] + steady(color)) })
+        return [effect, brightness]
+    }
+
+    /// Commands that show a colour on every key, or none if no key has its own.
+    /// The format comes from OpenRazer's documentation of similar models.
+    public static func keyColorPackets(_ lighting: Lighting, lights: KeyLights?, transactionID: UInt8) -> [[UInt8]] {
+        guard let lights, lighting.on, !lighting.limited(to: lights).keys.isEmpty else { return [] }
+        return framePackets(lights.frame(lighting), transactionID: transactionID) + [showFramePacket(transactionID: transactionID)]
+    }
+
+    /// Sends colours without showing them yet. A command holds up to 22, so a longer row takes two.
+    static func framePackets(_ rows: [[Lighting.RGB]], transactionID: UInt8) -> [[UInt8]] {
+        let most = 22
+        return rows.enumerated().flatMap { row, colors -> [[UInt8]] in
+            stride(from: 0, to: colors.count, by: most).map { start -> [UInt8] in
+                let part = colors[start..<min(start + most, colors.count)]
+                // Always the same length, which OpenRazer found to work on most models.
+                var arguments = [UInt8](repeating: 0, count: 5 + most * 3)
+                arguments[2] = UInt8(row)
+                arguments[3] = UInt8(start)
+                arguments[4] = UInt8(part.endIndex - 1)
+                for (index, color) in part.enumerated() { arguments.replaceSubrange(5 + index * 3..<8 + index * 3, with: [color.red, color.green, color.blue]) }
+                return packet(commandClass: 0x0F, command: 0x03, arguments: arguments, transactionID: transactionID)
+            }
         }
     }
+
+    static func showFramePacket(transactionID: UInt8) -> [UInt8] {
+        packet(commandClass: 0x0F, command: 0x02, arguments: [live, 0, keyColorsEffect] + [UInt8](repeating: 0, count: 9), transactionID: transactionID)
+    }
+
+    private static let keyColorsEffect: UInt8 = 0x08
 
     /// Questions about what the lights are doing now, answered by `currentLighting`. They change nothing.
     public static func lightingQueries(transactionID: UInt8) -> (brightness: [UInt8], effect: [UInt8]) {
@@ -176,10 +239,11 @@ public enum RazerProtocol {
     public static func currentLighting(brightness: ArraySlice<UInt8>?, effect: ArraySlice<UInt8>?) -> CurrentLighting? {
         guard let brightness = brightness.map(Array.init), brightness.count >= 3, brightness.starts(with: [live, backlight]) else { return nil }
         var color: Lighting.RGB?
-        if let effect = effect.map(Array.init), effect.count >= 9, effect.starts(with: [live, backlight] + steady(.init(red: 0, green: 0, blue: 0)).prefix(4)) {
+        let effect = effect.map(Array.init)
+        if let effect, effect.count >= 9, effect.starts(with: [live, backlight] + steady(.init(red: 0, green: 0, blue: 0)).prefix(4)) {
             color = .init(red: effect[6], green: effect[7], blue: effect[8])
         }
-        return CurrentLighting(level: brightness[2], color: color)
+        return CurrentLighting(level: brightness[2], color: color, showsKeyColors: effect.map { $0.count >= 3 && $0[2] == keyColorsEffect } ?? false)
     }
 
     private static func brightnessQuery(_ store: UInt8, _ transactionID: UInt8) -> [UInt8] {
