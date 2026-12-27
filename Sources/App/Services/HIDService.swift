@@ -70,6 +70,11 @@ final class HIDService {
 
     func updateLighting() { for device in devices { vendors[device.id]?.setLighting(lighting(device.hardware)) } }
 
+    /// Fn was pressed or released on a device whose Fn functions the app has to do.
+    var onFn: () -> Void = {}
+
+    func isFnHeld(on device: String) -> Bool { vendors[device]?.isFnHeld ?? false }
+
     func refreshLighting() { for vendor in vendors.values { vendor.refreshLighting() } }
 
     /// Vendor modes are on only while the app is acting on keys.
@@ -296,6 +301,10 @@ final class HIDService {
             // Seeing a media key arrive the normal way means the device has fallen back to normal mode.
             if device.vendorState == .active, page == KeyID.consumerPage, RazerProtocol.normalModeUsages.contains(usage), number != 0 { vendors[device.id]?.reassert() }
             let key = KeyID.usage(page: page, usage: usage)
+            if isFnHeld(on: device.id), let step = RazerProtocol.brightnessChange(for: key) {
+                if number != 0 { vendors[device.id]?.changeBrightness(by: step) }
+                return
+            }
             if IOHIDElementIsRelative(element) {
                 if number != 0 { onKey(device, key, .tick) }
             } else {
@@ -312,6 +321,7 @@ final class HIDService {
                 switch event {
                 case .down(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .down)
                 case .up(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .up)
+                case .fn: onFn()
                 }
             }
             return

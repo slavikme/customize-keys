@@ -77,6 +77,31 @@ struct RazerTests {
         #expect(result7 == [])
     }
 
+    @Test func decodesFn() {
+        var decoder = RazerProtocol.Decoder()
+        let m1 = RazerProtocol.keys[0]
+        let down = decoder.decode([0x04, 0x01, 0])
+        #expect(down == [.fn(true)])
+        let repeated = decoder.decode([0x04, 0x01, 0])
+        #expect(repeated == [], "the second interface repeats the press")
+        let both = decoder.decode([0x04, 0x01, 0x20])
+        #expect(both == [.down(m1)])
+        let released = decoder.decode([0x04, 0x20, 0])
+        #expect(released == [.fn(false)])
+        let up = decoder.decode([0x04, 0x00, 0])
+        #expect(up == [.up(m1)])
+    }
+
+    @Test func fnChangesBrightnessInSteps() {
+        #expect(RazerProtocol.brightnessChange(for: KeyID("keyboard.f11")!) == -1)
+        #expect(RazerProtocol.brightnessChange(for: KeyID("keyboard.f12")!) == 1)
+        #expect(RazerProtocol.brightnessChange(for: KeyID("keyboard.f10")!) == nil)
+        #expect(Lighting.level(128, changedBy: 1) == 153 && Lighting.level(128, changedBy: -1) == 102)
+        #expect(Lighting.level(250, changedBy: 1) == 255 && Lighting.level(255, changedBy: 1) == 255)
+        #expect(Lighting.level(20, changedBy: -1) == 0 && Lighting.level(0, changedBy: -1) == 0)
+        #expect(Array(RazerProtocol.brightnessPacket(level: 77, transactionID: 0x1F)[5..<11]) == [3, 0x0F, 0x04, 0, 5, 77], "live, not saved")
+    }
+
     @Test func rollerIsThreeKeys() {
         var decoder = RazerProtocol.Decoder()
         let press = VendorCatalog.key(module: "razer", id: "rollerPress")!

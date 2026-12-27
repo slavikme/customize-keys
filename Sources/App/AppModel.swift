@@ -115,6 +115,7 @@ final class AppModel {
         hid.lighting = { [weak self] in self?.config.device(for: $0)?.lighting }
         hid.onLighting = { [weak self] in self?.lightingNow[$0] = $1; self?.writeStatusSoon() }
         hid.onBrightness = { [weak self] in self?.brightnessChanged(on: $0, level: $1) }
+        hid.onFn = { [weak self] in self?.updateBlocking() }
         hid.onKey = { [weak self] in self?.received($0, $1, $2) }
         configChanged()
         hid.start()
@@ -331,7 +332,10 @@ final class AppModel {
         guard let active = config.active else { return }
         let isActing = !config.settings.paused && session == .active, front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         let blocked = hid.devices.map { device in
-            (device: device, keys: isActing ? config.device(for: device.hardware).map { active.blockedKeys(device: $0.id, frontApp: front) } ?? [] : [])
+            let own = config.device(for: device.hardware).map { active.blockedKeys(device: $0.id, frontApp: front) } ?? []
+            // With Fn, these change the brightness and shouldn't also reach macOS.
+            let withFn = hid.isFnHeld(on: device.id) ? Set(RazerProtocol.brightnessKeys.keys) : []
+            return (device: device, keys: isActing ? own.union(withFn) : [])
         }
         blocker?.apply(blocked)
         mouseBlocker.setButtons(Set(blocked.flatMap(\.keys).compactMap(\.blockableMouseButton)))

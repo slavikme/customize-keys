@@ -16,6 +16,8 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ### Fixed
 
+- Fn + F11 and Fn + F12 didn't change its brightness while the app was running. Its other Fn functions still need the app
+  to be paused.
 - Its roller scrolled, and did nothing when pressed, while the app was running. It changes the volume and mutes again.
 
 ### Changed

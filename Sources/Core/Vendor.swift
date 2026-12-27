@@ -76,6 +76,11 @@ public struct Lighting: Hashable, Sendable {
         return (chosen ?? Lighting()).following(level: now.level)
     }
 
+    /// The brightness, from 0 to 255, after a step of a tenth up (1) or down (-1).
+    public static func level(_ level: UInt8, changedBy step: Int) -> UInt8 {
+        UInt8(min(max(((Int(level) * 10 + 127) / 255 + step) * 255 / 10, 0), 255))
+    }
+
     /// The brightness a device is given, from 0 to 255.
     public var level: UInt8 { on ? UInt8((min(max(brightness, 0), 100) * 255 + 50) / 100) : 0 }
 }
@@ -201,6 +206,16 @@ public enum RazerProtocol {
         return [effect, brightness]
     }
 
+    /// The keys whose printed function, with Fn, is the brightness. In special mode the keyboard leaves that to the app.
+    public static let brightnessKeys: [KeyID: Int] = [.usage(page: KeyID.keyboardPage, usage: 0x44): -1, .usage(page: KeyID.keyboardPage, usage: 0x45): 1]
+
+    public static func brightnessChange(for key: KeyID) -> Int? { brightnessKeys[key] }
+
+    /// Changes only what shows now, not what the keyboard has saved.
+    public static func brightnessPacket(level: UInt8, transactionID: UInt8) -> [UInt8] {
+        packet(commandClass: 0x0F, command: 0x04, arguments: [live, backlight, level], transactionID: transactionID)
+    }
+
     /// Commands that show a colour on every key, or none if no key has its own.
     /// The format comes from OpenRazer's documentation of similar models.
     public static func keyColorPackets(_ lighting: Lighting, lights: KeyLights?, transactionID: UInt8) -> [[UInt8]] {
@@ -274,15 +289,19 @@ public enum RazerProtocol {
     /// Turns input reports into presses and releases. Several interfaces repeat the same press.
     public struct Decoder: Sendable {
         private var held: VendorKey?
+        private var isFnHeld = false
+        private static let fn: UInt8 = 0x01
         public init() {}
 
-        public enum Event: Equatable, Sendable { case down(VendorKey), up(VendorKey) }
+        public enum Event: Equatable, Sendable { case down(VendorKey), up(VendorKey), fn(Bool) }
 
         public mutating func decode(_ report: [UInt8]) -> [Event] {
             guard report.count >= 2, report[0] == 0x04 else { return [] }
-            let key = keys.first { $0.code == report[1] }
-            guard key != held else { return [] }
+            let codes = report.dropFirst()
             var events: [Event] = []
+            if codes.contains(Self.fn) != isFnHeld { isFnHeld.toggle(); events.append(.fn(isFnHeld)) }
+            let key = codes.lazy.compactMap { code in keys.first { $0.code == code } }.first
+            guard key != held else { return events }
             if let held { events.append(.up(held)) }
             if let key { events.append(.down(key)) }
             held = key
