@@ -102,6 +102,32 @@ struct SVGReaderTests {
         #expect(problem(Data((#"<?xml version="1.0" encoding="UTF-7"?>"# + svg).utf8))?.message.contains("UTF-8") == true)
     }
 
+    /// The parser guesses the encoding by itself, so nothing may make it read other text than was checked.
+    @Test func cannotHideADocumentType() {
+        let svg = #"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>"#, mark = "\u{FEFF}"
+        let hidden = #"+ADwAIQ-DOCTYPE svg [+ADwAIQ-ENTITY a "b"+AD4]+AD4-"#
+        #expect(problem(Data((mark + svg).utf8)) == nil, "a byte order mark alone is fine")
+        #expect(problem(Data((mark + #"<?xml version="1.0" encoding="UTF-7"?>"# + hidden + svg).utf8))?.message.contains("UTF-8") == true)
+        #expect(problem(Data((#"<?xml version=">" encoding="UTF-7"?>"# + hidden + svg).utf8))?.message.contains("UTF-8") == true)
+        // UTF-16 text made of plain letters is also valid UTF-8, with a zero after each letter.
+        #expect(problem(("<!DOCTYPE svg>" + svg).data(using: .utf16LittleEndian)!)?.message.contains("UTF-8") == true)
+        // Removing the first line must not move the others.
+        #expect(problem(Data(("<?xml version=\"1.0\"\n?>\n" + #"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script/></svg>"#).utf8))?.line == 3)
+    }
+
+    @Test(arguments: [
+        #"<path d="M0 0A1e-200 1e-200 0 0 1 1 1"/>"#, #"<path d="M0 0A1e-160 1e6 0 0 1 1e6 1e6"/>"#, #"<path d="M0 0A1e-300 1 45 1 0 1e-300 0"/>"#,
+        #"<path d="M0 0a1e6 1e6 0 0 1 1e-300 1e-300"/>"#, String(repeating: #"<g transform="scale(1000000)">"#, count: 60) + #"<rect width="1" height="1"/>"# + String(repeating: "</g>", count: 60),
+        #"<g transform="scale(1000000)"><g transform="scale(1000000)"><text x="5" y="5">a</text></g></g>"#,
+    ])
+    func extremeNumbersNeverBreakIt(_ content: String) throws {
+        guard let drawing = try? read(content) else { return }
+        for command in drawing.body.flatMap(\.commands) {
+            let points: [CGPoint] = switch command { case .move(let a), .line(let a): [a]; case .curve(let a, let b, let c): [a, b, c]; case .close: [] }
+            #expect(points.allSatisfy { $0.x.isFinite && $0.y.isFinite })
+        }
+    }
+
     @Test func refusesHugeFiles() {
         let shape = #"<rect width="1" height="1"/>"#
         #expect(problem(String(repeating: shape, count: 5_000)) == nil)

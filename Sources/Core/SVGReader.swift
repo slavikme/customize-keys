@@ -47,16 +47,11 @@ final class SVGReader: NSObject, XMLParserDelegate {
 
     static func read(_ data: Data) throws -> DeviceDrawing {
         guard data.count <= maximumSize else { throw DrawingError(line: 1, message: "The file is larger than 1 MB") }
-        guard let text = String(data: data, encoding: .utf8) else { throw DrawingError(line: 1, message: "The file should be saved as UTF-8 text") }
-        // In another encoding the parser could see things that the checks below don't.
-        if let declaration = text.range(of: #"^\s*<\?xml\b[^>]*"#, options: .regularExpression).map({ text[$0].lowercased() }),
-           declaration.contains("encoding"), declaration.range(of: #"encoding\s*=\s*["']utf-8["']"#, options: .regularExpression) == nil {
-            throw DrawingError(line: 1, message: "The file should be saved as UTF-8 text")
-        }
+        let text = try plainText(data)
         if let doctype = text.range(of: "<!DOCTYPE", options: .caseInsensitive) {
             throw DrawingError(line: 1 + text[..<doctype.lowerBound].count(where: \.isNewline), message: "Remove <!DOCTYPE>. It can't be used here")
         }
-        let reader = SVGReader(), parser = XMLParser(data: data)
+        let reader = SVGReader(), parser = XMLParser(data: Data(text.utf8))
         parser.shouldResolveExternalEntities = false
         parser.delegate = reader
         let finished = parser.parse()
@@ -67,6 +62,18 @@ final class SVGReader: NSObject, XMLParserDelegate {
             throw DrawingError(line: max(1, parser.lineNumber), message: "This isn't valid SVG\(open)\(reason)")
         }
         return DeviceDrawing(bounds: reader.bounds, body: reader.body, controls: reader.controls)
+    }
+
+    /// The text without anything that could make the parser read it in another encoding, and so see other text than was checked.
+    private static func plainText(_ data: Data) throws -> String {
+        let notText = DrawingError(line: 1, message: "The file should be saved as UTF-8 text")
+        guard var text = String(data: data, encoding: .utf8), !text.utf8.contains(0) else { throw notText }
+        if text.first == "\u{FEFF}" { text.removeFirst() }
+        guard text.hasPrefix("<?xml"), let end = text.range(of: "?>") else { return text }
+        let declaration = text[..<end.upperBound]
+        if declaration.contains("encoding"), declaration.range(of: #"\sencoding\s*=\s*["']utf-8["']"#, options: [.regularExpression, .caseInsensitive]) == nil { throw notText }
+        // Its line breaks stay, so problems are still reported on the right line.
+        return declaration.filter(\.isNewline) + text[end.upperBound...]
     }
 
     // MARK: Walking through the file
@@ -99,6 +106,12 @@ final class SVGReader: NSObject, XMLParserDelegate {
         attempt(parser) { throw Problem(message: "<?\(target)?> can't be used") }
     }
 
+    // `read` already refuses the document type these need to be in.
+    func parser(_ parser: XMLParser, foundInternalEntityDeclarationWithName name: String, value: String?) { refuseEntity(parser) }
+    func parser(_ parser: XMLParser, foundExternalEntityDeclarationWithName name: String, publicID: String?, systemID: String?) { refuseEntity(parser) }
+    func parser(_ parser: XMLParser, foundUnparsedEntityDeclarationWithName name: String, publicID: String?, systemID: String?, notationName: String?) { refuseEntity(parser) }
+    private func refuseEntity(_ parser: XMLParser) { attempt(parser) { throw Problem(message: "<!ENTITY> can't be used") } }
+
     private func start(_ name: String, _ attributes: Attributes, line: Int) throws {
         guard let allowed = Self.allowed[name] else { throw Problem(message: "<\(name)> can't be used") }
         if let extra = attributes.values.keys.sorted().first(where: { !allowed.contains($0) }) {
@@ -127,7 +140,7 @@ final class SVGReader: NSObject, XMLParserDelegate {
             let string = text.string.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             guard !string.isEmpty else { throw Problem(message: "<text> is empty") }
             let style = element.style
-            append(.init(part: text.part, commands: [], text: .init(string: string, size: style.fontSize, anchor: style.anchor, transform: style.transform),
+            try append(.init(part: text.part, commands: [], text: .init(string: string, size: style.fontSize, anchor: style.anchor, transform: style.transform),
                          fill: style.fill, stroke: style.stroke, lineWidth: style.lineWidth, opacity: style.opacity))
         }
         if element.startsControl, let open = control {
@@ -198,10 +211,14 @@ final class SVGReader: NSObject, XMLParserDelegate {
             return
         }
         let commands = try Self.commands(name, attributes).map { $0.applying(style.transform) }
-        append(.init(part: part, commands: commands, text: nil, fill: name == "line" ? nil : style.fill, stroke: style.stroke, lineWidth: style.lineWidth, opacity: style.opacity))
+        try append(.init(part: part, commands: commands, text: nil, fill: name == "line" ? nil : style.fill, stroke: style.stroke, lineWidth: style.lineWidth, opacity: style.opacity))
     }
 
-    private func append(_ shape: DeviceDrawing.Shape) {
+    private func append(_ shape: DeviceDrawing.Shape) throws {
+        // Transforms inside each other multiply, so sensible numbers can still end up endless.
+        let place = shape.text?.transform ?? .identity
+        let numbers = shape.commands.flatMap(\.points).flatMap { [$0.x, $0.y] } + [place.a, place.b, place.c, place.d, place.tx, place.ty, shape.lineWidth]
+        guard numbers.allSatisfy({ abs($0) <= Scanner.largest }) else { throw Problem(message: "A shape is far too large. Check its transforms") }
         if control == nil { body.append(shape) } else { control?.shapes.append(shape) }
     }
 
@@ -350,6 +367,14 @@ final class SVGReader: NSObject, XMLParserDelegate {
 }
 
 extension DeviceDrawing.Command {
+    var points: [CGPoint] {
+        switch self {
+        case .move(let point), .line(let point): [point]
+        case .curve(let first, let second, let end): [first, second, end]
+        case .close: []
+        }
+    }
+
     func applying(_ transform: CGAffineTransform) -> Self {
         switch self {
         case .move(let point): .move(point.applying(transform))
@@ -502,7 +527,7 @@ private enum SVGPath {
                 scanner.skipSeparators()
                 let sweep = try scanner.flag()
                 here = try point()
-                result += arc(from: before, to: here, rx: rx, ry: ry, turn: turn, large: large, sweep: sweep)
+                result += try arc(from: before, to: here, rx: rx, ry: ry, turn: turn, large: large, sweep: sweep)
             case "z": here = start; result.append(.close)
             default: throw Scanner.Unreadable()
             }
@@ -513,7 +538,7 @@ private enum SVGPath {
     }
 
     /// Finds the ellipse through both ends, as SVG 1.1 describes in appendix F.6, then follows it in curves of up to 90 degrees.
-    private static func arc(from: CGPoint, to: CGPoint, rx: CGFloat, ry: CGFloat, turn: CGFloat, large: Bool, sweep: Bool) -> [DeviceDrawing.Command] {
+    private static func arc(from: CGPoint, to: CGPoint, rx: CGFloat, ry: CGFloat, turn: CGFloat, large: Bool, sweep: Bool) throws -> [DeviceDrawing.Command] {
         guard from != to else { return [] }
         guard rx > 0, ry > 0 else { return [.line(to)] }
         let cosine = cos(turn), sine = sin(turn)
@@ -530,6 +555,9 @@ private enum SVGPath {
         let first = atan2((y - centerY) / ry, (x - centerX) / rx)
         var angle = atan2((-y - centerY) / ry, (-x - centerX) / rx) - first
         if sweep, angle < 0 { angle += 2 * .pi } else if !sweep, angle > 0 { angle -= 2 * .pi }
+
+        // Radii close to nothing can't be calculated with.
+        guard [rx, ry, centerX, centerY, first, angle].allSatisfy(\.isFinite) else { throw Scanner.Unreadable() }
 
         /// From the ellipse's own circle of radius 1 back to the drawing.
         func place(_ px: CGFloat, _ py: CGFloat) -> CGPoint {
