@@ -1,0 +1,165 @@
+import CoreGraphics
+import Foundation
+import Testing
+@testable import KeysCore
+
+struct SVGReaderTests {
+    private func read(_ content: String) throws -> DeviceDrawing {
+        try DeviceDrawing(svg: Data(#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">\#(content)</svg>"#.utf8))
+    }
+
+    private func problem(_ svg: Data) -> DrawingError? {
+        do { _ = try DeviceDrawing(svg: svg); return nil } catch { return error as? DrawingError }
+    }
+
+    private func problem(_ content: String) -> DrawingError? {
+        do { _ = try read(content); return nil } catch { return error as? DrawingError }
+    }
+
+    @Test func readsAKey() throws {
+        let drawing = try read(##"<rect width="100" height="40"/><g data-key="keyboard.a"><rect data-part="cap" x="10" y="10" width="18" height="18" rx="2"/><text data-part="legend" x="19" y="20" font-size="4" text-anchor="middle" fill="#fff"> A </text></g>"##)
+        #expect(drawing.bounds == CGRect(x: 0, y: 0, width: 100, height: 40))
+        #expect(drawing.body.count == 1 && drawing.body[0].part == .body)
+        #expect(drawing.controls.map(\.key) == [KeyID("keyboard.a")])
+        #expect(drawing.controls[0].name == "A")
+        #expect(drawing.controls[0].bounds == CGRect(x: 10, y: 10, width: 18, height: 18))
+        let legend = drawing.controls[0].shapes[1]
+        #expect(legend.part == .legend && legend.fill == .white && legend.commands.isEmpty)
+        #expect(legend.text == .init(string: "A", size: 4, anchor: 0.5, transform: CGAffineTransform(translationX: 19, y: 20)))
+    }
+
+    @Test func appliesNestedTransforms() throws {
+        let drawing = try read(##"<g transform="translate(10 5)"><g data-key="keyboard.a" transform="scale(2)"><rect data-part="cap" width="5" height="5" stroke="#000" stroke-width="0.5"/></g></g>"##)
+        #expect(drawing.controls[0].bounds == CGRect(x: 10, y: 5, width: 10, height: 10))
+        #expect(drawing.controls[0].shapes[0].lineWidth == 1)
+        // The one written last applies first.
+        let turned = try read(#"<path transform="translate(20,10) rotate(90)" d="M5 0L5 1"/>"#).body[0].path.boundingBox
+        #expect(abs(turned.minX - 19) < 1e-9 && abs(turned.maxX - 20) < 1e-9 && abs(turned.minY - 15) < 1e-9)
+        let around = try read(#"<path transform="rotate(180 5 5)" d="M0 0L1 0"/>"#).body[0].path.boundingBox
+        #expect(abs(around.maxX - 10) < 1e-9 && abs(around.maxY - 10) < 1e-9)
+    }
+
+    @Test func groupsPassOnTheirLook() throws {
+        let shapes = try read(##"<rect width="1" height="1"/><g fill="none" stroke="#FF0000" stroke-width="2" opacity="0.5"><rect width="1" height="1" opacity="0.5"/><rect width="1" height="1" fill="#00f"/></g>"##).body
+        #expect(shapes[0].fill == Lighting.RGB("#000000") && shapes[0].stroke == nil && shapes[0].opacity == 1)
+        #expect(shapes[1].fill == nil && shapes[1].stroke == Lighting.RGB("#FF0000") && shapes[1].lineWidth == 2 && shapes[1].opacity == 0.25)
+        #expect(shapes[2].fill == Lighting.RGB("#0000FF"))
+    }
+
+    @Test func readsNamesAndOtherKeys() throws {
+        let drawing = try read(#"<g data-name="Fn"><circle data-part="cap" cx="5" cy="5" r="4"/></g><g data-key="razer.rollerUp" data-also="media.volumeUp"><rect data-part="cap" x="20" width="5" height="5"/></g>"#)
+        #expect(drawing.controls.map(\.id) == ["name:Fn", "razer.rollerUp"])
+        #expect(drawing.controls[0].key == nil && drawing.controls[0].name == "Fn")
+        #expect(drawing.controls[1].also == [KeyID("media.volumeUp")!])
+    }
+
+    @Test func findsTheTopmostControl() throws {
+        let drawing = try read(#"<g data-key="keyboard.a"><rect data-part="cap" width="20" height="20"/></g><g data-key="keyboard.b"><rect data-part="cap" x="10" width="20" height="20"/></g><g data-key="keyboard.c"><circle data-part="cap" cx="50" cy="20" r="10"/></g>"#)
+        #expect(drawing.control(at: CGPoint(x: 15, y: 5))?.key == KeyID("keyboard.b"))
+        #expect(drawing.control(at: CGPoint(x: 5, y: 5))?.key == KeyID("keyboard.a"))
+        #expect(drawing.control(at: CGPoint(x: 50, y: 20))?.key == KeyID("keyboard.c"))
+        #expect(drawing.control(at: CGPoint(x: 41, y: 11)) == nil, "the corner next to a round key")
+    }
+
+    /// Each is refused for the right reason, not because something else about it is wrong.
+    @Test(arguments: [
+        ("<script/>", "script"), ("<style/>", "style"), ("<defs/>", "defs"), ("<image/>", "image"), ("<use/>", "use"), ("<a/>", "<a>"),
+        ("<foreignObject/>", "foreignObject"), ("<svg/>", "svg"), (#"<text>a<tspan>b</tspan></text>"#, "tspan"), (#"<?xml-stylesheet href="x"?>"#, "xml-stylesheet"),
+        (#"<rect width="1" height="1" onclick="x"/>"#, "onclick"), (#"<rect width="1" height="1" style="fill:red"/>"#, "style"), (#"<g data-part="cap"/>"#, "data-part"),
+        (#"<rect width="10px" height="5"/>"#, "10px"), (#"<rect width="inf" height="5"/>"#, "inf"), (#"<rect width="1e9" height="5"/>"#, "1e9"),
+        (#"<rect width="-1" height="5"/>"#, "width"), (#"<rect height="5"/>"#, "width"),
+        (#"<rect width="1" height="1" fill="url(#x)"/>"#, "url(#x)"), (#"<rect width="1" height="1" fill="red"/>"#, "red"), (#"<rect width="1" height="1" opacity="2"/>"#, "opacity"),
+        (#"<rect width="1" height="1" transform="skewX(5)"/>"#, "skewX"), (#"<rect width="1" height="1" transform="scale(1 2 3)"/>"#, "scale"),
+        (#"<path d="M 0"/>"#, "M 0"), (#"<path d="L 0 0"/>"#, "L 0 0"), (#"<path d=""/>"#, "path"), (#"<path d="M0 0 a1 1 0 2 0 1 1"/>"#, "a1 1"), (#"<polygon points="1 2 3"/>"#, "points"),
+        (#"<g data-key="keyboard.nope"/>"#, "keyboard.nope"), (#"<g data-key="keyboard.a"/>"#, "cap"), (#"<g data-name=" "/>"#, "data-name"),
+        (#"<g data-key="keyboard.a" data-name="A"/>"#, "data-name"), (#"<g data-also="keyboard.a"/>"#, "data-also"),
+        (#"<g data-key="keyboard.a"><g data-key="keyboard.b"/></g>"#, "inside"),
+        (#"<g data-key="keyboard.a"><rect width="1" height="1"/></g>"#, "data-part"), (#"<rect data-part="cap" width="1" height="1"/>"#, "data-part"),
+        (#"<g data-key="keyboard.a"><text data-part="cap">a</text></g>"#, "cap"), (#"<g data-key="keyboard.a"><line data-part="cap" x2="5"/></g>"#, "cap"),
+        ("<rect>", "rect"),
+    ])
+    func refuses(_ content: String, _ reason: String) throws {
+        let message = try #require(problem(content)?.message)
+        #expect(message.contains(reason), "\(message)")
+    }
+
+    @Test func refusesTheSameKeyTwice() {
+        func key(_ x: Int, _ attributes: String) -> String { #"<g \#(attributes)><rect data-part="cap" x="\#(x)" width="5" height="5"/></g>"# }
+        #expect(problem(key(0, #"data-key="keyboard.a""#) + key(9, #"data-key="keyboard.b""#)) == nil)
+        #expect(problem(key(0, #"data-key="keyboard.a""#) + key(9, #"data-key="keyboard.a""#))?.message.contains("keyboard.a") == true)
+        #expect(problem(key(0, #"data-key="keyboard.a" data-also="media.mute""#) + key(9, #"data-key="media.mute""#))?.message.contains("media.mute") == true)
+        #expect(problem(key(0, #"data-name="Fn""#) + key(9, #"data-name="Fn""#))?.message.contains("Fn") == true)
+    }
+
+    @Test func refusesEntitiesAndOtherEncodings() {
+        let svg = #"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>"#
+        #expect(problem(Data((#"<?xml version="1.0" encoding="UTF-8"?>"# + svg).utf8)) == nil)
+        for hostile in [#"<!DOCTYPE svg [<!ENTITY a "b">]>"#, #"<!DOCTYPE svg SYSTEM "file:///etc/hosts">"#] {
+            #expect(problem(Data((hostile + svg).utf8))?.message.contains("DOCTYPE") == true)
+        }
+        // Written another way, a document type could slip past.
+        #expect(problem((#"<!DOCTYPE svg>"# + svg).data(using: .utf16)!)?.message.contains("UTF-8") == true)
+        #expect(problem(Data((#"<?xml version="1.0" encoding="UTF-7"?>"# + svg).utf8))?.message.contains("UTF-8") == true)
+    }
+
+    @Test func refusesHugeFiles() {
+        let shape = #"<rect width="1" height="1"/>"#
+        #expect(problem(String(repeating: shape, count: 5_000)) == nil)
+        #expect(problem(String(repeating: shape, count: 5_001))?.message.contains("5,000") == true)
+        #expect(problem(Data(repeating: 0x20, count: 1_000_001))?.message.contains("1 MB") == true)
+        #expect(problem(String(repeating: "<g>", count: 50_000)) != nil, "deep nesting ends in an error, not a crash")
+    }
+
+    @Test(arguments: [#"viewBox="0 0 0 5""#, #"viewBox="0 0 5""#, "", #"viewBox="0 0 5 5" width="5""#])
+    func needsAUsableSize(_ attributes: String) {
+        #expect(problem(Data(#"<svg xmlns="http://www.w3.org/2000/svg" \#(attributes)/>"#.utf8)) != nil)
+    }
+
+    @Test func needsToBeAnSVG() {
+        #expect(problem(Data("<html/>".utf8))?.message.contains("html") == true)
+        #expect(problem(Data(#"<svg viewBox="0 0 1 1"/>"#.utf8))?.message.contains("xmlns") == true)
+        #expect(problem(Data("hello".utf8)) != nil)
+        #expect(problem(Data()) != nil)
+    }
+
+    @Test func saysWhereTheProblemIs() throws {
+        let script = try #require(problem("\n\n<script/>"))
+        #expect(script.line == 3 && script.localizedDescription.contains("Line 3") && script.localizedDescription.contains("script"))
+        #expect(problem("\n<g data-key=\"keyboard.a\">\n\n</g>")?.line == 2, "where the key starts, not where it ends")
+    }
+
+    @Test func readsEveryPathCommand() throws {
+        let shape = try read(#"<path d="M0 0h10v10H0V0z m20 0 l5 5 q5 0 5 5 t5 5 c1 1 2 2 3 3 s1 1 2 2 a4 4 0 0 1 4 4"/>"#).body[0]
+        #expect(shape.commands.first == .move(.zero))
+        #expect(shape.commands[4] == .line(.zero) && shape.commands[5] == .close)
+        #expect(shape.commands[6] == .move(CGPoint(x: 20, y: 0)))
+        guard case .curve(_, _, let end)? = shape.commands.last else { Issue.record("an arc becomes a curve"); return }
+        #expect(abs(end.x - 44) < 1e-9 && abs(end.y - 24) < 1e-9)
+        #expect(shape.path.boundingBox.minX == 0)
+    }
+
+    @Test func pathNumbersCanTouch() throws {
+        #expect(try read(#"<path d="M1.5.5-2-3 4e0,5"/>"#).body[0].commands == [.move(.init(x: 1.5, y: 0.5)), .line(.init(x: -2, y: -3)), .line(.init(x: 4, y: 5))])
+        // Two arc flags may be written without a space.
+        #expect(try read(#"<path d="M0 0a5 5 0 0110 0"/>"#).body[0].commands == (try read(#"<path d="M0 0a5 5 0 0 1 10 0"/>"#).body[0].commands))
+    }
+
+    @Test func arcsBendTheRightWay() throws {
+        func box(_ flags: String) throws -> CGRect { try read(#"<path d="M0 0A5 5 0 \#(flags) 10 0"/>"#).body[0].path.boundingBoxOfPath }
+        let up = try box("0 1"), down = try box("0 0")
+        #expect(abs(up.minY + 5) < 0.01 && abs(up.maxY) < 0.01, "clockwise on a screen, where y points down")
+        #expect(abs(down.maxY - 5) < 0.01 && abs(down.minY) < 0.01)
+        // Too small to reach, so it grows until it does.
+        let grown = try read(#"<path d="M0 0A1 1 0 0 1 10 0"/>"#).body[0].path.boundingBoxOfPath
+        #expect(abs(grown.minY + 5) < 0.01)
+    }
+
+    @Test func readsTheOtherShapes() throws {
+        let shapes = try read(#"<ellipse cx="10" cy="10" rx="4" ry="2"/><line x1="1" y1="2" x2="3" y2="4"/><polyline points="0,0 1,0 1,1"/><polygon points="0,0 1,0 1,1"/><title>Hi</title>"#).body
+        #expect(shapes.count == 4)
+        let ellipse = shapes[0].path.boundingBoxOfPath
+        #expect(abs(ellipse.minX - 6) < 1e-9 && abs(ellipse.maxY - 12) < 1e-9)
+        #expect(shapes[1].commands == [.move(.init(x: 1, y: 2)), .line(.init(x: 3, y: 4))])
+        #expect(shapes[2].commands.count == 3 && shapes[3].commands.last == .close)
+    }
+}
