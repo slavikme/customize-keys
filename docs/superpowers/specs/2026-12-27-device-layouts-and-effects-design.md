@@ -34,7 +34,7 @@ than Razer Synapse, and other people should be able to add their own devices, he
 ## Facts it builds on
 
 - `KeyID` names the controls macOS or a vendor module reports (`keyboard.a`, `razer.m1`, `button.4`) and is what mappings
-  use. Some keys, such as Fn, may have no name.
+  use. Fn reports itself, but belongs to the keyboard's own functions.
 - `HIDService.onKey` reports down, up and tick by device. The Razer decoder follows one special key at a time, so pressing M2
   while holding M1 looks like M1 was released.
 - By cable, the BlackWidow's roller turns arrive as `razer.rollerUp` and `razer.rollerDown`. By dongle they don't. While the app is
@@ -98,7 +98,7 @@ it changes, and wins over a shipped device with the same `id`.
 - The roller is three controls: `razer.rollerUp`, `razer.rollerDown` and `razer.rollerPress`.
 - `data-also="media.volumeUp"` lists other names the same control can report, for example while the app is paused. They count as the
   same control for showing presses and in the layout check. Actions are always saved under `data-key`. **(call)**
-- A control the app can't name, such as Fn, has `data-name="Fn"` instead of `data-key`. It is drawn and lit in the color for all
+- A control the app can't name or can't customize, such as Fn, has `data-name="Fn"` instead of `data-key`. It is drawn and lit in the color for all
   keys, and clicking it says that it can't be customized. If it gets a name later, only the file changes. **(call)**
 - Allowed: `svg`, `g`, `title`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path`, `text`; plain fills and
   strokes, opacity, and `translate`, `rotate`, `scale` and `matrix`.
