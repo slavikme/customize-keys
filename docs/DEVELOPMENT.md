@@ -58,7 +58,8 @@ The tests can't cover hardware or permissions. If you change those parts, check 
 - [ ] Locking the Mac: only media keys act, and you can type your password.
 - [ ] For a Razer keyboard: special keys work, and return to normal when you pause or quit.
 - [ ] For its roller: turning changes the volume and doesn't scroll, pressing mutes, and custom actions replace both.
-- [ ] For its lighting: color, brightness and off work, and come back after unplugging the keyboard.
+- [ ] For its lighting: color, brightness and off work, and come back after unplugging the keyboard. Brightness
+      changed on the keyboard shows up in the app.
 
 ### Screens
 

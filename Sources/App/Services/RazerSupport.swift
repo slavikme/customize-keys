@@ -15,6 +15,8 @@ final class RazerSupport {
     private var lighting: Lighting?
     private var lightingJob: DispatchWorkItem?
     private(set) var lightingFailed = false
+    /// Until then, a brightness report may be the echo of this app's own change.
+    private var ignoresBrightnessUntil = Date.distantPast
     private let onChange: () -> Void
 
     /// Each command takes about 60 ms, so they run in order away from the main thread.
@@ -94,6 +96,7 @@ final class RazerSupport {
     private func applyLighting(attempt: Int = 1, delay: TimeInterval) {
         lightingJob?.cancel()
         guard let lighting else { return lightingFinished(true) }
+        ignoresBrightnessUntil = .distantFuture
         let link = link, transactionID = model.transactionID
         let job = DispatchWorkItem {
             let worked = link.apply(lighting, transactionID: transactionID)
@@ -107,7 +110,13 @@ final class RazerSupport {
         link.queue.asyncAfter(deadline: .now() + delay, execute: job)
     }
 
+    /// The brightness the user just chose on the keyboard, if this report says so.
+    func chosenBrightness(_ report: [UInt8]) -> UInt8? {
+        lighting != nil && Date.now > ignoresBrightnessUntil ? RazerProtocol.reportedBrightness(report) : nil
+    }
+
     private func lightingFinished(_ worked: Bool) {
+        ignoresBrightnessUntil = .now + 1
         guard lightingFailed == worked else { return }
         lightingFailed = !worked
         onChange()

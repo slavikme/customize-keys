@@ -52,6 +52,8 @@ final class HIDService {
 
     private(set) var devices: [ConnectedDevice] = []
     var onDevicesChanged: () -> Void = {}
+    /// The user changed the brightness on the device itself.
+    var onBrightness: (ConnectedDevice, UInt8) -> Void = { _, _ in }
     var onKey: (ConnectedDevice, KeyID, KeyPhase) -> Void = { _, _, _ in }
 
     private let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -287,7 +289,7 @@ final class HIDService {
             // A supported device's own pages are read by its vendor module.
             if device.vendorState != nil, page >= 0xFF00 { return }
             // Seeing a media key arrive the normal way means the device has fallen back to normal mode.
-            if device.vendorState == .active, page == KeyID.consumerPage, [0xB5, 0xB6, 0xCD].contains(usage), number != 0 { vendors[device.id]?.reassert() }
+            if device.vendorState == .active, page == KeyID.consumerPage, RazerProtocol.normalModeUsages.contains(usage), number != 0 { vendors[device.id]?.reassert() }
             let key = KeyID.usage(page: page, usage: usage)
             if IOHIDElementIsRelative(element) {
                 if number != 0 { onKey(device, key, .tick) }
@@ -300,6 +302,7 @@ final class HIDService {
     private func received(_ report: [UInt8], id: UInt32, from interface: Interface) {
         guard let device = devices.first(where: { $0.id == interface.info.group }) else { return }
         if let vendor = vendors[device.id] {
+            if let level = vendor.chosenBrightness(report) { onBrightness(device, level) }
             for event in vendor.decode(report) {
                 switch event {
                 case .down(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .down)

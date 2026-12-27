@@ -75,6 +75,7 @@ final class AppModel {
     @ObservationIgnored private var tracker = PermissionTracker()
     @ObservationIgnored private var freshReading: PermissionReading?
     @ObservationIgnored private var running: Set<String> = []
+    @ObservationIgnored private var brightnessTask: Task<Void, Never>?
     @ObservationIgnored private var statusTask: Task<Void, Never>?
     @ObservationIgnored private var lastNotified: [String: Date] = [:]
     @ObservationIgnored private var observers: [Any] = []
@@ -105,6 +106,7 @@ final class AppModel {
         effects.onMessage = { [weak self] in self?.showToast($0, $1) }
         hid.onDevicesChanged = { [weak self] in self?.devicesChanged() }
         hid.lighting = { [weak self] in self?.config.device(for: $0)?.lighting }
+        hid.onBrightness = { [weak self] in self?.brightnessChanged(on: $0, level: $1) }
         hid.onKey = { [weak self] in self?.received($0, $1, $2) }
         configChanged()
         hid.start()
@@ -287,6 +289,21 @@ final class AppModel {
         edit { config in
             guard let id = self.savedID(for: item, in: &config), let index = config.devices.firstIndex(where: { $0.id == id }) else { return }
             config.devices[index].lighting = lighting
+        }
+    }
+
+    /// Follows a change made on the keyboard, so the next reconnect doesn't undo it. Waits for the last of a run of
+    /// steps, and for the keyboard to still be there, since one that is dropping out may report nonsense.
+    private func brightnessChanged(on device: ConnectedDevice, level: UInt8) {
+        brightnessTask?.cancel()
+        brightnessTask = Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, hid.devices.contains(where: { $0.id == device.id }), let saved = config.device(for: device.hardware),
+                  let lighting = saved.lighting, lighting.following(level: level) != lighting else { return }
+            edit { config in
+                guard let index = config.devices.firstIndex(where: { $0.id == saved.id }) else { return }
+                config.devices[index].lighting = config.devices[index].lighting?.following(level: level)
+            }
         }
     }
 

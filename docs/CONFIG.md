@@ -84,7 +84,8 @@ configuration:
 | `brightness` | `100` | Percent |
 
 Without `lighting`, the app never touches the keyboard's lights. With it, the app sets them when you change it,
-when the keyboard connects and when the Mac wakes. The keyboard remembers them. Exports leave lighting out, and imports ignore it.
+when the keyboard connects and when the Mac wakes. If you change the brightness on the keyboard itself, the app
+saves that here. Exports leave lighting out, and imports ignore it.
 
 ## Mapping fields
 

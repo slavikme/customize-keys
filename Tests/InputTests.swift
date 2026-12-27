@@ -91,6 +91,11 @@ struct RazerTests {
         #expect(KeyID("razer.rollerUp")!.isMomentary && !KeyID("razer.rollerPress")!.isMomentary && !KeyID("razer.m1")!.isMomentary)
     }
 
+    @Test func everyKeyWithAUsualJobRevealsNormalMode() {
+        #expect(RazerProtocol.normalModeUsages.count == RazerProtocol.keys.filter { $0.nativeMedia != nil }.count)
+        for usage in RazerProtocol.normalModeUsages { #expect(KeyID.mediaNames[usage] != nil) }
+    }
+
     @Test func rollerIsOnlyTakenOverWhereNothingElseUsesIt() {
         let model = RazerProtocol.model(vendorID: 0x1532, productID: 0x02CC)!
         #expect(model.rollerProductIDs == [0x02CC], "a dongle may also carry a mouse")
@@ -121,6 +126,20 @@ struct RazerTests {
     @Test func turningLightsOffKeepsTheColor() {
         let packets = RazerProtocol.lightingPackets(Lighting(on: false, brightness: 80), transactionID: 0x1F)
         #expect(packets.count == 1 && Array(packets[0][6..<11]) == [0x0F, 0x04, 1, 5, 0])
+    }
+
+    @Test func followsBrightnessChangedOnTheKeyboard() {
+        #expect(RazerProtocol.reportedBrightness([0x05, 0x08, 0xE6, 0]) == 0xE6)
+        #expect(RazerProtocol.reportedBrightness([0x04, 0x08, 0xE6]) == nil)
+        #expect(RazerProtocol.reportedBrightness([0x05, 0x01, 0xE6]) == nil)
+        #expect(RazerProtocol.reportedBrightness([0x05, 0x08]) == nil)
+        let start = Lighting(color: .init(red: 1, green: 2, blue: 3), brightness: 80)
+        #expect(start.following(level: 0x33) == Lighting(color: start.color, brightness: 20))
+        #expect(start.following(level: 0) == Lighting(on: false, color: start.color, brightness: 80))
+        #expect(start.following(level: 0).following(level: 1).on)
+        // The app must recognise its own values, or it would keep correcting them.
+        for percent in 1...100 { let set = Lighting(brightness: percent); #expect(set.following(level: set.level) == set) }
+        for level in [0xE6, 0xD9, 0xCC, 0xC0, 0x40, 0x33] as [UInt8] { #expect(start.following(level: level).level.distance(to: level).magnitude <= 1) }
     }
 
     @Test func lightingIsOnlyWrittenWhenItDiffers() {

@@ -41,6 +41,13 @@ public struct Lighting: Hashable, Sendable {
         self.on = on; self.color = color; self.brightness = brightness
     }
 
+    /// This lighting after the brightness was changed on the device itself. Dimming to nothing turns it off,
+    /// and keeps the last brightness for when it is turned on again.
+    public func following(level: UInt8) -> Lighting {
+        guard level > 0 else { return Lighting(on: false, color: color, brightness: brightness) }
+        return Lighting(on: true, color: color, brightness: max(1, (Int(level) * 100 + 127) / 255))
+    }
+
     /// The brightness a device is given, from 0 to 255.
     var level: UInt8 { on ? UInt8((min(max(brightness, 0), 100) * 255 + 50) / 100) : 0 }
 }
@@ -88,6 +95,9 @@ public enum RazerProtocol {
         rollerUp, rollerDown,
         VendorKey("rollerPress", "Roller Press", 0x52, native: .mute),
     ]
+
+    /// Media controls the special keys and roller send in normal mode: next, previous, play/pause, mute, volume up and down.
+    public static let normalModeUsages: Set<UInt32> = [0xB5, 0xB6, 0xCD, 0xE2, 0xE9, 0xEA]
 
     static let rollerUp = VendorKey("rollerUp", "Roller Up", nil, native: .volumeUp, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: 1))
     static let rollerDown = VendorKey("rollerDown", "Roller Down", nil, native: .volumeDown, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: -1))
@@ -140,6 +150,11 @@ public enum RazerProtocol {
     /// One steady colour.
     private static func effect(_ lighting: Lighting) -> [UInt8] {
         [0x01, 0x00, 0x00, 0x01, lighting.color.red, lighting.color.green, lighting.color.blue]
+    }
+
+    /// The new brightness, if this input report says it was changed on the keyboard.
+    public static func reportedBrightness(_ report: [UInt8]) -> UInt8? {
+        report.count >= 3 && report[0] == 0x05 && report[1] == 0x08 ? report[2] : nil
     }
 
     /// What the device answered, or nil if this isn't a successful answer to that command.
