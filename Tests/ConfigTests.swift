@@ -43,6 +43,17 @@ struct ConfigReadingTests {
         #expect(again.warnings.isEmpty)
     }
 
+    @Test func layoutIsOptionalAndRoundTrips() throws {
+        #expect(try Config.read(sample).config.devices[0].layout == nil)
+        #expect(!(try Config.read(sample).config.text().contains("layout")))
+        let config = try Config.read(sample.replacingOccurrences(of: "\"name\": \"Desk\",", with: "\"name\": \"Desk\", \"layout\": \"uk\",")).config
+        #expect(config.devices[0].layout == "uk")
+        #expect(try Config.read(config.text()).config == config)
+        // It says which keyboard the user has, so it isn't shared.
+        #expect(try #require(config.export("everyday")).contains("layout") == false)
+        #expect(try Config.readImport(config.text()).devices[0].layout == nil)
+    }
+
     @Test func lightingIsOptionalAndRoundTrips() throws {
         #expect(try Config.read(sample).config.devices[0].lighting == nil)
         #expect(!(try Config.read(sample).config.text().contains("lighting")))
@@ -135,7 +146,7 @@ struct ConfigReadingTests {
         let text = try String(contentsOf: root.appending(path: "Schema/config.schema.json"), encoding: .utf8)
         _ = try JSONValue.parse(text)
         let words = KeyAction.Kind.allCases.map(\.rawValue) + MediaCommand.allCases.map(\.rawValue) + SystemCommand.allCases.map(\.rawValue)
-            + ModifierKey.allCases.map(\.rawValue) + Gesture.allCases.map(\.rawValue)
+            + ModifierKey.allCases.map(\.rawValue) + Gesture.allCases.map(\.rawValue) + ["layout"]
         for word in words { #expect(text.contains("\"\(word)\""), "schema is missing \(word)") }
     }
 }

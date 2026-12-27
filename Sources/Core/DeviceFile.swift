@@ -72,6 +72,8 @@ public struct DeviceFile: Equatable, Sendable {
         match.contains { $0.vendorID == vendorID && !Set($0.productIDs).isDisjoint(with: productIDs) }
     }
 
+    func sharesHardware(with other: DeviceFile) -> Bool { other.match.contains { matches(vendorID: $0.vendorID, productIDs: $0.productIDs) } }
+
     // MARK: Reading
 
     /// Unlike in the user's config, an unknown field is an error, because nobody would see a warning.

@@ -117,6 +117,11 @@
           },
           "description": "Every field given must match. Copy this from status.json"
         },
+        "layout": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which printed layout this device has, if its drawing comes in several, such as us or uk. Leave out for the first"
+        },
         "lighting": {
           "type": "object",
           "additionalProperties": false,

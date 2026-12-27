@@ -41,6 +41,8 @@ Only write `config.json`. The app owns `status.json`, `config.schema.json`, this
 
 - Every `mapping.device` must be the `id` of an entry in `devices`. To add a device, copy its
   `match` from `status.json` and choose an `id`.
+- `"layout"` in an entry of `devices` picks the printed version, such as `"uk"`, for a device whose drawing has several.
+  Leave it out unless the user asks.
 - One key can have several mappings if they differ in `gesture` or `onlyInApps`.
 - Keys: `keyboard.a`, `keyboard.f13`, `keyboard.leftOption`, `keyboard.keypad5`, `media.playPause`,
   `button.4`, `wheel.up`, `hat.0`, `razer.m1` to `razer.m4`, `razer.ai`, `razer.rollerUp`,

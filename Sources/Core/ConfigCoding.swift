@@ -210,8 +210,9 @@ extension SavedDevice {
         guard !result.isEmpty else { throw reader.fail("match", "needs at least one of vendorID, productIDs, product or serial") }
         match.finish()
         let lighting = try reader.value("lighting").map { try Lighting(json: $0, path: "\(path).lighting", warn: warn) }
+        let layout = try reader.string("layout")
         reader.finish()
-        self.init(id: id, name: name, match: result, lighting: lighting)
+        self.init(id: id, name: name, match: result, lighting: lighting, layout: layout)
     }
 
     var json: JSONValue {
@@ -224,6 +225,7 @@ extension SavedDevice {
                 ("product", match.product.map(JSONValue.string)),
                 ("serial", match.serial.map(JSONValue.string)),
             ])),
+            ("layout", layout.map(JSONValue.string)),
             ("lighting", lighting?.json),
         ])
     }

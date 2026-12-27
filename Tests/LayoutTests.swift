@@ -253,3 +253,113 @@ struct DeviceFileTests {
         #expect(!file.matches(vendorID: nil, productIDs: [0x02C9]))
     }
 }
+
+final class DeviceLibraryTests {
+    private let root = FileManager.default.temporaryDirectory.appending(path: "device-library-\(UUID().uuidString)")
+    private var shipped: URL { root.appending(path: "shipped") }
+    private var own: URL { root.appending(path: "own") }
+    private let drawing = #"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><g data-key="keyboard.a"><rect data-part="cap" width="5" height="5"/></g></svg>"#
+
+    deinit { try? FileManager.default.removeItem(at: root) }
+
+    /// Writes a device with one layout for each drawing, and returns its folder.
+    @discardableResult
+    private func add(_ folder: String, to parent: URL, id: String = "kb", name: String = "Shipped", products: [String] = ["0x02CC", "0x02C9"], drawings: [String]? = nil) throws -> URL {
+        let url = parent.appending(path: folder), drawings = drawings ?? [drawing]
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        let layouts = drawings.indices.map { #"{ "id": "l\#($0)", "name": "Layout \#($0)", "file": "\#($0).svg" }"# }.joined(separator: ", ")
+        let products = products.map { "\"\($0)\"" }.joined(separator: ", ")
+        try #"{ "format": 1, "id": "\#(id)", "name": "\#(name)", "maker": "M", "kind": "keyboard", "match": [{ "vendorID": "0x1532", "productIDs": [\#(products)] }], "layouts": [\#(layouts)] }"#
+            .write(to: url.appending(path: "device.json"), atomically: true, encoding: .utf8)
+        for (index, drawing) in drawings.enumerated() { try drawing.write(to: url.appending(path: "\(index).svg"), atomically: true, encoding: .utf8) }
+        return url
+    }
+
+    private func hardware(_ product: Int) -> HardwareID { HardwareID(vendorID: 0x1532, productID: product) }
+
+    @Test func usersFolderWins() throws {
+        try add("a", to: shipped); try add("b", to: own, name: "Mine")
+        let library = DeviceLibrary(folders: [shipped, own])
+        #expect(library.entries.map(\.file.name) == ["Mine"] && library.problems.isEmpty)
+        #expect(library.entry(for: hardware(0x02CC))?.file.name == "Mine")
+    }
+
+    @Test func usersFolderWinsForTheSameHardwareToo() throws {
+        try add("z", to: shipped, id: "z"); try add("a", to: own, id: "a", name: "Mine")
+        let library = DeviceLibrary(folders: [shipped, own])
+        #expect(library.entry(for: hardware(0x02CC))?.file.name == "Mine" && library.problems.isEmpty)
+    }
+
+    @Test func brokenUserFileFallsBack() throws {
+        try add("a", to: shipped); try add("mine", to: own, name: "Mine", drawings: ["<svg>\n<script/></svg>"])
+        let library = DeviceLibrary(folders: [shipped, own])
+        #expect(library.entry(for: hardware(0x02CC))?.file.name == "Shipped")
+        #expect(library.problems.count == 1 && library.problems[0].folder == "mine")
+        #expect(library.problems[0].message.hasPrefix("0.svg: Line 1:"), "\(library.problems)")
+    }
+
+    @Test func oneBrokenFolderDoesNotStopTheOthers() throws {
+        try add("good", to: own)
+        try FileManager.default.createDirectory(at: own.appending(path: "empty"), withIntermediateDirectories: true)
+        let bad = try add("bad", to: own, id: "bad")
+        try "{".write(to: bad.appending(path: "device.json"), atomically: true, encoding: .utf8)
+        try add("no-keys", to: own, id: "no-keys", drawings: [#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>"#])
+        try "notes".write(to: own.appending(path: "README.md"), atomically: true, encoding: .utf8)
+        let library = DeviceLibrary(folders: [own])
+        #expect(library.entries.map(\.file.id) == ["kb"])
+        #expect(library.problems.map(\.folder) == ["bad", "empty", "no-keys"])
+        #expect(library.problems[1].message.contains("device.json"))
+    }
+
+    @Test func missingFoldersAreFine() {
+        let library = DeviceLibrary(folders: [root.appending(path: "nowhere")])
+        #expect(library.entries.isEmpty && library.problems.isEmpty)
+    }
+
+    @Test func unknownLayoutUsesTheFirst() throws {
+        try add("a", to: shipped, drawings: [drawing, drawing.replacing("keyboard.a", with: "keyboard.b")])
+        let entry = try #require(DeviceLibrary(folders: [shipped]).entry(for: hardware(0x02CC)))
+        func key(_ layout: String?) -> KeyID? { entry.drawing(layout)?.controls[0].key }
+        #expect(key("l1") == KeyID("keyboard.b"))
+        #expect(key(nil) == KeyID("keyboard.a") && key("gone") == KeyID("keyboard.a"))
+    }
+
+    @Test func findsByEitherProductID() throws {
+        try add("a", to: shipped)
+        let library = DeviceLibrary(folders: [shipped])
+        #expect(library.entry(for: hardware(0x02CC))?.file.id == "kb" && library.entry(for: hardware(0x02C9))?.file.id == "kb")
+        #expect(library.entry(for: hardware(0x0001)) == nil && library.entry(for: HardwareID(product: "Shipped")) == nil)
+        #expect(library.entry(for: DeviceMatch(vendorID: 0x1532, productIDs: [0x02C9]))?.file.id == "kb")
+        #expect(library.entry(for: DeviceMatch(product: "Shipped")) == nil)
+    }
+
+    @Test func twoDevicesCannotClaimTheSameHardwareOrName() throws {
+        try add("a", to: shipped, id: "a"); try add("b", to: shipped, id: "b", products: ["0x02C9"]); try add("c", to: shipped, id: "a", products: ["0x0003"])
+        let library = DeviceLibrary(folders: [shipped])
+        #expect(library.entries.map(\.file.id) == ["a"])
+        #expect(library.problems.map(\.folder) == ["b", "c"])
+        #expect(library.problems.allSatisfy { $0.message.contains("“a”") })
+    }
+
+    @Test func linksCannotLeadOutside() throws {
+        let files = FileManager.default
+        let elsewhere = try add("elsewhere", to: root)
+        try files.createDirectory(at: own, withIntermediateDirectories: true)
+        try files.createSymbolicLink(at: own.appending(path: "linked"), withDestinationURL: elsewhere)
+        let inside = try add("inside", to: own, id: "inside")
+        try files.removeItem(at: inside.appending(path: "0.svg"))
+        try files.createSymbolicLink(at: inside.appending(path: "0.svg"), withDestinationURL: elsewhere.appending(path: "0.svg"))
+        let library = DeviceLibrary(folders: [own])
+        #expect(library.entries.isEmpty && library.problems.map(\.folder) == ["inside", "linked"])
+        // The whole folder may be a link, like the config file.
+        try files.createSymbolicLink(at: root.appending(path: "dotfiles"), withDestinationURL: shipped)
+        try add("a", to: shipped)
+        #expect(DeviceLibrary(folders: [root.appending(path: "dotfiles")]).entries.count == 1)
+    }
+
+    @Test func hugeFilesAreNotRead() throws {
+        let folder = try add("a", to: own)
+        try Data(repeating: 0x20, count: 1_000_001).write(to: folder.appending(path: "device.json"))
+        #expect(DeviceLibrary(folders: [own]).problems.first?.message.contains("1 MB") == true)
+    }
+}

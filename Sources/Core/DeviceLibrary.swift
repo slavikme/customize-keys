@@ -1,0 +1,94 @@
+import Foundation
+
+/// Every device with a drawing: those shipped with the app, and the user's own.
+public struct DeviceLibrary: Sendable {
+    public struct Entry: Sendable {
+        public let file: DeviceFile
+        /// By layout id. Every layout in `file` has one.
+        public let drawings: [String: DeviceDrawing]
+
+        /// The first layout if this one is nil or no longer exists.
+        public func drawing(_ layout: String?) -> DeviceDrawing? { layout.flatMap { drawings[$0] } ?? file.layouts.first.flatMap { drawings[$0.id] } }
+    }
+
+    /// Why one folder was left out.
+    public struct Problem: Equatable, Sendable {
+        public let folder: String, message: String
+    }
+
+    public let entries: [Entry]
+    public let problems: [Problem]
+
+    /// Looks for one device in each folder inside `folders`. Later ones win if two describe the same device.
+    public init(folders: [URL]) {
+        var entries: [Entry] = [], problems: [Problem] = []
+        for parent in folders {
+            var found: [Entry] = []
+            for folder in Self.subfolders(of: parent) {
+                do {
+                    let entry = try Self.read(folder, in: parent)
+                    if let other = found.first(where: { $0.file.id == entry.file.id || $0.file.sharesHardware(with: entry.file) }) {
+                        throw ConfigError(path: "device.json", message: "has the same id or USB IDs as “\(other.file.id)”")
+                    }
+                    found.append(entry)
+                } catch {
+                    problems.append(Problem(folder: folder.lastPathComponent, message: error.localizedDescription))
+                }
+            }
+            entries.removeAll { old in found.contains { $0.file.id == old.file.id } }
+            entries += found
+        }
+        self.entries = entries; self.problems = problems
+    }
+
+    public func entry(for hardware: HardwareID) -> Entry? {
+        entries.last { $0.file.matches(vendorID: hardware.vendorID, productIDs: hardware.productID.map { [$0] } ?? []) }
+    }
+
+    /// For a saved device that isn't connected.
+    public func entry(for match: DeviceMatch) -> Entry? {
+        entries.last { $0.file.matches(vendorID: match.vendorID, productIDs: match.productIDs) }
+    }
+
+    // MARK: Reading
+
+    private static func subfolders(of parent: URL) -> [URL] {
+        let items = try? FileManager.default.contentsOfDirectory(at: parent.resolvingSymlinksInPath(), includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
+        // Following links here means a linked folder is reported, not silently skipped.
+        return (items ?? []).filter { (try? $0.resolvingSymlinksInPath().resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    private static func read(_ folder: URL, in parent: URL) throws -> Entry {
+        guard isInside(folder, parent) else { throw ConfigError(path: "", message: "it is a link to another place. Copy the folder here instead") }
+        guard let text = String(data: try contents("device.json", in: folder), encoding: .utf8) else {
+            throw ConfigError(path: "device.json", message: "should be saved as UTF-8 text")
+        }
+        let file: DeviceFile
+        do { file = try DeviceFile.read(text) } catch { throw ConfigError(path: "device.json", message: error.localizedDescription) }
+        var drawings: [String: DeviceDrawing] = [:]
+        for layout in file.layouts {
+            let drawing: DeviceDrawing
+            do { drawing = try DeviceDrawing(svg: try contents(layout.file, in: folder)) } catch let error as DrawingError {
+                throw ConfigError(path: layout.file, message: error.localizedDescription)
+            }
+            guard !drawing.controls.isEmpty else { throw ConfigError(path: layout.file, message: "has no controls. Each needs a <g> with data-key") }
+            drawings[layout.id] = drawing
+        }
+        return Entry(file: file, drawings: drawings)
+    }
+
+    private static func contents(_ name: String, in folder: URL) throws -> Data {
+        let url = folder.appending(path: name).resolvingSymlinksInPath()
+        guard isInside(folder.appending(path: name), folder) else { throw ConfigError(path: name, message: "is a link to another place") }
+        // Looked at before reading, so a huge file or a pipe can't hold up the app.
+        guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true else { throw ConfigError(path: name, message: "is missing") }
+        guard values.fileSize ?? 0 <= 1_000_000 else { throw ConfigError(path: name, message: "is larger than 1 MB") }
+        return try Data(contentsOf: url)
+    }
+
+    /// Whether an item is really in this folder once links are followed.
+    private static func isInside(_ item: URL, _ folder: URL) -> Bool {
+        item.resolvingSymlinksInPath().pathComponents.dropLast() == folder.resolvingSymlinksInPath().pathComponents[...]
+    }
+}

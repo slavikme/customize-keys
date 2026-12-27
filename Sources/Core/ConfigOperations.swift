@@ -223,7 +223,7 @@ extension Config {
             if case .array(let values)? = json["devices"] {
                 devices = try values.enumerated().map { try SavedDevice(json: $1, path: "devices[\($0)]", warn: warn) }
                 // An import is only about keys. Lighting isn't in the review, so it must not come along.
-                for index in devices.indices { devices[index].lighting = nil }
+                for index in devices.indices { devices[index].lighting = nil; devices[index].layout = nil }
             }
             try unique(devices.map(\.id), "devices")
             let configurations = try items.enumerated().map { try Configuration(json: $1, path: "configurations[\($0)]", warn: warn) }

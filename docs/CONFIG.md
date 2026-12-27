@@ -64,6 +64,15 @@ Unknown fields are ignored with a warning, and are dropped the next time the app
 }
 ```
 
+## Device drawings
+
+The app can show a device as a drawing if it has a file for it. To add your own, make a folder for it in
+`~/.config/customize-keys/devices/`, with a `device.json` and one SVG for each layout. It replaces a shipped device with
+the same `id` or USB IDs. If a file can't be used, the shipped one stays.
+
+If a drawing has several printed layouts, `"layout": "uk"` in an entry of `devices` chooses one by its `id`. Without it,
+the first is used. Exports leave it out, and imports ignore it.
+
 ## Lighting
 
 The brightness and color of a supported Razer keyboard. This belongs to the device, so it stays the same in every
