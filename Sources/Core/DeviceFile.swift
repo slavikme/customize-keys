@@ -11,6 +11,8 @@ public struct DeviceFile: Equatable, Sendable {
     }
 
     public static let currentFormat = 1
+    /// Each one is a file to read and keep in memory.
+    static let maximumLayouts = 20
 
     public let id: String, name: String, maker: String
     public let kind: DeviceKind
@@ -56,7 +58,9 @@ public struct DeviceFile: Equatable, Sendable {
             return result
         }
         guard !layouts.isEmpty else { throw root.fail("layouts", "needs at least one entry") }
+        guard layouts.count <= Self.maximumLayouts else { throw root.fail("layouts", "can't have more than \(Self.maximumLayouts) entries") }
         guard Set(layouts.map(\.id)).count == layouts.count else { throw root.fail("layouts", "two entries have the same id") }
+        guard Set(layouts.map { $0.file.lowercased() }).count == layouts.count else { throw root.fail("layouts", "two entries have the same file") }
 
         if root.value("lights") == nil { lights = nil } else {
             let rows = try root.strings("lights")

@@ -241,6 +241,18 @@ struct DeviceFileTests {
         #expect(problem(deviceExample.replacingOccurrences(of: old, with: new))?.path == path)
     }
 
+    /// Each layout is a file to read, so a short list can't be made to cost a lot.
+    @Test func limitsTheLayouts() {
+        func layouts(_ count: Int, file: (Int) -> String) -> String {
+            let list = (0..<count).map { #"{ "id": "l\#($0)", "name": "L", "file": "\#(file($0))" }"# }.joined(separator: ", ")
+            return deviceExample.replacingOccurrences(of: #"{ "id": "us", "name": "US", "file": "layout.svg" }"#, with: list)
+        }
+        #expect(problem(layouts(20) { "\($0).svg" }) == nil)
+        #expect(problem(layouts(21) { "\($0).svg" })?.path == "layouts")
+        #expect(problem(layouts(2) { _ in "same.svg" })?.path == "layouts")
+        #expect(problem(layouts(2) { ["same.svg", "SAME.svg"][$0] })?.path == "layouts", "one file on most Macs")
+    }
+
     @Test func saysWhereTheTextIsBroken() {
         #expect(problem("{\n  \"format\": 1,,\n}")?.path.hasPrefix("line 2") == true)
     }
