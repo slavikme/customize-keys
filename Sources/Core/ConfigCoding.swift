@@ -9,7 +9,7 @@ public struct ConfigError: Error, Equatable, Sendable, LocalizedError {
 }
 
 /// Reads one JSON object, remembering where it is and which fields were used.
-private final class ObjectReader {
+final class ObjectReader {
     let path: String
     private let members: [JSONValue.Member]
     private var used: Set<String> = []
@@ -101,8 +101,10 @@ private final class ObjectReader {
 
     /// Unknown fields are usually typos, so say so, but they are not worth refusing the file.
     func finish() {
-        for member in members where !used.contains(member.key) { warn("\(at(member.key)): unknown field, ignored") }
+        for key in unknown { warn("\(at(key)): unknown field, ignored") }
     }
+
+    var unknown: [String] { members.map(\.key).filter { !used.contains($0) } }
 }
 
 public struct ConfigReading: Sendable {

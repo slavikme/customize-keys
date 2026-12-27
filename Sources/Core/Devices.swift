@@ -49,7 +49,7 @@ public struct InterfaceInfo: Hashable, Sendable {
     }
 }
 
-public enum DeviceKind: Sendable, CaseIterable {
+public enum DeviceKind: String, Sendable, CaseIterable {
     // Most telling first: a keyboard that also has media keys is a keyboard.
     case keyboard, trackpad, keypad, gameController, tablet, headset, mouse, remote, other
 

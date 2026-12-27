@@ -163,3 +163,67 @@ struct SVGReaderTests {
         #expect(shapes[2].commands.count == 3 && shapes[3].commands.last == .close)
     }
 }
+
+let deviceExample = """
+{
+  "format": 1,
+  "id": "razer-blackwidow-v4-lp-hyperspeed",
+  "name": "BlackWidow V4 Low-Profile HyperSpeed",
+  "maker": "Razer",
+  "kind": "keyboard",
+  "match": [{ "vendorID": "0x1532", "productIDs": ["0x02CC", "0x02C9"] }],
+  "layouts": [{ "id": "us", "name": "US", "file": "layout.svg" }],
+  "lights": ["keyboard.escape - keyboard.f1"]
+}
+"""
+
+struct DeviceFileTests {
+    private func problem(_ text: String) -> ConfigError? {
+        do { _ = try DeviceFile.read(text); return nil } catch { return error as? ConfigError }
+    }
+
+    @Test func reads() throws {
+        let file = try DeviceFile.read(deviceExample)
+        #expect(file.id == "razer-blackwidow-v4-lp-hyperspeed" && file.name == "BlackWidow V4 Low-Profile HyperSpeed" && file.maker == "Razer")
+        #expect(file.kind == .keyboard)
+        #expect(file.match == [DeviceMatch(vendorID: 0x1532, productIDs: [0x02CC, 0x02C9])])
+        #expect(file.layouts == [.init(id: "us", name: "US", file: "layout.svg")])
+        #expect(file.lights?.positions[KeyID("keyboard.f1")!] == .init(row: 0, column: 2))
+    }
+
+    @Test func lightsAreOptional() throws {
+        let without = deviceExample.replacingOccurrences(of: ",\n  \"lights\": [\"keyboard.escape - keyboard.f1\"]", with: "")
+        #expect(!without.contains("lights"))
+        #expect(try DeviceFile.read(without).lights == nil)
+    }
+
+    @Test(arguments: [
+        (#""format": 1"#, #""format": 2"#, "format"), (#""format": 1,"#, "", "format"),
+        (#""razer-blackwidow-v4-lp-hyperspeed""#, #""Bad Id""#, "id"), (#""razer-blackwidow-v4-lp-hyperspeed""#, #""../up""#, "id"),
+        (#""layout.svg""#, #""../x.svg""#, "layouts[0].file"), (#""layout.svg""#, #""layout.png""#, "layouts[0].file"), (#""layout.svg""#, #"".svg""#, "layouts[0].file"), (#""layout.svg""#, #""sub/x.svg""#, "layouts[0].file"),
+        (#"[{ "id": "us", "name": "US", "file": "layout.svg" }]"#, "[]", "layouts"),
+        (#"[{ "id": "us", "name": "US", "file": "layout.svg" }]"#, #"[{ "id": "us", "name": "US", "file": "a.svg" }, { "id": "us", "name": "UK", "file": "b.svg" }]"#, "layouts"),
+        (#"[{ "vendorID": "0x1532", "productIDs": ["0x02CC", "0x02C9"] }]"#, "[]", "match"),
+        (#""productIDs": ["0x02CC", "0x02C9"]"#, #""productIDs": []"#, "match[0].productIDs"), (#""vendorID": "0x1532", "#, "", "match[0].vendorID"),
+        (#""keyboard","#, #""toaster","#, "kind"),
+        (#"["keyboard.escape - keyboard.f1"]"#, #"["keyboard.escape - keyboard.f1", "-"]"#, "lights"), (#"["keyboard.escape - keyboard.f1"]"#, #"["keyboard.nope"]"#, "lights"),
+        (#""maker": "Razer","#, "", "maker"),
+        (#""lights""#, #""light""#, "light"), (#""file": "layout.svg""#, #""file": "layout.svg", "size": 1"#, "layouts[0].size"),
+    ])
+    func refuses(_ old: String, _ new: String, _ path: String) {
+        #expect(deviceExample.contains(old))
+        #expect(problem(deviceExample.replacingOccurrences(of: old, with: new))?.path == path)
+    }
+
+    @Test func saysWhereTheTextIsBroken() {
+        #expect(problem("{\n  \"format\": 1,,\n}")?.path.hasPrefix("line 2") == true)
+    }
+
+    @Test func matchesAnyConnection() throws {
+        let file = try DeviceFile.read(deviceExample)
+        #expect(file.matches(vendorID: 0x1532, productIDs: [0x02C9]))
+        #expect(!file.matches(vendorID: 0x046D, productIDs: [0x02C9]))
+        #expect(!file.matches(vendorID: 0x1532, productIDs: []))
+        #expect(!file.matches(vendorID: nil, productIDs: [0x02C9]))
+    }
+}
