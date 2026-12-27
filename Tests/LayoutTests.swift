@@ -375,3 +375,31 @@ final class DeviceLibraryTests {
         #expect(DeviceLibrary(folders: [own]).problems.first?.message.contains("1 MB") == true)
     }
 }
+
+/// The drawings that come with the app.
+struct ShippedDevicesTests {
+    private let library = DeviceLibrary(folders: [URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "Devices")])
+
+    @Test func allLoad() {
+        #expect(!library.entries.isEmpty)
+        #expect(library.problems.isEmpty)
+    }
+
+    @Test func controlsStayInside() {
+        for entry in library.entries {
+            for (layout, drawing) in entry.drawings {
+                for control in drawing.controls {
+                    #expect(drawing.bounds.contains(control.bounds), "\(control.id) in \(entry.file.id), \(layout)")
+                }
+            }
+        }
+    }
+
+    @Test func blackWidowIsComplete() throws {
+        let entry = try #require(library.entry(for: HardwareID(vendorID: 0x1532, productID: 0x02CC)))
+        let drawn = Set(try #require(entry.drawing(nil)).controls.map(\.id))
+        let letters = "abcdefghijklmnopqrstuvwxyz0123456789".map { "keyboard.\($0)" }
+        let expected = RazerProtocol.keys.map { "razer.\($0.id)" } + letters + (1...12).map { "keyboard.f\($0)" } + ["name:Fn"]
+        #expect(expected.filter { !drawn.contains($0) } == [])
+    }
+}

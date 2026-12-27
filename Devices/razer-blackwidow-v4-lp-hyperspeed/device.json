@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "razer-blackwidow-v4-lp-hyperspeed",
+  "name": "BlackWidow V4 Low-Profile HyperSpeed",
+  "maker": "Razer",
+  "kind": "keyboard",
+  "match": [{ "vendorID": "0x1532", "productIDs": ["0x02CC", "0x02C9"] }],
+  "layouts": [{ "id": "us", "name": "US", "file": "layout.svg" }]
+}
