@@ -64,6 +64,28 @@ Unknown fields are ignored with a warning, and are dropped the next time the app
 }
 ```
 
+## Lighting
+
+A supported Razer keyboard can have one steady color. It belongs to the device, so it stays the same in every
+configuration:
+
+```json
+{
+  "id": "keyboard",
+  "match": { "vendorID": "0x1532", "productIDs": ["0x02CC", "0x02C9"] },
+  "lighting": { "on": true, "color": "#FF8800", "brightness": 80 }
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `on` | `true` | `false` turns the lights off |
+| `color` | `#FFFFFF` | Red, green and blue as `#RRGGBB` |
+| `brightness` | `100` | Percent |
+
+Without `lighting`, the app never touches the keyboard's lights. With it, the app sets them when you change it,
+when the keyboard connects and when the Mac wakes. The keyboard remembers them. Exports leave lighting out, and imports ignore it.
+
 ## Mapping fields
 
 | Field | Required | Meaning |
@@ -88,9 +110,13 @@ Unknown fields are ignored with a warning, and are dropped the next time the app
 | `button.` | `1` left, `2` right, `3` middle, `4` and up for extra buttons, and controller buttons |
 | `wheel.` | `up`, `down`, `left`, `right` |
 | `hat.` | `0` (up) clockwise to `7`, for a D-pad |
-| `razer.` | `m1` to `m4`, `ai`, `previous`, `playPause`, `next` |
+| `razer.` | `m1` to `m4`, `ai`, `previous`, `playPause`, `next`, `rollerUp`, `rollerDown`, `rollerPress` |
 | `usage:` | `usage:0x0C/0x00CD`: any HID control, by usage page and usage |
 | `report:` | `report:04:2000`: a raw report from a device with its own protocol |
+
+The Razer roller changes the volume, and mutes when pressed, unless you give it something else to do. `rollerUp` and
+`rollerDown` work by cable only, and can't be held. Older `wheel.up` and `wheel.down`
+mappings on that keyboard still work.
 
 The easiest way to find a key's name is to add it in the app, then look in the file.
 

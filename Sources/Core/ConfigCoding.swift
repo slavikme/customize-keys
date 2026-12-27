@@ -207,8 +207,9 @@ extension SavedDevice {
         let result = DeviceMatch(vendorID: vendor, productIDs: products, product: try match.string("product"), serial: try match.string("serial"))
         guard !result.isEmpty else { throw reader.fail("match", "needs at least one of vendorID, productIDs, product or serial") }
         match.finish()
+        let lighting = try reader.value("lighting").map { try Lighting(json: $0, path: "\(path).lighting", warn: warn) }
         reader.finish()
-        self.init(id: id, name: name, match: result)
+        self.init(id: id, name: name, match: result, lighting: lighting)
     }
 
     var json: JSONValue {
@@ -221,7 +222,24 @@ extension SavedDevice {
                 ("product", match.product.map(JSONValue.string)),
                 ("serial", match.serial.map(JSONValue.string)),
             ])),
+            ("lighting", lighting?.json),
         ])
+    }
+}
+
+extension Lighting {
+    init(json: JSONValue, path: String, warn: @escaping (String) -> Void) throws {
+        let reader = try ObjectReader(json, path: path, warn: warn)
+        self.init(on: try reader.bool("on", default: true), brightness: try reader.whole("brightness", in: 0...100, default: 100))
+        if let text = try reader.string("color") {
+            guard let color = RGB(text) else { throw reader.fail("color", "“\(text)” is not a color. Write it like #FF8800") }
+            self.color = color
+        }
+        reader.finish()
+    }
+
+    var json: JSONValue {
+        .fields([("on", .bool(on)), ("color", .string(color.text)), ("brightness", .number(Double(brightness)))])
     }
 }
 

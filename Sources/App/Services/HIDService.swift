@@ -11,6 +11,9 @@ struct ConnectedDevice: Identifiable, Equatable {
     let transport: String?
     let location: Int?
     var vendorState: VendorState?
+    var lightingFailed = false
+    /// The roller's turns couldn't be kept from macOS, so it scrolls as well.
+    var rollerScrolls = false
 
     var detectedName: String { hardware.product ?? kind.label }
 }
@@ -26,9 +29,13 @@ enum KeyPhase { case down, up, tick }
 final class HIDService {
     private final class Interface {
         let info: InterfaceInfo
-        let device: IOHIDDevice
+        /// Replaced when reopened, because one object can't change how it was opened.
+        var device: IOHIDDevice
         unowned let service: HIDService
         var isOpen = false
+        /// Only this app receives its input.
+        var isExclusive = false
+        var wasRefusedExclusive = false
         var hats: [UInt32: Int] = [:]
         var analogDown: Set<UInt32> = []
         var idleReports: [UInt32: KeyID] = [:]
@@ -53,6 +60,11 @@ final class HIDService {
     private var refreshPending = false
     /// Last time each raw vendor report was seen, to tell a key press from background chatter.
     private var reportTimes: [KeyID: Date] = [:]
+
+    /// The lighting the user chose for a device, or nil to leave it alone.
+    var lighting: (HardwareID) -> Lighting? = { _ in nil }
+
+    func updateLighting() { for device in devices { vendors[device.id]?.setLighting(lighting(device.hardware)) } }
 
     /// Vendor modes are on only while the app is acting on keys.
     var vendorsEnabled = true { didSet { if vendorsEnabled != oldValue { refresh() } } }
@@ -131,8 +143,11 @@ final class HIDService {
                Capability.available.contains(.vendorDevices) {
                 state = updateVendor(id, model: model, members: members)
             }
+            let roller = members.first { Self.isRoller($0.info) }
+            if let roller { claim(roller, state: state) }
             for member in members where !member.isOpen { open(member, supported: state != nil) }
-            return ConnectedDevice(id: id, hardware: main.hardware, kind: .of(infos), transport: main.transport, location: main.location, vendorState: state)
+            return ConnectedDevice(id: id, hardware: main.hardware, kind: .of(infos), transport: main.transport, location: main.location, vendorState: state,
+                                   lightingFailed: vendors[id]?.lightingFailed ?? false, rollerScrolls: roller?.wasRefusedExclusive ?? false)
         }.sorted { ($0.detectedName, $0.id) < ($1.detectedName, $1.id) }
         onDevicesChanged()
     }
@@ -144,6 +159,7 @@ final class HIDService {
         guard IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted else { return .off }
         if !control.isOpen { open(control, supported: true) }
         vendor.setActive(vendorsEnabled)
+        vendor.setLighting(lighting(members[0].info.hardware))
         return vendor.state
     }
 
@@ -152,14 +168,35 @@ final class HIDService {
 
     // MARK: Opening
 
-    private func open(_ interface: Interface, supported: Bool) {
+    /// Whether this is the interface on which a supported keyboard's roller turns, and nothing else a person uses.
+    private static func isRoller(_ info: InterfaceInfo) -> Bool {
+        guard Capability.available.contains(.vendorDevices), let model = RazerProtocol.model(vendorID: info.hardware.vendorID, productID: info.hardware.productID),
+              let product = info.hardware.productID else { return false }
+        return model.rollerProductIDs.contains(product) && info.isMouseOnly
+    }
+
+    /// In special mode the roller scrolls instead of changing the volume. Taking its interface for this app alone
+    /// stops that, and macOS gives it back by itself if the app quits or crashes.
+    private func claim(_ roller: Interface, state: VendorState?) {
+        let wants = state == .active || (state == .starting && roller.isExclusive)
+        if !wants { roller.wasRefusedExclusive = false }
+        guard wants != roller.isExclusive, !roller.wasRefusedExclusive else { return }
+        close(roller)
+        guard let device = IOHIDDeviceCreate(kCFAllocatorDefault, IOHIDDeviceGetService(roller.device)) else { return }
+        roller.device = device
+        open(roller, supported: true, exclusive: wants)
+        roller.wasRefusedExclusive = wants && !roller.isExclusive
+    }
+
+    private func open(_ interface: Interface, supported: Bool, exclusive: Bool = false) {
         let info = interface.info
         // Vendor interfaces are worth reading for special keys, except Apple's, which stream touch data.
         let isApple = info.hardware.vendorID == nil || [0, 0x5AC, 0x4C].contains(info.hardware.vendorID!)
         guard info.isInput || supported || (info.isVendorDefined && !isApple) else { return }
         guard IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted,
-              IOHIDDeviceOpen(interface.device, IOOptionBits(kIOHIDOptionsTypeNone)) == kIOReturnSuccess else { return }
+              IOHIDDeviceOpen(interface.device, IOOptionBits(exclusive ? kIOHIDOptionsTypeSeizeDevice : kIOHIDOptionsTypeNone)) == kIOReturnSuccess else { return }
         interface.isOpen = true
+        interface.isExclusive = exclusive
         let context = Unmanaged.passUnretained(interface).toOpaque()
 
         let elements = IOHIDDeviceCopyMatchingElements(interface.device, nil, IOOptionBits(kIOHIDOptionsTypeNone)) as? [IOHIDElement] ?? []
@@ -193,6 +230,7 @@ final class HIDService {
         IOHIDDeviceUnscheduleFromRunLoop(interface.device, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         IOHIDDeviceClose(interface.device, IOOptionBits(kIOHIDOptionsTypeNone))
         interface.isOpen = false
+        interface.isExclusive = false
     }
 
     // MARK: Reading
@@ -227,7 +265,9 @@ final class HIDService {
 
         switch (page, usage) {
         case (1, 0x38), (0x0C, 0x238):
-            if number != 0 { onKey(device, .step(page: page, usage: usage, value: number > 0 ? 1 : -1), .tick) }
+            guard number != 0 else { return }
+            if usage == 0x38, device.vendorState == .active, Self.isRoller(interface.info), let key = RazerProtocol.rollerKey(wheel: number) { return onKey(device, key, .tick) }
+            onKey(device, .step(page: page, usage: usage, value: number > 0 ? 1 : -1), .tick)
         case (1, 0x39):
             let low = IOHIDElementGetLogicalMin(element), positions = IOHIDElementGetLogicalMax(element) - low + 1
             let offset = number - low

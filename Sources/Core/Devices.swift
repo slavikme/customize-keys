@@ -30,6 +30,9 @@ public struct InterfaceInfo: Hashable, Sendable {
 
     public var isVendorDefined: Bool { !usages.isEmpty && usages.allSatisfy { $0.page >= 0xFF00 } }
 
+    /// Has nothing but a mouse on it, so taking it over can't stop anyone typing.
+    public var isMouseOnly: Bool { usages.contains(.init(1, 2)) && usages.allSatisfy { [.init(1, 2), .init(1, 1)].contains($0) } }
+
     static func kind(_ usage: Usage) -> DeviceKind? {
         switch (usage.page, usage.usage) {
         case (1, 6): .keyboard

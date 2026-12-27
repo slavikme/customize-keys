@@ -76,6 +76,67 @@ struct RazerTests {
         let result7 = decoder.decode([0x04])
         #expect(result7 == [])
     }
+
+    @Test func rollerIsThreeKeys() {
+        var decoder = RazerProtocol.Decoder()
+        let press = VendorCatalog.key(module: "razer", id: "rollerPress")!
+        let result33 = decoder.decode([0x04, 0x52])
+        #expect(result33 == [.down(press)])
+        let result34 = decoder.decode([0x04, 0x00])
+        #expect(result34 == [.up(press)])
+        #expect(RazerProtocol.rollerKey(wheel: 1) == KeyID("razer.rollerUp"))
+        #expect(RazerProtocol.rollerKey(wheel: -1) == KeyID("razer.rollerDown"))
+        #expect(RazerProtocol.rollerKey(wheel: 0) == nil)
+        #expect(["rollerUp", "rollerDown", "rollerPress"].map { VendorCatalog.key(module: "razer", id: $0)?.nativeMedia } == [.volumeUp, .volumeDown, .mute])
+        #expect(KeyID("razer.rollerUp")!.isMomentary && !KeyID("razer.rollerPress")!.isMomentary && !KeyID("razer.m1")!.isMomentary)
+    }
+
+    @Test func rollerIsOnlyTakenOverWhereNothingElseUsesIt() {
+        let model = RazerProtocol.model(vendorID: 0x1532, productID: 0x02CC)!
+        #expect(model.rollerProductIDs == [0x02CC], "a dongle may also carry a mouse")
+        func only(_ usages: [InterfaceInfo.Usage]) -> Bool { InterfaceInfo(id: 1, hardware: HardwareID(), usages: usages).isMouseOnly }
+        #expect(only([.init(1, 2), .init(1, 1)]))
+        #expect(!only([.init(1, 2), .init(1, 6)]) && !only([.init(1, 6)]) && !only([]))
+    }
+
+    @Test func olderWheelMappingsStillWorkOnTheRoller() {
+        func mapping(_ key: String) -> Mapping { Mapping(id: key, device: "kb", key: KeyID(key)!, name: key, action: .nothing) }
+        func option(_ keys: [String], _ pressed: String) -> String? {
+            Configuration(id: "c", name: "C", mappings: keys.map(mapping)).options(device: "kb", key: KeyID(pressed)!, frontApp: nil)[.press]?.id
+        }
+        #expect(option(["wheel.up"], "razer.rollerUp") == "wheel.up")
+        #expect(option(["wheel.up", "razer.rollerUp"], "razer.rollerUp") == "razer.rollerUp")
+        #expect(option(["wheel.up"], "razer.rollerDown") == nil)
+        #expect(option(["razer.rollerUp"], "wheel.up") == nil)
+    }
+
+    @Test func lightingPackets() {
+        let packets = RazerProtocol.lightingPackets(Lighting(color: .init(red: 1, green: 2, blue: 3), brightness: 50), transactionID: 0x1F)
+        #expect(packets.map { Array($0[1...7]) } == [[0x1F, 0, 0, 0, 9, 0x0F, 0x02], [0x1F, 0, 0, 0, 3, 0x0F, 0x04]])
+        #expect(Array(packets[0][8..<17]) == [1, 5, 1, 0, 0, 1, 1, 2, 3])
+        #expect(Array(packets[1][8..<11]) == [1, 5, 128])
+        for packet in packets { #expect(packet.count == 90 && packet[88] == packet[2..<88].reduce(0, ^)) }
+    }
+
+    @Test func turningLightsOffKeepsTheColor() {
+        let packets = RazerProtocol.lightingPackets(Lighting(on: false, brightness: 80), transactionID: 0x1F)
+        #expect(packets.count == 1 && Array(packets[0][6..<11]) == [0x0F, 0x04, 1, 5, 0])
+    }
+
+    @Test func lightingIsOnlyWrittenWhenItDiffers() {
+        let checks = RazerProtocol.lightingChecks(Lighting(), transactionID: 0x1F)
+        #expect(checks.map { Array($0.query[5...9]) } == [[3, 0x0F, 0x84, 0, 5], [12, 0x0F, 0x82, 0, 5], [3, 0x0F, 0x84, 1, 5], [12, 0x0F, 0x82, 1, 5]])
+        var response = checks[1].query
+        response[0] = 0x02
+        response.replaceSubrange(10..<17, with: [1, 0, 0, 1, 255, 255, 255])
+        #expect(RazerProtocol.answer(to: checks[1].query, in: response)?.starts(with: checks[1].expected) == true)
+        // What the keyboard reported on 27 December 2026, after it had reset itself.
+        response.replaceSubrange(10..<17, with: [0x0E, 0x02, 0x28, 0, 0, 0, 0])
+        #expect(RazerProtocol.answer(to: checks[1].query, in: response)?.starts(with: checks[1].expected) == false)
+        #expect(RazerProtocol.answer(to: checks[0].query, in: response) == nil, "an answer to another command")
+        response[0] = 0x01
+        #expect(RazerProtocol.answer(to: checks[1].query, in: response) == nil, "still busy")
+    }
 }
 
 struct GestureTests {

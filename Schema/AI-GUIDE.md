@@ -43,8 +43,12 @@ Only write `config.json`. The app owns `status.json`, `config.schema.json`, this
   `match` from `status.json` and choose an `id`.
 - One key can have several mappings if they differ in `gesture` or `onlyInApps`.
 - Keys: `keyboard.a`, `keyboard.f13`, `keyboard.leftOption`, `keyboard.keypad5`, `media.playPause`,
-  `button.4`, `wheel.up`, `hat.0`, `razer.m1` to `razer.m4`, `razer.ai`. Any other HID control is
+  `button.4`, `wheel.up`, `hat.0`, `razer.m1` to `razer.m4`, `razer.ai`, `razer.rollerUp`,
+  `razer.rollerDown`, `razer.rollerPress`. Any other HID control is
   `usage:0x0C/0x00CD` (usage page, then usage).
+- Lighting belongs to a device, not a configuration: `"lighting": { "on": true, "color": "#FF8800", "brightness": 80 }`
+  in an entry of `devices`. It works only where `status.json` has `supportsLighting`. Leave it out to leave the
+  keyboard's lighting alone.
 - `pressKeys`, `tapModifier`, `typeText`, `click` and brightness need the `control`
   permission. If `status.json` says it is not `granted`, tell the user; only they can grant it.
 - Commands run as the user, straight away, when the key is pressed. Check with the user before adding

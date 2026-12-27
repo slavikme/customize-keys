@@ -54,7 +54,7 @@ Separately, `KeyBlocker` stops the usual job of keys that ask for it.
 | Why not the Accessibility list? | Since 27.3 it shows only designated assistive apps. See Apple's [27.3 release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes) |
 | How can one key be blocked on one device? | The `UserKeyMapping` property from Apple's Technical Note TN2450. It covers keyboard and media keys |
 | And mouse buttons? | An event tap swallows extra buttons, which needs the control permission. Events don't say which mouse they came from, so each is paired with the press seen on the device |
-| Why not take the whole device? | `kIOHIDOptionsTypeSeizeDevice` would mean typing every other key again in software, and a crash would leave no keyboard |
+| Why not take the whole device? | `kIOHIDOptionsTypeSeizeDevice` would mean typing every other key again in software. The one exception is the interface on which a Razer roller scrolls, because it has no keys on it. macOS gives it back if the app exits |
 
 A running app can keep getting an old answer about its permissions. The app starts a second copy of itself
 with `--probe-permissions` to get a current one.
@@ -71,6 +71,8 @@ with `--probe-permissions` to get a current one.
   device are really meant, and makes hidden characters visible.
 - **Vendor commands are opt-in per model.** `RazerSupport` is the only code that sends anything to a device,
   and only to models listed in `RazerProtocol.models`. Pausing or quitting puts the keyboard back to normal.
+- **Lighting is left alone until the user sets it.** It is saved in the keyboard's own memory, so the app reads it
+  first and writes only what differs. Only effects tested on the model are offered.
 - **Blocked keys are written down** in `blocked-keys.json`, so a crash can't leave them dead.
 - **While the Mac is locked**, only media keys act and nothing is blocked. Presses still reach the app then,
   and a blocked letter could get in the way of a password.

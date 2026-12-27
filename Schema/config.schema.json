@@ -116,6 +116,29 @@
             }
           },
           "description": "Every field given must match. Copy this from status.json"
+        },
+        "lighting": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "One steady color for the whole keyboard. Only for devices with supportsLighting in status.json. Leave out to leave the lighting alone",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "default": true
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#?[0-9A-Fa-f]{6}$",
+              "default": "#FFFFFF"
+            },
+            "brightness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 100,
+              "description": "Percent"
+            }
+          }
         }
       }
     },
@@ -167,7 +190,7 @@
         "key": {
           "type": "string",
           "pattern": "^([A-Za-z]+\\.[A-Za-z0-9]+|usage:.+/.+|report:[0-9A-Fa-f]+:[0-9A-Fa-f]+)$",
-          "description": "Such as keyboard.f5, media.playPause, button.4, wheel.up, razer.m1"
+          "description": "Such as keyboard.f5, media.playPause, button.4, wheel.up, razer.m1, razer.rollerUp"
         },
         "name": {
           "type": "string",

@@ -157,10 +157,11 @@ public struct ReviewItem: Hashable, Sendable {
     }
 
     /// The user could set this off without meaning to, because the key is already used for something else.
-    /// Only vendor keys and F13 to F24 are normally free.
+    /// Only F13 to F24 and vendor keys with no job of their own are normally free.
     public var isEverydayKey: Bool {
         switch mapping.key {
-        case .vendor, .report: false
+        case .vendor(let module, let key): VendorCatalog.key(module: module, id: key)?.nativeMedia != nil
+        case .report: false
         case .usage(KeyID.keyboardPage, 0x68...0x73): false
         case .usage, .step: true
         }
@@ -196,7 +197,7 @@ extension Config {
         let used = Set(configuration.mappings.map(\.device))
         return JSONValue.fields([
             (Self.exportMarker, .number(1)),
-            ("devices", .array(devices.filter { used.contains($0.id) }.map(\.json))),
+            ("devices", .array(devices.filter { used.contains($0.id) }.map { SavedDevice(id: $0.id, name: $0.name, match: $0.match).json })),
             ("configurations", .array([configuration.json])),
         ]).serialized()
     }
@@ -221,6 +222,8 @@ extension Config {
             var devices: [SavedDevice] = []
             if case .array(let values)? = json["devices"] {
                 devices = try values.enumerated().map { try SavedDevice(json: $1, path: "devices[\($0)]", warn: warn) }
+                // An import is only about keys. Lighting isn't in the review, so it must not come along.
+                for index in devices.indices { devices[index].lighting = nil }
             }
             try unique(devices.map(\.id), "devices")
             let configurations = try items.enumerated().map { try Configuration(json: $1, path: "configurations[\($0)]", warn: warn) }

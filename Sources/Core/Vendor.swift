@@ -4,13 +4,45 @@ import Foundation
 public struct VendorKey: Hashable, Sendable {
     public let id: String
     public let label: String
-    public let code: UInt8
+    /// The key's number in the device's own report. Nil for a turn, which arrives as scrolling.
+    public let code: UInt8?
     /// What the key did before the device was switched into its special mode.
     public let nativeMedia: MediaCommand?
+    /// The key's name in earlier versions, so older configs keep working.
+    public let formerID: KeyID?
 
-    init(_ id: String, _ label: String, _ code: UInt8, native: MediaCommand? = nil) {
-        self.id = id; self.label = label; self.code = code; nativeMedia = native
+    init(_ id: String, _ label: String, _ code: UInt8?, native: MediaCommand? = nil, formerID: KeyID? = nil) {
+        self.id = id; self.label = label; self.code = code; nativeMedia = native; self.formerID = formerID
     }
+}
+
+/// How a device's keys are lit: one steady colour.
+public struct Lighting: Hashable, Sendable {
+    public struct RGB: Hashable, Sendable {
+        public var red: UInt8, green: UInt8, blue: UInt8
+        public init(red: UInt8, green: UInt8, blue: UInt8) { self.red = red; self.green = green; self.blue = blue }
+
+        /// Reads `#RRGGBB`.
+        public init?(_ text: String) {
+            let digits = text.hasPrefix("#") ? text.dropFirst() : text[...]
+            guard digits.count == 6, digits.allSatisfy(\.isHexDigit), let value = UInt32(digits, radix: 16) else { return nil }
+            self.init(red: UInt8(value >> 16), green: UInt8(value >> 8 & 0xFF), blue: UInt8(value & 0xFF))
+        }
+
+        public var text: String { String(format: "#%02X%02X%02X", red, green, blue) }
+    }
+
+    public var on: Bool
+    public var color: RGB
+    /// Percent.
+    public var brightness: Int
+
+    public init(on: Bool = true, color: RGB = RGB(red: 255, green: 255, blue: 255), brightness: Int = 100) {
+        self.on = on; self.color = color; self.brightness = brightness
+    }
+
+    /// The brightness a device is given, from 0 to 255.
+    var level: UInt8 { on ? UInt8((min(max(brightness, 0), 100) * 255 + 50) / 100) : 0 }
 }
 
 public enum VendorCatalog {
@@ -33,10 +65,13 @@ public enum RazerProtocol {
         public let name: String
         public let productIDs: [Int]
         public let transactionID: UInt8
+        /// Connections on which the interface that scrolls belongs to the roller alone. A dongle may also carry
+        /// a mouse, which must never be taken over.
+        public let rollerProductIDs: Set<Int>
     }
 
     public static let models = [
-        Model(name: "BlackWidow V4 Low-Profile HyperSpeed", productIDs: [0x02CC, 0x02C9], transactionID: 0x1F),
+        Model(name: "BlackWidow V4 Low-Profile HyperSpeed", productIDs: [0x02CC, 0x02C9], transactionID: 0x1F, rollerProductIDs: [0x02CC]),
     ]
 
     public static func model(vendorID: Int?, productID: Int?) -> Model? {
@@ -50,7 +85,17 @@ public enum RazerProtocol {
         VendorKey("previous", "Previous Track", 0x54, native: .previous),
         VendorKey("playPause", "Play/Pause", 0x55, native: .playPause),
         VendorKey("next", "Next Track", 0x53, native: .next),
+        rollerUp, rollerDown,
+        VendorKey("rollerPress", "Roller Press", 0x52, native: .mute),
     ]
+
+    static let rollerUp = VendorKey("rollerUp", "Roller Up", nil, native: .volumeUp, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: 1))
+    static let rollerDown = VendorKey("rollerDown", "Roller Down", nil, native: .volumeDown, formerID: .step(page: KeyID.desktopPage, usage: KeyID.wheel, value: -1))
+
+    /// In special mode the roller reports turns as a mouse wheel.
+    public static func rollerKey(wheel: Int) -> KeyID? {
+        wheel == 0 ? nil : .vendor(module: moduleID, key: (wheel > 0 ? rollerUp : rollerDown).id)
+    }
 
     public static func deviceModePacket(driver: Bool, transactionID: UInt8) -> [UInt8] {
         packet(commandClass: 0x00, command: 0x04, arguments: [driver ? 0x03 : 0x00, 0x00], transactionID: transactionID)
@@ -65,6 +110,42 @@ public enum RazerProtocol {
         packet.replaceSubrange(8..<8 + arguments.count, with: arguments)
         packet[88] = packet[2..<88].reduce(0, ^)
         return packet
+    }
+
+    // MARK: Lighting
+
+    private static let backlight: UInt8 = 0x05
+    private static let live: UInt8 = 0x00, saved: UInt8 = 0x01
+
+    /// Commands that save this lighting in the keyboard, which also shows it at once.
+    /// Off is zero brightness, so the colour stays as it was.
+    public static func lightingPackets(_ lighting: Lighting, transactionID: UInt8) -> [[UInt8]] {
+        let brightness = packet(commandClass: 0x0F, command: 0x04, arguments: [saved, backlight, lighting.level], transactionID: transactionID)
+        guard lighting.on else { return [brightness] }
+        return [packet(commandClass: 0x0F, command: 0x02, arguments: [saved, backlight] + effect(lighting), transactionID: transactionID), brightness]
+    }
+
+    /// Questions for the keyboard, with how each answer starts if it already has this lighting.
+    public static func lightingChecks(_ lighting: Lighting, transactionID: UInt8) -> [(query: [UInt8], expected: [UInt8])] {
+        [live, saved].flatMap { store in
+            let brightness = (query: packet(commandClass: 0x0F, command: 0x84, arguments: [store, backlight, 0], transactionID: transactionID),
+                              expected: [store, backlight, lighting.level])
+            guard lighting.on else { return [brightness] }
+            let arguments = [store, backlight] + [UInt8](repeating: 0, count: 10)
+            return [brightness, (query: packet(commandClass: 0x0F, command: 0x82, arguments: arguments, transactionID: transactionID),
+                                 expected: [store, backlight] + effect(lighting))]
+        }
+    }
+
+    /// One steady colour.
+    private static func effect(_ lighting: Lighting) -> [UInt8] {
+        [0x01, 0x00, 0x00, 0x01, lighting.color.red, lighting.color.green, lighting.color.blue]
+    }
+
+    /// What the device answered, or nil if this isn't a successful answer to that command.
+    public static func answer(to packet: [UInt8], in response: [UInt8]) -> ArraySlice<UInt8>? {
+        guard response.count == packetSize, succeeded(response), response[6] == packet[6], response[7] == packet[7] else { return nil }
+        return response[8..<88]
     }
 
     public static func succeeded(_ response: [UInt8]) -> Bool { response.first == 0x02 }

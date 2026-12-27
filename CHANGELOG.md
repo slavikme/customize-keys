@@ -5,6 +5,20 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ## [Unreleased]
 
+### Added
+
+- Lighting for the Razer BlackWidow V4 Low-Profile HyperSpeed: on or off, color and brightness. The app sets it
+  again when the keyboard reconnects or the Mac wakes, and leaves it alone until you choose something.
+- Its roller can be customized: turn up, turn down and press. Turning needs the cable.
+
+### Fixed
+
+- Its roller scrolled, and did nothing when pressed, while the app was running. It changes the volume and mutes again.
+
+### Changed
+
+- Import reviews also warn about special keys that have a usual job, such as the roller and media keys.
+
 ## [1.0.1] - 2026-12-24
 
 ### Changed

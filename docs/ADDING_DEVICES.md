@@ -23,14 +23,17 @@ If nothing happens, the device probably needs a command to switch those keys on.
 3. Add a line to `RazerProtocol.models` in `Sources/Core/Vendor.swift`:
 
    ```swift
-   Model(name: "Your Model", productIDs: [0x0000], transactionID: 0x1F),
+   Model(name: "Your Model", productIDs: [0x0000], transactionID: 0x1F, rollerProductIDs: []),
    ```
 
 4. Build, run and press the special keys. If a key does nothing, its code is missing from
    `RazerProtocol.keys`. The keyboard sends report `0x04`, followed by the code.
 5. Add the IDs to `onlyKnownModels` in `Tests/InputTests.swift`, and new codes to the decoder tests.
-6. Check that the keys return to normal when you pause and when you quit.
-7. Add the model to the table in the README and to the changelog.
+6. If the keyboard has a roller that scrolls in special mode, add the product ID to `rollerProductIDs`. First make
+   sure nothing else uses that interface. A dongle that also carries a mouse would lose its pointer.
+7. Try the lighting. The app offers it for every model in the list, so check that color, brightness and off all work.
+8. Check that the keys return to normal when you pause and when you quit.
+9. Add the model to the table in the README and to the changelog.
 
 In your pull request, say which connections you tested (cable, dongle, Bluetooth) and on which macOS version.
 

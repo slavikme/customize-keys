@@ -98,8 +98,12 @@ public struct SavedDevice: Hashable, Sendable, Identifiable {
     public var id: String
     public var name: String
     public var match: DeviceMatch
+    /// Nil leaves the device's own lighting alone.
+    public var lighting: Lighting?
 
-    public init(id: String, name: String, match: DeviceMatch) { self.id = id; self.name = name; self.match = match }
+    public init(id: String, name: String, match: DeviceMatch, lighting: Lighting? = nil) {
+        self.id = id; self.name = name; self.match = match; self.lighting = lighting
+    }
 }
 
 public struct AppSettings: Hashable, Sendable {

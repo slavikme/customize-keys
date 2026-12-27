@@ -2,7 +2,8 @@ import Foundation
 import IOKit.hid
 import KeysCore
 
-/// Switches one supported Razer keyboard between normal mode and the mode in which its special keys report.
+/// Switches one supported Razer keyboard between normal mode and the mode in which its special keys report,
+/// and sets its lighting.
 /// The only code in the app that sends anything to a device.
 final class RazerSupport {
     private(set) var state = VendorState.off
@@ -11,6 +12,9 @@ final class RazerSupport {
     private var decoder = RazerProtocol.Decoder()
     private var wanted = false
     private var lastReassert = Date.distantPast
+    private var lighting: Lighting?
+    private var lightingJob: DispatchWorkItem?
+    private(set) var lightingFailed = false
     private let onChange: () -> Void
 
     /// Each command takes about 60 ms, so they run in order away from the main thread.
@@ -19,13 +23,24 @@ final class RazerSupport {
         let queue = DispatchQueue(label: "razer")
         init(_ device: IOHIDDevice) { self.device = device }
 
-        func send(_ packet: [UInt8]) -> Bool {
-            guard IOHIDDeviceSetReport(device, kIOHIDReportTypeFeature, 0, packet, packet.count) == kIOReturnSuccess else { return false }
+        func send(_ packet: [UInt8]) -> Bool { exchange(packet).map(RazerProtocol.succeeded) ?? false }
+
+        private func exchange(_ packet: [UInt8]) -> [UInt8]? {
+            guard IOHIDDeviceSetReport(device, kIOHIDReportTypeFeature, 0, packet, packet.count) == kIOReturnSuccess else { return nil }
             usleep(60_000)
             var response = [UInt8](repeating: 0, count: RazerProtocol.packetSize)
             var length = response.count
-            return IOHIDDeviceGetReport(device, kIOHIDReportTypeFeature, 0, &response, &length) == kIOReturnSuccess
-                && RazerProtocol.succeeded(response)
+            return IOHIDDeviceGetReport(device, kIOHIDReportTypeFeature, 0, &response, &length) == kIOReturnSuccess ? response : nil
+        }
+
+        private func ask(_ packet: [UInt8]) -> ArraySlice<UInt8>? { exchange(packet).flatMap { RazerProtocol.answer(to: packet, in: $0) } }
+
+        /// Writes only if something differs, because this goes into the keyboard's own memory, which wears.
+        func apply(_ lighting: Lighting, transactionID: UInt8) -> Bool {
+            let isAlreadySet = RazerProtocol.lightingChecks(lighting, transactionID: transactionID).allSatisfy { check in
+                ask(check.query)?.starts(with: check.expected) == true
+            }
+            return isAlreadySet || RazerProtocol.lightingPackets(lighting, transactionID: transactionID).allSatisfy { ask($0) != nil }
         }
     }
 
@@ -55,18 +70,50 @@ final class RazerSupport {
                 guard self.wanted else { return }
                 if !worked, attempt < 4 { return self.activate(attempt: attempt + 1, delay: Double(attempt)) }
                 self.state = worked ? .active : .failed
+                self.applyLighting(delay: 0)
                 self.onChange()
             }
         }
     }
 
     func reassert() {
-        guard wanted, state != .starting, Date.now.timeIntervalSince(lastReassert) > 2 else { return }
+        guard state != .starting, Date.now.timeIntervalSince(lastReassert) > 2 else { return }
         lastReassert = .now
-        activate(attempt: 1, delay: 0.1)
+        if wanted { activate(attempt: 1, delay: 0.1) } else { applyLighting(delay: 0.1) }
     }
 
-    func disconnected() { wanted = false; state = .off }
+    /// Nil leaves the lighting as it is.
+    func setLighting(_ new: Lighting?) {
+        guard new != lighting else { return }
+        let isFirst = lighting == nil
+        lighting = new
+        // Turning the special keys on comes first, and applies the lighting when it finishes.
+        if state != .starting || new == nil { applyLighting(delay: isFirst ? 0.5 : 0) }
+    }
+
+    private func applyLighting(attempt: Int = 1, delay: TimeInterval) {
+        lightingJob?.cancel()
+        guard let lighting else { return lightingFinished(true) }
+        let link = link, transactionID = model.transactionID
+        let job = DispatchWorkItem {
+            let worked = link.apply(lighting, transactionID: transactionID)
+            Task { @MainActor in
+                guard lighting == self.lighting else { return }
+                if !worked, attempt < 4 { return self.applyLighting(attempt: attempt + 1, delay: Double(attempt)) }
+                self.lightingFinished(worked)
+            }
+        }
+        lightingJob = job
+        link.queue.asyncAfter(deadline: .now() + delay, execute: job)
+    }
+
+    private func lightingFinished(_ worked: Bool) {
+        guard lightingFailed == worked else { return }
+        lightingFailed = !worked
+        onChange()
+    }
+
+    func disconnected() { wanted = false; state = .off; lighting = nil; lightingJob?.cancel() }
 
     func deactivateAndWait() {
         guard wanted else { return }

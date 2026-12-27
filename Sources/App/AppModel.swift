@@ -104,6 +104,7 @@ final class AppModel {
         effects.onSwitchConfiguration = { [weak self] in try self?.switchConfiguration($0) }
         effects.onMessage = { [weak self] in self?.showToast($0, $1) }
         hid.onDevicesChanged = { [weak self] in self?.devicesChanged() }
+        hid.lighting = { [weak self] in self?.config.device(for: $0)?.lighting }
         hid.onKey = { [weak self] in self?.received($0, $1, $2) }
         configChanged()
         hid.start()
@@ -175,6 +176,7 @@ final class AppModel {
         problem = store.problem
         warnings = store.warnings
         hid.vendorsEnabled = !config.settings.paused
+        hid.updateLighting()
         if before.activeConfiguration != config.activeConfiguration || before.settings.paused != config.settings.paused {
             gestures = GestureEngine()
         }
@@ -279,6 +281,15 @@ final class AppModel {
         return config.saveDevice(device.hardware, name: item.name, hasTwin: hasTwin)
     }
 
+    /// Nil stops managing the lighting and leaves it as it is.
+    func setLighting(_ lighting: Lighting?, for item: DeviceItem) {
+        guard lighting != item.saved?.lighting else { return }
+        edit { config in
+            guard let id = self.savedID(for: item, in: &config), let index = config.devices.firstIndex(where: { $0.id == id }) else { return }
+            config.devices[index].lighting = lighting
+        }
+    }
+
     func forget(_ item: DeviceItem) {
         guard let id = item.saved?.id else { return }
         edit { config in
@@ -307,7 +318,7 @@ final class AppModel {
         guard session == .active else {
             // Only media keys work while locked, and nothing is shown or captured.
             if session == .locked, !config.settings.paused, phase != .up,
-               let mapping = options(for: key, savedDevice: saved?.id)[.press], session.allows(mapping.action) { perform(mapping) }
+               let mapping = options(for: key, on: device, savedDevice: saved?.id)[.press], session.allows(mapping.action) { perform(mapping) }
             return
         }
         let itemID = saved?.id ?? "hw:\(device.id)"
@@ -325,7 +336,7 @@ final class AppModel {
         let id = GestureKey(device: device.id, key: key), now = ProcessInfo.processInfo.systemUptime
         var fired: [Mapping] = []
         if phase != .up {
-            let options = options(for: key, savedDevice: saved?.id)
+            let options = options(for: key, on: device, savedDevice: saved?.id)
             if let button = key.blockableMouseButton, options.values.contains(where: \.blockOriginal) { mouseBlocker.pressed(button) }
             fired += gestures.press(id, options: options, at: now)
         }
@@ -334,10 +345,12 @@ final class AppModel {
         scheduleGestureTimer()
     }
 
-    private func options(for key: KeyID, savedDevice: String?) -> [Gesture: Mapping] {
+    private func options(for key: KeyID, on device: ConnectedDevice, savedDevice: String?) -> [Gesture: Mapping] {
         let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         let options = savedDevice.flatMap { config.active?.options(device: $0, key: key, frontApp: front) } ?? [:]
-        if options.isEmpty, case .vendor(let module, let name) = key, let native = VendorCatalog.key(module: module, id: name)?.nativeMedia {
+        // A roller that still scrolls keeps to that, rather than changing the volume too.
+        if options.isEmpty, !(key.isMomentary && device.rollerScrolls), case .vendor(let module, let name) = key,
+           let native = VendorCatalog.key(module: module, id: name)?.nativeMedia {
             // The special mode turned this key's own job off, so do it on the key's behalf.
             return [.press: Mapping(id: "native", device: "", key: key, name: key.displayName, action: .media(native))]
         }
@@ -500,6 +513,7 @@ final class AppModel {
                     ("product", match.product.map(JSONValue.string)), ("serial", match.serial.map(JSONValue.string)),
                 ])),
                 ("specialKeys", item.connected?.vendorState == nil ? nil : .array(RazerProtocol.keys.map { .string("\(RazerProtocol.moduleID).\($0.id)") })),
+                ("supportsLighting", item.connected?.vendorState == nil ? nil : .bool(true)),
             ])
         }
         return JSONValue.fields([

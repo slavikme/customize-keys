@@ -95,6 +95,7 @@ private struct DeviceDetail: View {
         VStack(alignment: .leading, spacing: 14) {
             header
             vendorNote
+            if item.connected?.vendorState != nil { LightingCard(model: model, item: item) }
             if mappings.isEmpty { empty } else {
                 ScrollView {
                     VStack(spacing: 8) {
@@ -133,9 +134,19 @@ private struct DeviceDetail: View {
         }
     }
 
+    private var turnsRoller: Bool {
+        guard let hardware = item.connected?.hardware, let product = hardware.productID,
+              let model = RazerProtocol.model(vendorID: hardware.vendorID, productID: product) else { return false }
+        return model.rollerProductIDs.contains(product)
+    }
+
     @ViewBuilder private var vendorNote: some View {
         switch item.connected?.vendorState {
-        case .active: note("checkmark.seal.fill", .green, "Special keys are unlocked, including M1 to M4 and AI.")
+        case .active: note("checkmark.seal.fill", .green, turnsRoller ? "Special keys are unlocked, including M1 to M4, AI and the roller."
+                : "Special keys are unlocked, including M1 to M4 and AI. Use the cable to customize turning the roller.")
+            if item.connected?.rollerScrolls == true {
+                note("exclamationmark.triangle.fill", .orange, "macOS didn't let the app take over the roller, so turning it also scrolls. Quit any other keyboard software, then pause and resume \(AppInfo.name).")
+            }
         case .starting: note("hourglass", .secondary, "Unlocking this keyboard's special keys…")
         case .failed: note("exclamationmark.triangle.fill", .orange, "The special keys couldn't be unlocked. Unplug the keyboard, plug it in again, and quit any Razer software.")
         default:
@@ -157,6 +168,74 @@ private struct DeviceDetail: View {
                 .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 320)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, 60)
+    }
+}
+
+/// Lighting for a device whose vendor module supports it. Nothing is sent until the user turns this on.
+private struct LightingCard: View {
+    let model: AppModel
+    let item: DeviceItem
+    /// Follows the controls at once. Saved a moment after the last change, since dragging makes many.
+    @State private var draft: Lighting?
+    @State private var saving: Task<Void, Never>?
+
+    private var current: Lighting? { draft ?? item.saved?.lighting }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: current?.on == false ? "lightbulb.slash" : "lightbulb").foregroundStyle(.secondary).frame(width: 18)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Lighting").fontWeight(.semibold)
+                if item.connected?.lightingFailed == true {
+                    Text("The keyboard didn't accept it. Unplug it and plug it in again.").font(.caption).foregroundStyle(.orange)
+                } else if current == nil {
+                    Text("Set by the keyboard itself").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
+            if let lighting = current {
+                if lighting.on {
+                    ColorPicker("Color", selection: Binding(get: { Color(lighting.color) }, set: { change(\.color, to: Lighting.RGB($0)) }), supportsOpacity: false)
+                        .labelsHidden().help("Color").accessibilityLabel("Lighting color")
+                    Image(systemName: "sun.max").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Slider(value: Binding(get: { Double(lighting.brightness) }, set: { change(\.brightness, to: Int($0.rounded())) }), in: 1...100)
+                        .frame(width: 120).help("Brightness").accessibilityLabel("Brightness")
+                    Text("\(lighting.brightness)%").monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
+                }
+                Toggle("Lighting", isOn: Binding(get: { lighting.on }, set: { change(\.on, to: $0) })).toggleStyle(.switch).controlSize(.small).labelsHidden()
+                Menu { Button("Stop managing the lighting") { saving?.cancel(); draft = nil; model.setLighting(nil, for: item) } } label: { MoreIcon() }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            } else {
+                Button("Set lighting") { model.setLighting(Lighting(), for: item) }
+            }
+        }
+        .card(padding: 11)
+        .onDisappear { if let draft { saving?.cancel(); model.setLighting(draft, for: item) } }
+    }
+
+    private func change<Value>(_ field: WritableKeyPath<Lighting, Value>, to value: Value) {
+        var lighting = current ?? Lighting()
+        lighting[keyPath: field] = value
+        draft = lighting
+        saving?.cancel()
+        saving = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            model.setLighting(lighting, for: item)
+            draft = nil
+        }
+    }
+}
+
+extension Color {
+    init(_ rgb: Lighting.RGB) { self.init(.sRGB, red: Double(rgb.red) / 255, green: Double(rgb.green) / 255, blue: Double(rgb.blue) / 255) }
+}
+
+extension Lighting.RGB {
+    init(_ color: Color) {
+        let color = NSColor(color).usingColorSpace(.sRGB) ?? .white
+        func byte(_ value: CGFloat) -> UInt8 { UInt8((min(max(value, 0), 1) * 255).rounded()) }
+        self.init(red: byte(color.redComponent), green: byte(color.greenComponent), blue: byte(color.blueComponent))
     }
 }
 
@@ -233,6 +312,9 @@ extension KeyID {
         case .usage(Self.buttonPage, let usage): "B\(usage)"
         case .step(1, 0x38, let value): value > 0 ? "↑" : "↓"
         case .step(0x0C, _, let value): value > 0 ? "→" : "←"
+        case .vendor(_, "rollerUp"): "↑"
+        case .vendor(_, "rollerDown"): "↓"
+        case .vendor(_, "rollerPress"): "◉"
         case .vendor(_, "playPause"), .usage(Self.consumerPage, 0xCD): "⏯"
         case .vendor(_, "next"), .usage(Self.consumerPage, 0xB5): "⏭"
         case .vendor(_, "previous"), .usage(Self.consumerPage, 0xB6): "⏮"

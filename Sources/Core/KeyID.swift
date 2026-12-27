@@ -43,7 +43,11 @@ public enum KeyID: Hashable, Sendable {
 
     /// Wheels and knobs send single ticks with no release, so they can't be held.
     public var isMomentary: Bool {
-        if case .step(_, let usage, _) = self { usage != Self.hat } else { false }
+        switch self {
+        case .step(_, let usage, _): usage != Self.hat
+        case .vendor(let module, let key): VendorCatalog.key(module: module, id: key).map { $0.code == nil } ?? false
+        default: false
+        }
     }
 }
 

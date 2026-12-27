@@ -66,6 +66,16 @@ enum ScreenRenderer {
             ("03-onboarding-control", window, onboarding(.control, .init(inputMonitoring: .granted, control: .partial))),
             ("04-onboarding-finish", window, onboarding(.finish, ready)),
             ("05-keys", window, main()), ("06-keys-empty", window, main { $0.selectedDeviceID = "hw:pad" }),
+            ("06b-keys-roller-lighting", window, main { model in
+                var changed = config, items = devices
+                changed.devices[0].lighting = nil
+                changed.configurations[0].mappings = [("razer.rollerUp", KeyAction.pressKeys(KeyCombo("cmd+=")!)), ("razer.rollerDown", .pressKeys(KeyCombo("cmd+-")!)), ("razer.rollerPress", .media(.mute))].map {
+                    Mapping(id: $0.0, device: "razer", key: KeyID($0.0)!, name: KeyID($0.0)!.displayName, action: $0.1)
+                }
+                items[0].saved = changed.devices[0]
+                items[0].connected?.rollerScrolls = true
+                model.loadPreview(changed, devices: items, permissions: ready)
+            }),
             ("07-keys-problems", window, main { $0.loadPreview(config, devices: devices, permissions: .init(inputMonitoring: .granted, control: .missing),
                 problem: ConfigError(path: "configurations[0].mappings[2].action.type", message: "“opnApp” is not one of: openApp, openFile, openURL")) }),
             ("08-add-key-listening", nil, editor(MappingDraft())), ("09-add-key-choose-action", nil, editor(choosing)),
@@ -92,7 +102,7 @@ enum ScreenRenderer {
 
     private static let devices: [DeviceItem] = {
         @MainActor func item(_ id: String, _ name: String, _ product: String, _ kind: DeviceKind, saved: Bool = true, vendor: VendorState? = nil) -> DeviceItem {
-            let connected = ConnectedDevice(id: id, hardware: HardwareID(vendorID: 1, productID: 1, product: product), kind: kind, transport: "USB", location: 1, vendorState: vendor)
+            let connected = ConnectedDevice(id: id, hardware: HardwareID(vendorID: vendor == nil ? 1 : RazerProtocol.vendorID, productID: vendor == nil ? 1 : 0x02CC, product: product), kind: kind, transport: "USB", location: 1, vendorState: vendor)
             return DeviceItem(id: id, name: name, kind: kind, connected: connected, saved: saved ? config.devices.first { $0.id == id } : nil)
         }
         return [item("razer", "Desk keyboard", "Razer BlackWidow V4 Low-Profile HyperSpeed", .keyboard, vendor: .active), item("mouse", "MX Master", "MX Master", .mouse),
@@ -102,6 +112,7 @@ enum ScreenRenderer {
 
     private static let config: Config = {
         var config = Config(devices: [("razer", "Desk keyboard"), ("mouse", "MX Master"), ("pedal", "Foot pedal")].map { SavedDevice(id: $0, name: $1, match: DeviceMatch(product: $1)) })
+        config.devices[0].lighting = Lighting(color: .init(red: 0x7C, green: 0x5C, blue: 0xFF), brightness: 80)
         func key(_ id: String, _ key: String, _ name: String, _ action: KeyAction, gesture: KeysCore.Gesture = .press, device: String = "razer", apps: [String] = [], block: Bool = false) -> Mapping {
             Mapping(id: id, device: device, key: KeyID(key)!, name: name, gesture: gesture, action: action, blockOriginal: block, onlyInApps: apps)
         }

@@ -43,6 +43,26 @@ struct ConfigReadingTests {
         #expect(again.warnings.isEmpty)
     }
 
+    @Test func lightingIsOptionalAndRoundTrips() throws {
+        #expect(try Config.read(sample).config.devices[0].lighting == nil)
+        #expect(!(try Config.read(sample).config.text().contains("lighting")))
+        func reading(_ lighting: String) -> String { sample.replacingOccurrences(of: "\"name\": \"Desk\",", with: "\"name\": \"Desk\", \"lighting\": \(lighting),") }
+        #expect(try Config.read(reading("{}")).config.devices[0].lighting == Lighting())
+        let config = try Config.read(reading("{\"on\": false, \"color\": \"#ff8000\", \"brightness\": 40}")).config
+        #expect(config.devices[0].lighting == Lighting(on: false, color: .init(red: 255, green: 128, blue: 0), brightness: 40))
+        #expect(try Config.read(config.text()).config == config)
+        #expect(failure(reading("{\"color\": \"red\"}"))?.path == "devices[0].lighting.color")
+        #expect(failure(reading("{\"brightness\": 101}"))?.path == "devices[0].lighting.brightness")
+        #expect(failure(reading("true"))?.path == "devices[0].lighting")
+    }
+
+    @Test func importsAndExportsLeaveLightingOut() throws {
+        var config = try Config.read(sample).config
+        config.devices[0].lighting = Lighting()
+        #expect(try #require(config.export("everyday")).contains("lighting") == false)
+        #expect(try Config.readImport(config.text()).devices[0].lighting == nil)
+    }
+
     @Test func everyActionRoundTrips() throws {
         let actions: [KeyAction] = [
             .openApp(app: "com.apple.Safari", hideIfActive: true), .openFile(path: "~/a \"b\"\\c.txt"), .openURL("https://example.com/ü"),
@@ -212,7 +232,7 @@ struct ConfigurationManagementTests {
             let mapping = Mapping(id: "a", device: "d", key: try #require(KeyID(key)), name: "a", action: .nothing)
             return ReviewItem(configuration: "", device: "", mapping: mapping, action: .nothing).isEverydayKey
         }
-        for key in ["keyboard.a", "keyboard.leftShift", "keyboard.escape", "keyboard.f5", "wheel.down", "button.1", "button.2", "media.playPause", "usage:0x07/0x0052"] {
+        for key in ["keyboard.a", "keyboard.leftShift", "keyboard.escape", "keyboard.f5", "wheel.down", "button.1", "button.2", "media.playPause", "usage:0x07/0x0052", "razer.rollerUp"] {
             #expect(try warns(key), "\(key)")
         }
         for key in ["razer.m1", "report:04:2000", "keyboard.f13", "keyboard.f24"] { #expect(try !warns(key), "\(key)") }
