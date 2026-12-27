@@ -118,7 +118,7 @@ the app running.
 | `button.` | `1` left, `2` right, `3` middle, `4` and up for extra buttons, and controller buttons |
 | `wheel.` | `up`, `down`, `left`, `right` |
 | `hat.` | `0` (up) clockwise to `7`, for a D-pad |
-| `razer.` | `m1` to `m4`, `ai`, `previous`, `playPause`, `next`, `rollerUp`, `rollerDown`, `rollerPress` |
+| `razer.` | `m1` to `m4`, `ai`, `copilot`, `previous`, `playPause`, `next`, `rollerUp`, `rollerDown`, `rollerPress` |
 | `usage:` | `usage:0x0C/0x00CD`: any HID control, by usage page and usage |
 | `report:` | `report:04:2000`: a raw report from a device with its own protocol |
 

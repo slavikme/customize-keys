@@ -10,8 +10,8 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 - Lighting for the Razer BlackWidow V4 Low-Profile HyperSpeed. The app shows the keyboard's real brightness and
   color, and can change either one or turn the lights off. It sets your choice again when the keyboard reconnects or
   the Mac wakes, and follows brightness changed on the keyboard. Until you change something, it only reads.
-- Colors for single keys, for keyboards whose key positions have been measured. None has been yet, so the app doesn't
-  offer this so far. `Scripts/measure-key-lights.sh` does the measuring.
+- Colors for its single keys. `Scripts/measure-key-lights.sh` finds where the lights of another model are.
+- Its Copilot key can be customized.
 - Its roller can be customized: turn up, turn down and press. Turning needs the cable.
 
 ### Fixed

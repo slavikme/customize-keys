@@ -198,6 +198,23 @@ struct RazerTests {
         for level in [0xE6, 0xD9, 0xCC, 0xC0, 0x40, 0x33] as [UInt8] { #expect(start.following(level: level).level.distance(to: level).magnitude <= 1) }
     }
 
+    /// Places the owner of one confirmed by eye.
+    @Test func blackWidowLightsAreWhereTheyWereSeen() throws {
+        let lights = try #require(RazerProtocol.model(vendorID: 0x1532, productID: 0x02CC)?.keyLights)
+        #expect(lights.rows.count == 7 && lights.columns == 22)
+        for (key, row, column) in [("razer.m1", 0, 2), ("razer.next", 0, 17), ("keyboard.escape", 1, 0), ("razer.ai", 1, 20), ("keyboard.r", 3, 4), ("keyboard.capsLock", 4, 0),
+                                   ("keyboard.a", 4, 2), ("keyboard.space", 6, 6), ("razer.copilot", 6, 12), ("keyboard.left", 6, 14), ("keyboard.keypadPeriod", 6, 20)] {
+            #expect(lights.positions[KeyID(key)!] == .init(row: row, column: column), "\(key)")
+        }
+        for key in "abcdefghijklmnopqrstuvwxyz0123456789" { #expect(lights.positions[KeyID("keyboard.\(key)")!] != nil) }
+    }
+
+    @Test func decodesCopilot() {
+        var decoder = RazerProtocol.Decoder()
+        let events = decoder.decode([0x04, 0xF6, 0])
+        #expect(events == [.down(VendorCatalog.key(module: "razer", id: "copilot")!)])
+    }
+
     @Test func keyLightsAreWrittenAsText() throws {
         let lights = try #require(KeyLights("- escape f1\nrazer.m1 - w"))
         #expect(lights.columns == 3 && lights.positions.count == 4)
