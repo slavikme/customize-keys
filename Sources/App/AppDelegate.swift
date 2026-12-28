@@ -65,7 +65,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         window?.makeKeyAndOrderFront(nil)
     }
 
-    func windowWillClose(_ notification: Notification) { NSApp.setActivationPolicy(.accessory) }
+    func windowDidBecomeKey(_ notification: Notification) { model.refreshLighting() }
+
+    /// Typing goes to another window then, such as the color panel.
+    func windowDidResignKey(_ notification: Notification) { model.stopListening() }
+
+    func applicationDidResignActive(_ notification: Notification) { model.stopListening() }
+
+    func windowDidChangeOcclusionState(_ notification: Notification) { model.isWindowVisible = window?.occlusionState.contains(.visible) == true }
+
+    func windowWillClose(_ notification: Notification) { model.isWindowVisible = false; NSApp.setActivationPolicy(.accessory) }
 
     // MARK: Menu bar
 

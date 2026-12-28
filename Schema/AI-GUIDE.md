@@ -41,10 +41,18 @@ Only write `config.json`. The app owns `status.json`, `config.schema.json`, this
 
 - Every `mapping.device` must be the `id` of an entry in `devices`. To add a device, copy its
   `match` from `status.json` and choose an `id`.
+- `"layout"` in an entry of `devices` picks the printed version, such as `"uk"`, for a device whose drawing has several.
+  Leave it out unless the user asks.
 - One key can have several mappings if they differ in `gesture` or `onlyInApps`.
 - Keys: `keyboard.a`, `keyboard.f13`, `keyboard.leftOption`, `keyboard.keypad5`, `media.playPause`,
-  `button.4`, `wheel.up`, `hat.0`, `razer.m1` to `razer.m4`, `razer.ai`. Any other HID control is
+  `button.4`, `wheel.up`, `hat.0`, `razer.m1` to `razer.m4`, `razer.ai`, `razer.copilot`, `razer.rollerUp`,
+  `razer.rollerDown`, `razer.rollerPress`. Any other HID control is
   `usage:0x0C/0x00CD` (usage page, then usage).
+- Lighting belongs to a device, not a configuration: `"lighting": { "on": true, "color": "#FF8800", "brightness": 80 }`
+  in an entry of `devices`. It works only where `status.json` has `supportsLighting`, and `lightingNow` there
+  is what the keyboard shows. Leave `color` out to change only the brightness, and `lighting` out to change nothing.
+  `"keys": { "keyboard.w": "#FF0000" }` inside it colors single keys, but only those in `lightableKeys` in
+  `status.json`. If that is missing, the device can't do it.
 - `pressKeys`, `tapModifier`, `typeText`, `click` and brightness need the `control`
   permission. If `status.json` says it is not `granted`, tell the user; only they can grant it.
 - Commands run as the user, straight away, when the key is pressed. Check with the user before adding

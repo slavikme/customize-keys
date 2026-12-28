@@ -186,7 +186,7 @@ struct SettingsPage: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(model.isPreview ? "~/.config/customize-keys/config.json" : (model.store.file.path as NSString).abbreviatingWithTildeInPath).font(.system(.body, design: .monospaced)).textSelection(.enabled)
-                            Text("Everything is in this file. Changes apply when it's saved, so you or an AI can edit it directly.").font(.callout).foregroundStyle(.secondary)
+                            Text("Your keys and settings are in this file. Changes apply when it's saved, so you or an AI can edit it directly.").font(.callout).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button("Open") { NSWorkspace.shared.open(model.store.file) }
@@ -256,7 +256,7 @@ struct PermissionRow: View {
     var body: some View {
         let state = model.permissions[permission]
         SettingRow(title: PermissionService.settingsName(permission),
-                   hint: permission == .inputMonitoring ? "Lets the app notice which key you press. Required." : "Lets keys press other keys, type and click, and lets extra mouse buttons be replaced.") {
+                   hint: permission == .inputMonitoring ? "Lets the app notice which key you press. Required." : "Lets keys press other keys, type and click, lets extra mouse buttons be replaced, and shows macOS's volume bar when a key changes the volume.") {
             switch state {
             case .granted: Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             case .needsRelaunch: Button("Relaunch to finish") { model.relaunch() }.buttonStyle(.borderedProminent)
@@ -285,8 +285,10 @@ struct HelpPage: View {
                     }
                     Button("Show folder") { NSWorkspace.shared.activateFileViewerSelecting([model.store.file]) }
                 }
-                topic("keyboard.badge.ellipsis", "Razer special keys", "On a BlackWidow V4 Low-Profile HyperSpeed, the app unlocks M1 to M4 and AI by cable or dongle. The keyboard goes back to normal when you pause or quit. Razer's own software should not run at the same time.")
-                topic("hand.raised", "Your privacy", "To find your customized keys, macOS lets the app see every key. Keys you haven't customized are ignored at once: never saved, logged or sent anywhere. The app doesn't use the network.")
+                topic("keyboard.badge.ellipsis", "Razer special keys", "On a BlackWidow V4 Low-Profile HyperSpeed, the app unlocks M1 to M4, AI, Copilot and the roller by cable or dongle. Turning the roller needs the cable. You can also set the lighting, with a color for each key. Fn with F11 or F12 changes the brightness, but the other Fn functions work only while the app is paused. The keyboard goes back to normal when you pause or quit. Razer's own software should not run at the same time.")
+                topic("hand.raised", "Your privacy", "To find your customized keys, macOS lets the app see every key. The drawing of your keyboard shows the ones you are holding down. Key presses are never saved, logged or sent anywhere, and the app doesn't use the network.") {
+                    Link("Read the privacy policy", destination: AppInfo.privacyPolicy)
+                }
                 topic("lock.open", "A key stopped working", "Check Settings, Permissions. After you replace the app with a new version, macOS may ask you to allow it again. While a password field is active, macOS can also hide keys from apps.")
             }
             .padding(24)

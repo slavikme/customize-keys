@@ -12,7 +12,7 @@ enum Theme {
     static let cap = adaptive(.white, dark: NSColor(white: 0.24, alpha: 1))
     static let line = Color.primary.opacity(0.09)
 
-    private static func adaptive(_ light: NSColor, dark: NSColor) -> Color {
+    static func adaptive(_ light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light })
     }
 }
@@ -159,6 +159,7 @@ struct CommitField: View {
     let value: String
     /// Only as wide as its text, so something can sit right after it.
     var hugsText = false
+    var started: () -> Void = {}
     let commit: (String) -> Void
     @State private var text = ""
     @FocusState private var isFocused: Bool
@@ -174,7 +175,7 @@ struct CommitField: View {
             .focused($isFocused)
             .onAppear { text = value }
             .onChange(of: value) { text = value }
-            .onChange(of: isFocused) { if !isFocused { finish() } }
+            .onChange(of: isFocused) { if isFocused { started() } else { finish() } }
             .onSubmit { finish(); isFocused = false }
     }
 

@@ -160,7 +160,7 @@ extension JSONValue {
 
         mutating func object() throws -> JSONValue {
             index += 1
-            var members: [Member] = []
+            var members: [Member] = [], names: Set<String> = []
             skipSpace()
             if peek == "}" { index += 1; return .object([]) }
             while true {
@@ -170,7 +170,7 @@ extension JSONValue {
                     throw fail(peek == "}" ? "Remove the comma before “}”" : "Expected a name in double quotes")
                 }
                 let key = try string()
-                guard !members.contains(where: { $0.key == key }) else { throw fail("“\(key)” appears twice here", at: start) }
+                guard names.insert(key).inserted else { throw fail("“\(key)” appears twice here", at: start) }
                 skipSpace()
                 guard peek == ":" else { throw fail("Expected “:” after “\(key)”") }
                 index += 1

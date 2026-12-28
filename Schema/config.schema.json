@@ -116,6 +116,42 @@
             }
           },
           "description": "Every field given must match. Copy this from status.json"
+        },
+        "layout": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which printed layout this device has, if its drawing comes in several, such as us or uk. Leave out for the first"
+        },
+        "lighting": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Lighting for the whole keyboard. Only for devices with supportsLighting in status.json. Leave out to leave the lighting alone",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "default": true
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#?[0-9A-Fa-f]{6}$",
+              "description": "One steady color, such as #FF8800. Leave out to keep the keyboard's current color or effect"
+            },
+            "brightness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 100,
+              "description": "Percent"
+            },
+            "keys": {
+              "type": "object",
+              "description": "Colors for single keys, such as { \"keyboard.w\": \"#FF0000\" }. All other keys have color, or white without it. Only keys listed as lightableKeys in status.json",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^#?[0-9A-Fa-f]{6}$"
+              }
+            }
+          }
         }
       }
     },
@@ -167,7 +203,7 @@
         "key": {
           "type": "string",
           "pattern": "^([A-Za-z]+\\.[A-Za-z0-9]+|usage:.+/.+|report:[0-9A-Fa-f]+:[0-9A-Fa-f]+)$",
-          "description": "Such as keyboard.f5, media.playPause, button.4, wheel.up, razer.m1"
+          "description": "Such as keyboard.f5, media.playPause, button.4, wheel.up, razer.m1, razer.rollerUp"
         },
         "name": {
           "type": "string",

@@ -31,6 +31,7 @@ explains how the pieces fit.
 
 - Issues labelled [`good first issue`](https://github.com/slavikme/customize-keys/labels/good%20first%20issue).
 - Another [Razer keyboard, or another brand](docs/ADDING_DEVICES.md).
+- A [drawing of your device](docs/DRAWING_DEVICES.md), made from photos.
 - A new kind of action. The steps are in [Development](docs/DEVELOPMENT.md#add-an-action).
 
 ## What a change needs
@@ -39,6 +40,7 @@ explains how the pieces fit.
 
 - Never log, save or send key presses.
 - No network code and no analytics.
+- Keep the [privacy policy](PRIVACY.md) true. Update it if the app saves something new.
 - Send vendor commands only to models on the supported list, which someone has tested.
 - Anything an import can do must show in the import review.
 - Only media keys work while the Mac is locked.

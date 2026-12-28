@@ -23,9 +23,11 @@ Run `xcodegen generate` again after adding, moving or deleting files. The script
 
 | Script | What it does |
 |---|---|
-| `Scripts/check.sh` | Builds, runs the tests, and draws every screen into `build/screenshots` |
+| `Scripts/check.sh` | Builds, runs the tests, and draws every screen into `build/screenshots` and every device into `build/devices` |
+| `Scripts/render-device.sh` | Draws one device folder, or [compares it with a photo](DRAWING_DEVICES.md#3-compare-it-with-your-photo) |
 | `Scripts/install.sh` | Builds a release and copies it to `~/Applications`. Quit the app first |
 | `Scripts/screenshots.sh` | Copies the README's screens from `build/screenshots` into `docs/screenshots` |
+| `Scripts/measure-key-lights.sh` | Finds out which light belongs to which key on a Razer keyboard, by asking you. Quit the app first. `--dry-run` needs no keyboard |
 | `Scripts/dmg.sh` | Builds the disk image for a release in `build/` |
 | `swift Scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset` | Redraws the app icon |
 
@@ -57,6 +59,18 @@ The tests can't cover hardware or permissions. If you change those parts, check 
 - [ ] Unplugging and reconnecting a device, and sleeping and waking the Mac.
 - [ ] Locking the Mac: only media keys act, and you can type your password.
 - [ ] For a Razer keyboard: special keys work, and return to normal when you pause or quit.
+- [ ] For its roller: turning changes the volume and doesn't scroll, pressing mutes, and custom actions replace both.
+- [ ] For its lighting: the app shows the real brightness before anything is set, and moving the slider keeps the
+      current effect. Color, brightness and off work, and come back after unplugging the keyboard. Brightness
+      changed on the keyboard shows up in the app.
+- [ ] For its key colors: the right keys light up, and the colors come back after turning the lights off and on,
+      unplugging the keyboard, and sleep.
+- [ ] For its drawing: every key can be clicked and moves when pressed, ⌘ picks several, painting by dragging works and ⌘Z undoes it, and
+      nothing moves while a password field is active.
+- [ ] For Listen: pressed keys are picked and do nothing else, including media keys, F11, ⌘Tab and Caps Lock. Everything works again after Listen is
+      clicked, Esc is held, another app is clicked, the Mac is locked, and the app is force quit. After a force quit, Caps Lock needs the app to be opened again.
+- [ ] For a device's **ⓘ** page: resize the window from small to wide and short. The details move to the right, and back.
+- [ ] For the serial number: it shows on the label, is still there after a restart, and isn't in `~/.config/customize-keys`.
 
 ### Screens
 

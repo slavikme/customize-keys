@@ -43,6 +43,45 @@ struct ConfigReadingTests {
         #expect(again.warnings.isEmpty)
     }
 
+    @Test func layoutIsOptionalAndRoundTrips() throws {
+        #expect(try Config.read(sample).config.devices[0].layout == nil)
+        #expect(!(try Config.read(sample).config.text().contains("layout")))
+        let config = try Config.read(sample.replacingOccurrences(of: "\"name\": \"Desk\",", with: "\"name\": \"Desk\", \"layout\": \"uk\",")).config
+        #expect(config.devices[0].layout == "uk")
+        #expect(try Config.read(config.text()).config == config)
+        // It says which keyboard the user has, so it isn't shared.
+        #expect(try #require(config.export("everyday")).contains("layout") == false)
+        #expect(try Config.readImport(config.text()).devices[0].layout == nil)
+    }
+
+    @Test func lightingIsOptionalAndRoundTrips() throws {
+        #expect(try Config.read(sample).config.devices[0].lighting == nil)
+        #expect(!(try Config.read(sample).config.text().contains("lighting")))
+        func reading(_ lighting: String) -> String { sample.replacingOccurrences(of: "\"name\": \"Desk\",", with: "\"name\": \"Desk\", \"lighting\": \(lighting),") }
+        #expect(try Config.read(reading("{}")).config.devices[0].lighting == Lighting())
+        let dim = try Config.read(reading("{\"brightness\": 20}")).config
+        #expect(dim.devices[0].lighting == Lighting(brightness: 20) && !dim.text().contains("color"), "brightness alone keeps the effect")
+        #expect(try Config.read(dim.text()).config == dim)
+        let config = try Config.read(reading("{\"on\": false, \"color\": \"#ff8000\", \"brightness\": 40}")).config
+        #expect(config.devices[0].lighting == Lighting(on: false, color: .init(red: 255, green: 128, blue: 0), brightness: 40))
+        #expect(try Config.read(config.text()).config == config)
+        let keys = try Config.read(reading("{\"keys\": {\"razer.m1\": \"#00FF00\", \"keyboard.w\": \"#FF0000\"}}")).config
+        #expect(keys.devices[0].lighting == Lighting(color: .white, keys: [KeyID("keyboard.w")!: .init(red: 255, green: 0, blue: 0), KeyID("razer.m1")!: .init(red: 0, green: 255, blue: 0)]))
+        #expect(try Config.read(keys.text()).config == keys)
+        #expect(failure(reading("{\"keys\": {\"keyboard.nope\": \"#FF0000\"}}"))?.path == "devices[0].lighting.keys")
+        #expect(failure(reading("{\"keys\": {\"keyboard.w\": 3}}"))?.path == "devices[0].lighting.keys.keyboard.w")
+        #expect(failure(reading("{\"color\": \"red\"}"))?.path == "devices[0].lighting.color")
+        #expect(failure(reading("{\"brightness\": 101}"))?.path == "devices[0].lighting.brightness")
+        #expect(failure(reading("true"))?.path == "devices[0].lighting")
+    }
+
+    @Test func importsAndExportsLeaveLightingOut() throws {
+        var config = try Config.read(sample).config
+        config.devices[0].lighting = Lighting()
+        #expect(try #require(config.export("everyday")).contains("lighting") == false)
+        #expect(try Config.readImport(config.text()).devices[0].lighting == nil)
+    }
+
     @Test func everyActionRoundTrips() throws {
         let actions: [KeyAction] = [
             .openApp(app: "com.apple.Safari", hideIfActive: true), .openFile(path: "~/a \"b\"\\c.txt"), .openURL("https://example.com/ü"),
@@ -107,7 +146,7 @@ struct ConfigReadingTests {
         let text = try String(contentsOf: root.appending(path: "Schema/config.schema.json"), encoding: .utf8)
         _ = try JSONValue.parse(text)
         let words = KeyAction.Kind.allCases.map(\.rawValue) + MediaCommand.allCases.map(\.rawValue) + SystemCommand.allCases.map(\.rawValue)
-            + ModifierKey.allCases.map(\.rawValue) + Gesture.allCases.map(\.rawValue)
+            + ModifierKey.allCases.map(\.rawValue) + Gesture.allCases.map(\.rawValue) + ["layout"]
         for word in words { #expect(text.contains("\"\(word)\""), "schema is missing \(word)") }
     }
 }
@@ -212,7 +251,7 @@ struct ConfigurationManagementTests {
             let mapping = Mapping(id: "a", device: "d", key: try #require(KeyID(key)), name: "a", action: .nothing)
             return ReviewItem(configuration: "", device: "", mapping: mapping, action: .nothing).isEverydayKey
         }
-        for key in ["keyboard.a", "keyboard.leftShift", "keyboard.escape", "keyboard.f5", "wheel.down", "button.1", "button.2", "media.playPause", "usage:0x07/0x0052"] {
+        for key in ["keyboard.a", "keyboard.leftShift", "keyboard.escape", "keyboard.f5", "wheel.down", "button.1", "button.2", "media.playPause", "usage:0x07/0x0052", "razer.rollerUp"] {
             #expect(try warns(key), "\(key)")
         }
         for key in ["razer.m1", "report:04:2000", "keyboard.f13", "keyboard.f24"] { #expect(try !warns(key), "\(key)") }

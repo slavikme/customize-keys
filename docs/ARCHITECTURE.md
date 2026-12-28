@@ -39,6 +39,10 @@ Separately, `KeyBlocker` stops the usual job of keys that ask for it.
 | How keys are named | `Core/KeyID.swift` |
 | Press, double press, hold | `Core/Gestures.swift` |
 | Reading devices | `App/Services/HIDService.swift` |
+| Device files and drawings | `Devices`, `Core/DeviceLibrary.swift` |
+| The clickable drawing, painting | `App/Views/InteractiveDrawing.swift`, `App/Views/LightingCard.swift` |
+| The serial number on a label | `Core/SerialNumber.swift` |
+| Picking keys by pressing them | `Core/Listening.swift`, `App/Services/KeySilencer.swift` |
 | Razer | `Core/Vendor.swift`, `App/Services/RazerSupport.swift` |
 | Stopping a key's usual job | `App/Services/KeyBlocker.swift` |
 | Permissions | `Core/Permissions.swift`, `App/Services/PermissionService.swift` |
@@ -54,7 +58,7 @@ Separately, `KeyBlocker` stops the usual job of keys that ask for it.
 | Why not the Accessibility list? | Since 27.3 it shows only designated assistive apps. See Apple's [27.3 release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes) |
 | How can one key be blocked on one device? | The `UserKeyMapping` property from Apple's Technical Note TN2450. It covers keyboard and media keys |
 | And mouse buttons? | An event tap swallows extra buttons, which needs the control permission. Events don't say which mouse they came from, so each is paired with the press seen on the device |
-| Why not take the whole device? | `kIOHIDOptionsTypeSeizeDevice` would mean typing every other key again in software, and a crash would leave no keyboard |
+| Why not take the whole device? | `kIOHIDOptionsTypeSeizeDevice` would mean typing every other key again in software. The one exception is the interface on which a Razer roller scrolls, because it has no keys on it. macOS gives it back if the app exits |
 
 A running app can keep getting an old answer about its permissions. The app starts a second copy of itself
 with `--probe-permissions` to get a current one.
@@ -71,6 +75,19 @@ with `--probe-permissions` to get a current one.
   device are really meant, and makes hidden characters visible.
 - **Vendor commands are opt-in per model.** `RazerSupport` is the only code that sends anything to a device,
   and only to models listed in `RazerProtocol.models`. Pausing or quitting puts the keyboard back to normal.
+- **Lighting is left alone until the user sets it.** The app shows what it reads from the keyboard, not what is in
+  the config. It reads after connecting, after a change and when the window comes to the front. Lighting is saved in
+  the keyboard's own memory, so the app reads it first and writes only what differs. Only effects tested on the model
+  are offered.
+- **Colors for single keys need measured positions.** `KeyLights` names the key at each place in a model's grid of
+  lights. It comes from `lights` in the model's `device.json`. Until a model has one, the app doesn't offer them, because
+  a guessed layout would light the wrong keys. A device file alone never makes the app send anything.
+- **Held keys stay in memory.** `HeldControls` knows them only while the window can be seen, and forgets them when the Mac locks or sleeps, or
+  while a password field is active. The drawing has two layers, so a key press redraws only the keys that move.
+- **Listening uses an event tap, not blocked keys.** Blocking every key would leave the keyboard dead if the app crashed, even at the login screen.
+  macOS removes a tap when the app quits and turns it off when the app hangs. Only Caps Lock is blocked, because it changes before a tap sees it.
+- **The user's serial number isn't in the config.** It is in the app's preferences, because people share and publish the config folder. It never
+  reaches an export, a backup or `status.json`, and `PrivacyTests` checks that.
 - **Blocked keys are written down** in `blocked-keys.json`, so a crash can't leave them dead.
 - **While the Mac is locked**, only media keys act and nothing is blocked. Presses still reach the app then,
   and a blocked letter could get in the way of a password.

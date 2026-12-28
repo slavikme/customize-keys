@@ -64,6 +64,68 @@ Unknown fields are ignored with a warning, and are dropped the next time the app
 }
 ```
 
+## Device drawings
+
+The app can show a device as a drawing if it has a file for it. To add your own, make a folder for it in
+`~/.config/customize-keys/devices/`, with a `device.json` and one SVG for each layout. It replaces a shipped device with
+the same `id` or USB IDs. If a file can't be used, the shipped one stays.
+
+To make one from photos, see [Drawing a device](DRAWING_DEVICES.md).
+
+| Field in `device.json` | Meaning |
+|---|---|
+| `format` | Always `1` |
+| `id`, `name`, `maker`, `kind` | What the device is. An `id` has only `a` to `z`, `0` to `9` and `-` |
+| `model` | Optional. The model number printed on it |
+| `match` | The USB IDs to recognize it by |
+| `layouts` | One entry for each printed version, with an `id`, a `name` and the `file` to draw it from |
+| `back` in a layout | Optional. A drawing of the back, with the same `viewBox` size and no keys |
+| `details` in a layout | Optional. What its label says, as a list of `name` and `value`. Leave out the serial number |
+| `lights` | Optional. Where each key's light is |
+
+In a drawing, each key is a `<g data-key="keyboard.a">`. Shapes in it have a `data-part`: `cap` for the key itself, `legend` for symbols the
+light shines through, or `print` for symbols that are only printed. Units are millimeters. If the light doesn't also shine around a key, add `data-light="symbols"` to its `<g>`.
+
+A drawing can only use `g`, `title`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path` and `text`, with plain colors such as `#3a3a3c`, and
+no styles, links or images. It can have 5,000 shapes, 80,000 points and 1 MB. Two more attributes go on a `<g>`: `data-also` lists other keys the same control sends, and
+`data-name` names a control the app can't recognize, instead of `data-key`.
+
+On a drawing of the back, `data-serial="text"` marks the `<path>` of the made-up serial number, and `data-serial="code"` its square code. The app can
+then show the user's own there. That number is never in this file.
+
+If a drawing has several printed layouts, `"layout": "uk"` in an entry of `devices` chooses one by its `id`. Without it,
+the first is used. Exports leave it out, and imports ignore it.
+
+## Lighting
+
+The brightness and color of a supported Razer keyboard. This belongs to the device, so it stays the same in every
+configuration:
+
+```json
+{
+  "id": "keyboard",
+  "match": { "vendorID": "0x1532", "productIDs": ["0x02CC", "0x02C9"] },
+  "lighting": { "on": true, "color": "#FF8800", "brightness": 80 }
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `on` | `true` | `false` turns the lights off |
+| `color` | | One steady color, as `#RRGGBB`. Left out, the keyboard keeps its color or effect and only the brightness is set |
+| `brightness` | `100` | Percent, for all keys |
+| `keys` | | Colors for single keys, such as `{ "keyboard.w": "#FF0000" }`. All other keys have `color`, or white if it is left out |
+
+Without `lighting`, the app shows the keyboard's lighting but never changes it. `status.json` has the current state as
+`lightingNow`. With it, the app sets the lights when you change something, when the keyboard connects and when the
+Mac wakes. If you change the brightness on the keyboard itself, the app saves that here. Exports leave lighting out,
+and imports ignore it.
+
+`keys` works only for models whose key positions have been measured. `status.json` lists the keys that can have a
+color as `lightableKeys`, and the app ignores any others. So far only the BlackWidow V4 Low-Profile HyperSpeed has been
+measured. The keyboard saves the color for all keys, but probably not those for single keys, so they may last only
+until it is unplugged or sleeps without the app running.
+
 ## Mapping fields
 
 | Field | Required | Meaning |
@@ -88,9 +150,13 @@ Unknown fields are ignored with a warning, and are dropped the next time the app
 | `button.` | `1` left, `2` right, `3` middle, `4` and up for extra buttons, and controller buttons |
 | `wheel.` | `up`, `down`, `left`, `right` |
 | `hat.` | `0` (up) clockwise to `7`, for a D-pad |
-| `razer.` | `m1` to `m4`, `ai`, `previous`, `playPause`, `next` |
+| `razer.` | `m1` to `m4`, `ai`, `copilot`, `previous`, `playPause`, `next`, `rollerUp`, `rollerDown`, `rollerPress`. `fn`, `wireless`, `bluetooth` and `battery` can only have a color |
 | `usage:` | `usage:0x0C/0x00CD`: any HID control, by usage page and usage |
 | `report:` | `report:04:2000`: a raw report from a device with its own protocol |
+
+The Razer roller changes the volume, and mutes when pressed, unless you give it something else to do. `rollerUp` and
+`rollerDown` work by cable only, and can't be held. Older `wheel.up` and `wheel.down`
+mappings on that keyboard still work, and keep the direction they had: `wheel.up` was turning the roller down.
 
 The easiest way to find a key's name is to add it in the app, then look in the file.
 

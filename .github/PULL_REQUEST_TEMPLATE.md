@@ -9,4 +9,5 @@
 - [ ] `Scripts/check.sh` passes
 - [ ] I looked at changed screens in light and dark
 - [ ] Docs, schema and changelog are updated, if this affects them
+- [ ] For a device drawing: I compared it with photos, attached pictures of the drawing, and its serial number is made up
 - [ ] Nothing here logs, saves or sends key presses

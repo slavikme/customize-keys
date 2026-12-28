@@ -76,6 +76,192 @@ struct RazerTests {
         let result7 = decoder.decode([0x04])
         #expect(result7 == [])
     }
+
+    @Test func decodesFn() {
+        var decoder = RazerProtocol.Decoder()
+        let m1 = RazerProtocol.keys[0]
+        let down = decoder.decode([0x04, 0x01, 0])
+        #expect(down == [.fn(true)])
+        let repeated = decoder.decode([0x04, 0x01, 0])
+        #expect(repeated == [], "the second interface repeats the press")
+        let both = decoder.decode([0x04, 0x01, 0x20])
+        #expect(both == [.down(m1)])
+        let released = decoder.decode([0x04, 0x20, 0])
+        #expect(released == [.fn(false)])
+        let up = decoder.decode([0x04, 0x00, 0])
+        #expect(up == [.up(m1)])
+    }
+
+    @Test func fnChangesBrightnessInSteps() {
+        #expect(RazerProtocol.brightnessChange(for: KeyID("keyboard.f11")!) == -1)
+        #expect(RazerProtocol.brightnessChange(for: KeyID("keyboard.f12")!) == 1)
+        #expect(RazerProtocol.brightnessChange(for: KeyID("keyboard.f10")!) == nil)
+        #expect(Lighting.level(128, changedBy: 1) == 153 && Lighting.level(128, changedBy: -1) == 102)
+        #expect(Lighting.level(250, changedBy: 1) == 255 && Lighting.level(255, changedBy: 1) == 255)
+        #expect(Lighting.level(20, changedBy: -1) == 0 && Lighting.level(0, changedBy: -1) == 0)
+        #expect(Array(RazerProtocol.brightnessPacket(level: 77, transactionID: 0x1F)[5..<11]) == [3, 0x0F, 0x04, 0, 5, 77], "live, not saved")
+    }
+
+    @Test func rollerIsThreeKeys() {
+        var decoder = RazerProtocol.Decoder()
+        let press = VendorCatalog.key(module: "razer", id: "rollerPress")!
+        let result33 = decoder.decode([0x04, 0x52])
+        #expect(result33 == [.down(press)])
+        let result34 = decoder.decode([0x04, 0x00])
+        #expect(result34 == [.up(press)])
+        #expect(RazerProtocol.rollerKey(wheel: -1) == KeyID("razer.rollerUp"))
+        #expect(RazerProtocol.rollerKey(wheel: 1) == KeyID("razer.rollerDown"))
+        #expect(RazerProtocol.rollerKey(wheel: 0) == nil)
+        #expect(["rollerUp", "rollerDown", "rollerPress"].map { VendorCatalog.key(module: "razer", id: $0)?.nativeMedia } == [.volumeUp, .volumeDown, .mute])
+        #expect(KeyID("razer.rollerUp")!.isMomentary && !KeyID("razer.rollerPress")!.isMomentary && !KeyID("razer.m1")!.isMomentary)
+    }
+
+    @Test func everyKeyWithAUsualJobRevealsNormalMode() {
+        #expect(RazerProtocol.normalModeUsages.count == RazerProtocol.keys.filter { $0.nativeMedia != nil }.count)
+        #expect(KeyID.mediaNames[0xE9]?.id == "volumeUp" && KeyID.mediaNames[0xEA]?.id == "volumeDown")
+        for usage in RazerProtocol.normalModeUsages { #expect(KeyID.mediaNames[usage] != nil) }
+    }
+
+    @Test func rollerIsOnlyTakenOverWhereNothingElseUsesIt() {
+        let model = RazerProtocol.model(vendorID: 0x1532, productID: 0x02CC)!
+        #expect(model.rollerProductIDs == [0x02CC], "a dongle may also carry a mouse")
+        func only(_ usages: [InterfaceInfo.Usage]) -> Bool { InterfaceInfo(id: 1, hardware: HardwareID(), usages: usages).isMouseOnly }
+        #expect(only([.init(1, 2), .init(1, 1)]))
+        #expect(!only([.init(1, 2), .init(1, 6)]) && !only([.init(1, 6)]) && !only([]))
+    }
+
+    @Test func olderWheelMappingsStillWorkOnTheRoller() {
+        func mapping(_ key: String) -> Mapping { Mapping(id: key, device: "kb", key: KeyID(key)!, name: key, action: .nothing) }
+        func option(_ keys: [String], _ pressed: String) -> String? {
+            Configuration(id: "c", name: "C", mappings: keys.map(mapping)).options(device: "kb", key: KeyID(pressed)!, frontApp: nil)[.press]?.id
+        }
+        // They keep the physical direction they had, which was named the other way round.
+        #expect(option(["wheel.up"], "razer.rollerDown") == "wheel.up")
+        #expect(option(["wheel.down"], "razer.rollerUp") == "wheel.down")
+        #expect(option(["wheel.down", "razer.rollerUp"], "razer.rollerUp") == "razer.rollerUp")
+        #expect(option(["wheel.up"], "razer.rollerUp") == nil)
+        #expect(option(["razer.rollerUp"], "wheel.up") == nil)
+    }
+
+    @Test func lightingPackets() {
+        let packets = RazerProtocol.lightingSteps(Lighting(color: .init(red: 1, green: 2, blue: 3), brightness: 50), transactionID: 0x1F).map(\.packet)
+        #expect(packets.map { Array($0[1...7]) } == [[0x1F, 0, 0, 0, 9, 0x0F, 0x02], [0x1F, 0, 0, 0, 3, 0x0F, 0x04]])
+        #expect(Array(packets[0][8..<17]) == [1, 5, 1, 0, 0, 1, 1, 2, 3])
+        #expect(Array(packets[1][8..<11]) == [1, 5, 128])
+        for packet in packets { #expect(packet.count == 90 && packet[88] == packet[2..<88].reduce(0, ^)) }
+    }
+
+    @Test func turningLightsOffKeepsTheColor() {
+        let packets = RazerProtocol.lightingSteps(Lighting(on: false, color: .white, brightness: 80), transactionID: 0x1F).map(\.packet)
+        #expect(packets.count == 1 && Array(packets[0][6..<11]) == [0x0F, 0x04, 1, 5, 0])
+    }
+
+    @Test func brightnessAloneLeavesTheEffectAlone() {
+        let dim = Lighting(brightness: 20)
+        #expect(RazerProtocol.lightingSteps(dim, transactionID: 0x1F).map { Array($0.packet[6..<11]) } == [[0x0F, 0x04, 1, 5, 0x33]])
+        #expect(RazerProtocol.lightingSteps(dim, transactionID: 0x1F).flatMap(\.checks).allSatisfy { $0.query[7] == 0x84 })
+    }
+
+    @Test func readsTheRealLighting() {
+        let white = Lighting.RGB(red: 255, green: 255, blue: 255), queries = RazerProtocol.lightingQueries(transactionID: 0x1F)
+        #expect(Array(queries.brightness[5...9]) == [3, 0x0F, 0x84, 0, 5] && Array(queries.effect[5...9]) == [12, 0x0F, 0x82, 0, 5])
+        let level: [UInt8] = [0, 5, 0x33], steady: [UInt8] = [0, 5, 1, 0, 0, 1, 255, 255, 255, 0], other: [UInt8] = [0, 5, 0x0E, 0x02, 0x28, 0, 0, 0, 0, 0]
+        #expect(RazerProtocol.currentLighting(brightness: level[...], effect: steady[...]) == CurrentLighting(level: 0x33, color: white))
+        #expect(RazerProtocol.currentLighting(brightness: level[...], effect: other[...]) == CurrentLighting(level: 0x33))
+        #expect(RazerProtocol.currentLighting(brightness: level[...], effect: nil) == CurrentLighting(level: 0x33))
+        #expect(RazerProtocol.currentLighting(brightness: nil, effect: steady[...]) == nil, "no guessing")
+        #expect(RazerProtocol.currentLighting(brightness: ([0, 4, 0x33] as [UInt8])[...], effect: nil) == nil, "another light")
+    }
+
+    @Test func showsWhatTheKeyboardHasAndStartsFromIt() {
+        let white = Lighting.RGB(red: 255, green: 255, blue: 255), now = CurrentLighting(level: 0x33, color: white)
+        #expect(Lighting.shown(chosen: nil, now: now) == Lighting(brightness: 20), "a first change must not fix the colour")
+        #expect(Lighting.shown(chosen: nil, now: nil) == nil)
+        #expect(Lighting.shown(chosen: Lighting(brightness: 70), now: nil) == Lighting(brightness: 70))
+        #expect(Lighting.shown(chosen: Lighting(color: white, brightness: 70), now: now) == Lighting(color: white, brightness: 20))
+        #expect(Lighting.shown(chosen: Lighting(brightness: 70), now: CurrentLighting(level: 0)) == Lighting(on: false, brightness: 70))
+        #expect(now.applying(Lighting(brightness: 100)) == CurrentLighting(level: 255, color: white))
+        #expect(now.applying(Lighting(on: false)) == CurrentLighting(level: 0, color: white))
+    }
+
+    @Test func followsBrightnessChangedOnTheKeyboard() {
+        #expect(RazerProtocol.reportedBrightness([0x05, 0x08, 0xE6, 0]) == 0xE6)
+        #expect(RazerProtocol.reportedBrightness([0x04, 0x08, 0xE6]) == nil)
+        #expect(RazerProtocol.reportedBrightness([0x05, 0x01, 0xE6]) == nil)
+        #expect(RazerProtocol.reportedBrightness([0x05, 0x08]) == nil)
+        let start = Lighting(color: .init(red: 1, green: 2, blue: 3), brightness: 80)
+        #expect(start.following(level: 0x33) == Lighting(color: start.color, brightness: 20))
+        #expect(start.following(level: 0) == Lighting(on: false, color: start.color, brightness: 80))
+        #expect(start.following(level: 0).following(level: 1).on)
+        // The app must recognise its own values, or it would keep correcting them.
+        for percent in 1...100 { let set = Lighting(brightness: percent); #expect(set.following(level: set.level) == set) }
+        for level in [0xE6, 0xD9, 0xCC, 0xC0, 0x40, 0x33] as [UInt8] { #expect(start.following(level: level).level.distance(to: level).magnitude <= 1) }
+    }
+
+    @Test func decodesCopilot() {
+        var decoder = RazerProtocol.Decoder()
+        let events = decoder.decode([0x04, 0xF6, 0])
+        #expect(events == [.down(VendorCatalog.key(module: "razer", id: "copilot")!)])
+    }
+
+    @Test func keyLightsAreWrittenAsText() throws {
+        let lights = try #require(KeyLights("- escape f1\nrazer.m1 - w"))
+        #expect(lights.columns == 3 && lights.positions.count == 4)
+        #expect(lights.positions[KeyID("keyboard.w")!] == .init(row: 1, column: 2))
+        #expect(KeyLights(lights.text) == lights)
+        #expect(KeyLights("") == nil && KeyLights("a b\nc") == nil && KeyLights("a a") == nil && KeyLights("nothing") == nil)
+    }
+
+    @Test func keyColorsCoverEveryLight() throws {
+        let lights = try #require(KeyLights("- escape f1\nrazer.m1 - w")), red = Lighting.RGB(red: 255, green: 0, blue: 0), blue = Lighting.RGB(red: 0, green: 0, blue: 9)
+        let lighting = Lighting(color: blue, keys: [KeyID("keyboard.w")!: red, KeyID("keyboard.z")!: red])
+        #expect(lights.frame(lighting) == [[blue, blue, blue], [blue, blue, red]])
+        let packets = RazerProtocol.keyColorPackets(lighting, lights: lights, transactionID: 0x1F)
+        #expect(packets.count == 3)
+        #expect(Array(packets[1][5..<22]) == [71, 0x0F, 0x03, 0, 0, 1, 0, 2, 0, 0, 9, 0, 0, 9, 255, 0, 0])
+        #expect(Array(packets[2][5..<12]) == [12, 0x0F, 0x02, 0, 0, 8, 0])
+        // Nothing is sent when no key would differ, the lights are off, or the places aren't known.
+        #expect(RazerProtocol.keyColorPackets(lighting, lights: nil, transactionID: 0x1F).isEmpty)
+        #expect(RazerProtocol.keyColorPackets(Lighting(color: blue, keys: [KeyID("keyboard.z")!: red]), lights: lights, transactionID: 0x1F).isEmpty)
+        #expect(RazerProtocol.keyColorPackets(Lighting(on: false, color: blue, keys: lighting.keys), lights: lights, transactionID: 0x1F).isEmpty)
+        #expect(lighting.limited(to: lights).keys.count == 1 && lighting.limited(to: nil).keys.isEmpty)
+    }
+
+    @Test func longRowsTakeTwoCommands() {
+        let packets = RazerProtocol.framePackets([[Lighting.RGB]](repeating: .init(repeating: .white, count: 25), count: 2), transactionID: 0x1F)
+        #expect(packets.map { Array($0[10...12]) } == [[0, 0, 21], [0, 22, 24], [1, 0, 21], [1, 22, 24]])
+        for packet in packets { #expect(packet.count == 90 && packet[5] == 71 && packet[88] == packet[2..<88].reduce(0, ^)) }
+    }
+
+    @Test func keyColorsSurviveBrightnessAndOff() {
+        let keys = [KeyID("keyboard.w")!: Lighting.RGB(red: 255, green: 0, blue: 0)], lighting = Lighting(color: .white, brightness: 80, keys: keys)
+        #expect(lighting.following(level: 0).keys == keys && lighting.following(level: 51) == Lighting(color: .white, brightness: 20, keys: keys))
+        // The colour for all keys is saved below them. What is live differs on purpose, so it isn't checked.
+        #expect(RazerProtocol.lightingSteps(lighting, transactionID: 0x1F)[0].checks.map { $0.query[8] } == [1])
+        #expect(CurrentLighting(level: 9, color: .white).applying(lighting) == CurrentLighting(level: 204, showsKeyColors: true))
+        #expect(lighting.differsOnlyInBrightness(from: CurrentLighting(level: 9, showsKeyColors: true)))
+        #expect(!lighting.differsOnlyInBrightness(from: CurrentLighting(level: 9, color: .white)), "it reset itself")
+        #expect(!lighting.differsOnlyInBrightness(from: CurrentLighting(level: 204, showsKeyColors: true)))
+        #expect(Lighting(color: .white).differsOnlyInBrightness(from: CurrentLighting(level: 9, color: .white)))
+        #expect(!Lighting(color: .white).differsOnlyInBrightness(from: CurrentLighting(level: 0)))
+        let frame: [UInt8] = [0, 5, 8, 0, 0, 0, 0, 0, 0, 0], level: [UInt8] = [0, 5, 9]
+        #expect(RazerProtocol.currentLighting(brightness: level[...], effect: frame[...]) == CurrentLighting(level: 9, showsKeyColors: true))
+    }
+
+    @Test func lightingIsOnlyWrittenWhenItDiffers() {
+        let checks = RazerProtocol.lightingSteps(Lighting(color: .white), transactionID: 0x1F).flatMap(\.checks)
+        #expect(checks.map { Array($0.query[5...9]) } == [[12, 0x0F, 0x82, 0, 5], [12, 0x0F, 0x82, 1, 5], [3, 0x0F, 0x84, 0, 5], [3, 0x0F, 0x84, 1, 5]])
+        var response = checks[0].query
+        response[0] = 0x02
+        response.replaceSubrange(10..<17, with: [1, 0, 0, 1, 255, 255, 255])
+        #expect(RazerProtocol.answer(to: checks[0].query, in: response)?.starts(with: checks[0].expected) == true)
+        // What the keyboard reported on 27 December 2026, after it had reset itself.
+        response.replaceSubrange(10..<17, with: [0x0E, 0x02, 0x28, 0, 0, 0, 0])
+        #expect(RazerProtocol.answer(to: checks[0].query, in: response)?.starts(with: checks[0].expected) == false)
+        #expect(RazerProtocol.answer(to: checks[2].query, in: response) == nil, "an answer to another command")
+        response[0] = 0x01
+        #expect(RazerProtocol.answer(to: checks[0].query, in: response) == nil, "still busy")
+    }
 }
 
 struct GestureTests {

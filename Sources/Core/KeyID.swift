@@ -43,7 +43,16 @@ public enum KeyID: Hashable, Sendable {
 
     /// Wheels and knobs send single ticks with no release, so they can't be held.
     public var isMomentary: Bool {
-        if case .step(_, let usage, _) = self { usage != Self.hat } else { false }
+        switch self {
+        case .step(_, let usage, _): usage != Self.hat
+        case .vendor(let module, let key): VendorCatalog.key(module: module, id: key).map { $0.code == nil && !$0.isLightOnly } ?? false
+        default: false
+        }
+    }
+
+    /// It can only have a color, such as Fn on some keyboards.
+    public var isLightOnly: Bool {
+        if case .vendor(let module, let key) = self { VendorCatalog.key(module: module, id: key)?.isLightOnly ?? false } else { false }
     }
 }
 

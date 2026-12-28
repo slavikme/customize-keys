@@ -97,6 +97,9 @@ extension Configuration {
             if let current = result[mapping.gesture], !current.onlyInApps.isEmpty || !isSpecific { continue }
             result[mapping.gesture] = mapping
         }
+        if result.isEmpty, case .vendor(let module, let name) = key, let former = VendorCatalog.key(module: module, id: name)?.formerID {
+            return options(device: device, key: former, frontApp: frontApp)
+        }
         return result
     }
 

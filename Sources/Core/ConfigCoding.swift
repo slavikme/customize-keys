@@ -9,7 +9,7 @@ public struct ConfigError: Error, Equatable, Sendable, LocalizedError {
 }
 
 /// Reads one JSON object, remembering where it is and which fields were used.
-private final class ObjectReader {
+final class ObjectReader {
     let path: String
     private let members: [JSONValue.Member]
     private var used: Set<String> = []
@@ -101,8 +101,10 @@ private final class ObjectReader {
 
     /// Unknown fields are usually typos, so say so, but they are not worth refusing the file.
     func finish() {
-        for member in members where !used.contains(member.key) { warn("\(at(member.key)): unknown field, ignored") }
+        for key in unknown { warn("\(at(key)): unknown field, ignored") }
     }
+
+    var unknown: [String] { members.map(\.key).filter { !used.contains($0) } }
 }
 
 public struct ConfigReading: Sendable {
@@ -207,8 +209,10 @@ extension SavedDevice {
         let result = DeviceMatch(vendorID: vendor, productIDs: products, product: try match.string("product"), serial: try match.string("serial"))
         guard !result.isEmpty else { throw reader.fail("match", "needs at least one of vendorID, productIDs, product or serial") }
         match.finish()
+        let lighting = try reader.value("lighting").map { try Lighting(json: $0, path: "\(path).lighting", warn: warn) }
+        let layout = try reader.string("layout")
         reader.finish()
-        self.init(id: id, name: name, match: result)
+        self.init(id: id, name: name, match: result, lighting: lighting, layout: layout)
     }
 
     var json: JSONValue {
@@ -221,6 +225,38 @@ extension SavedDevice {
                 ("product", match.product.map(JSONValue.string)),
                 ("serial", match.serial.map(JSONValue.string)),
             ])),
+            ("layout", layout.map(JSONValue.string)),
+            ("lighting", lighting?.json),
+        ])
+    }
+}
+
+extension Lighting {
+    init(json: JSONValue, path: String, warn: @escaping (String) -> Void) throws {
+        let reader = try ObjectReader(json, path: path, warn: warn)
+        self.init(on: try reader.bool("on", default: true), brightness: try reader.whole("brightness", in: 0...100, default: 100))
+        if let text = try reader.string("color") {
+            guard let color = RGB(text) else { throw reader.fail("color", "“\(text)” is not a color. Write it like #FF8800") }
+            self.color = color
+        }
+        if let keys = reader.value("keys") {
+            guard case .object(let members) = keys else { throw reader.fail("keys", "should be an object like { \"keyboard.w\": \"#FF0000\" }, but is \(keys.typeName)") }
+            for member in members {
+                guard let key = KeyID(member.key) else { throw reader.fail("keys", "“\(member.key)” is not a known key") }
+                guard case .string(let text) = member.value, let color = RGB(text) else { throw reader.fail("keys.\(member.key)", "is not a color. Write it like \"#FF8800\"") }
+                self.keys[key] = color
+            }
+            // Colours for single keys replace any effect, so the other keys need a colour too.
+            if !self.keys.isEmpty, color == nil { color = .white }
+        }
+        reader.finish()
+    }
+
+    var json: JSONValue {
+        let keys = keys.map { (name: $0.description, color: $1) }.sorted { $0.name < $1.name }
+        return .fields([
+            ("on", .bool(on)), ("color", color.map { .string($0.text) }), ("brightness", .number(Double(brightness))),
+            ("keys", keys.isEmpty ? nil : .object(keys.map { .init($0.name, .string($0.color.text)) })),
         ])
     }
 }
@@ -255,6 +291,7 @@ extension Mapping {
         guard let key = KeyID(keyText) else {
             throw reader.fail("key", "“\(keyText)” is not a known key. Examples: keyboard.f5, media.playPause, button.4, razer.m1")
         }
+        guard !key.isLightOnly else { throw reader.fail("key", "“\(keyText)” can have a color, but can't be customized") }
         let device = try reader.required("device")
         let gesture = try reader.choice("gesture", Gesture.self, default: .press)
         guard !(key.isMomentary && gesture == .hold) else { throw reader.fail("gesture", "a wheel can't be held") }

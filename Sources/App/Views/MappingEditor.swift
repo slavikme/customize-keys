@@ -17,6 +17,12 @@ struct MappingDraft: Identifiable {
 
     init() {}
 
+    mutating func use(_ key: KeyID, on device: String?) {
+        self.key = key; deviceID = device; name = key.displayName
+        // Typing letters is too useful to lose by default.
+        blockOriginal = !key.isTyping
+    }
+
     init(_ mapping: Mapping) {
         original = mapping; deviceID = mapping.device; key = mapping.key; name = mapping.name; gesture = mapping.gesture
         action = ActionDraft(mapping.action); summary = mapping.summary ?? ""; blockOriginal = mapping.blockOriginal; onlyInApps = mapping.onlyInApps
@@ -114,12 +120,8 @@ struct MappingEditor: View {
 
     private func accept(_ captured: CapturedKey) {
         guard draft.key == nil else { return }
-        draft.key = captured.key
-        draft.deviceID = captured.deviceID
-        draft.name = captured.key.displayName
+        draft.use(captured.key, on: captured.deviceID)
         if captured.key.isMomentary, draft.gesture == .hold { draft.gesture = .press }
-        // Typing letters is too useful to lose by default.
-        draft.blockOriginal = !captured.key.isTyping
         // Let the key come back up before it can press anything in this window.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: stopListening)
     }
@@ -160,7 +162,7 @@ struct MappingEditor: View {
             LabeledContent("Description") {
                 TextField("Description", text: $draft.summary, prompt: Text(action.map(model.summary) ?? "Written for you from the action")).textFieldStyle(.roundedBorder).labelsHidden()
             }
-            LabeledContent("Works in") { AppList(apps: $draft.onlyInApps) }
+            LabeledContent("Works while using") { AppList(apps: $draft.onlyInApps) }
             Divider()
             originalEffect
         }
@@ -208,6 +210,8 @@ struct MappingEditor: View {
     private var footer: some View {
         HStack {
             if let conflict { Label(conflict, systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+            // Says why Save is off.
+            else if draft.key != nil, let missing = draft.action.missing { Label(missing, systemImage: "arrow.up.circle").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             Spacer()
             Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
             Button("Save") { save() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).disabled(draft.key == nil || action == nil || conflict != nil)

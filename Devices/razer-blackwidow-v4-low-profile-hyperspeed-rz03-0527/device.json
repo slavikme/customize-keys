@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527",
+  "name": "BlackWidow V4 Low-Profile HyperSpeed",
+  "maker": "Razer",
+  "model": "RZ03-0527",
+  "kind": "keyboard",
+  "match": [{ "vendorID": "0x1532", "productIDs": ["0x02CC", "0x02C9"] }],
+  "layouts": [
+    {
+      "id": "us",
+      "name": "US",
+      "file": "RZ03-05270800-R3M1-front.svg",
+      "back": "RZ03-05270800-R3M1-back.svg",
+      "details": [
+        { "name": "Switches", "value": "Orange Tactile" },
+        { "name": "Part number", "value": "RZ03-05270800-R3M1" },
+        { "name": "Rating", "value": "5V ⎓ 2.0A" },
+        { "name": "Marks", "value": "WEEE, Bluetooth, FCC, CE, UKCA, EAC, China RoHS 10, BC, RCM, KC" },
+        { "name": "FCC ID", "value": "RWO-RZ030527" },
+        { "name": "IC (Canada)", "value": "8092D-RZ030527" },
+        { "name": "Canada", "value": "CAN ICES (B) / NMB (B)" },
+        { "name": "CMIIT ID (China)", "value": "24J9976AC373" },
+        { "name": "KC (Korea)", "value": "R-R-RAZ-RZ03-0527" },
+        { "name": "Japan (radio)", "value": "201-250012" },
+        { "name": "Company in Europe", "value": "Razer (Europe) GmbH, Alter Teichweg 25, 22081 Hamburg, Germany" },
+        { "name": "Made in", "value": "China" },
+        { "name": "U.S. patents", "value": "8,367,947; 8,605,063; 9,841,825; 8,566,431; 9,235,277" },
+        { "name": "P.R.C. patents", "value": "ZL200680054309.2; ZL201410360065.7; ZL200780100766.5; ZL200980102126.7; ZL201180058303.3" },
+        { "name": "Taiwan patents", "value": "I370219; I507922; I484339; I493360" },
+        { "name": "Korean patents", "value": "10-1278955; 10-1451249; 10-1433277; 10-1600078; 10-1770419" }
+      ]
+    }
+  ],
+  "lights": [
+    "- - razer.m1 razer.m2 razer.m3 razer.m4 - - - - - - - - - razer.previous razer.playPause razer.next - - - -",
+    "- escape f1 f2 f3 f4 f5 f6 f7 f8 - f9 f10 f11 f12 printScreen scrollLock pause razer.wireless razer.bluetooth razer.ai razer.battery",
+    "grave 1 2 3 4 5 6 7 8 9 0 minus equals - delete insert home pageUp numLock keypadSlash keypadStar keypadMinus",
+    "tab q w e r t y u i o p leftBracket rightBracket backslash - forwardDelete end pageDown keypad7 keypad8 keypad9 keypadPlus",
+    "capsLock - a s d f g h j k l semicolon quote - return - - - keypad4 keypad5 keypad6 -",
+    "leftShift - z x c v b n m comma period slash - rightShift - - up - keypad1 keypad2 keypad3 keypadEnter",
+    "leftControl leftCommand leftOption - - - space - - - rightOption razer.fn razer.copilot rightControl left down right - keypad0 - keypadPeriod -"
+  ]
+}

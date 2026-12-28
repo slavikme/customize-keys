@@ -26,7 +26,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/keys-dark.png">
-  <img src="docs/screenshots/keys-light.png" alt="The Keys screen: devices on the left, and the selected keyboard's customized keys on the right">
+  <img src="docs/screenshots/keys-light.png" alt="The Keys screen: devices at the top, and a drawing of the selected keyboard with its lights, where each key can be clicked">
 </picture>
 
 </div>
@@ -35,6 +35,34 @@ CustomizeKeys is a native app that lives in the menu bar. Press a key, choose wh
 straight away. It's free, open source, and never sends or saves what you type.
 
 ## What it does
+
+### See your keyboard, and click its keys
+
+The app can draw your keyboard as it really looks. Click a key to choose what it does. Or choose Listen and press the
+key itself: until you stop, keys only get picked and do nothing else.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drawing-listened-dark.png">
+  <img src="docs/screenshots/drawing-listened-light.png" alt="Listen is on, and W was picked on the drawing by pressing it">
+</picture>
+
+### Paint your lights
+
+Pick a color and drag across keys. You can also set the brightness and one color for all keys, or turn the lights off.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drawing-paint-dark.png">
+  <img src="docs/screenshots/drawing-paint-light.png" alt="Painting single keys on the drawing by dragging across them">
+</picture>
+
+### Turn it around
+
+See the back, and zoom in to read the label. Its details are listed next to it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/device-back-dark.png">
+  <img src="docs/screenshots/device-back-light.png" alt="The back of the keyboard with its label, and the label's details as text">
+</picture>
 
 ### Pick a key, then pick an action
 
@@ -130,16 +158,21 @@ Quit the app, then move it to the Trash. To remove your setup too, delete `~/.co
 | Keyboards, keypads, media keys | Any key macOS can see |
 | Mice | Extra buttons and the wheel. Left, right and wheel always keep their usual job |
 | Game controllers, pedals, knobs | Buttons, D-pads, analog triggers and dials |
-| Razer BlackWidow V4 Low-Profile HyperSpeed | Also M1 to M4 and AI, by cable or dongle but not Bluetooth |
+| Razer BlackWidow V4 Low-Profile HyperSpeed | Also M1 to M4, AI, Copilot, the roller and lighting, by cable or dongle but not Bluetooth. Turning the roller needs the cable |
 
 Is a special key missing on your keyboard? [Ask for your device](https://github.com/slavikme/customize-keys/issues/new?template=device_support.yml)
 or [add it yourself](docs/ADDING_DEVICES.md).
 
+The drawing and the lighting are for the BlackWidow so far. To get a drawing of your own device,
+[send good photos of it](docs/DRAWING_DEVICES.md), or let an AI tool draw it from them.
+
 ## Privacy
 
-- Keys are matched in memory and forgotten. Keys you haven't customized are never logged or stored.
+- Keys are matched in memory and forgotten. They are never logged, saved or sent.
 - There is no network code, no analytics and no account.
 - While the Mac is locked, only media keys work.
+
+The [privacy policy](PRIVACY.md) lists everything the app saves on your Mac, and the few ways something you set up can use the internet.
 
 ## Contribute
 
@@ -150,6 +183,7 @@ Ideas, bug reports, device support and code are all welcome. Start with [CONTRIB
 | [Development](docs/DEVELOPMENT.md) | Building, testing, debugging and releasing |
 | [Architecture](docs/ARCHITECTURE.md) | How it works, and why it's built that way |
 | [Adding devices](docs/ADDING_DEVICES.md) | Unlocking special keys on more hardware |
+| [Drawing a device](docs/DRAWING_DEVICES.md) | Photos to take, and turning them into a drawing |
 | [App Store notes](docs/APP_STORE.md) | What a sandboxed version would lose |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 
