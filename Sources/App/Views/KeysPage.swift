@@ -95,6 +95,7 @@ private struct DeviceDetail: View {
     @State private var edits: LightingEdits
     @State private var confirmsForget = false
     @State private var showsInfo = false
+    @State private var windowHeight = CGFloat.infinity
     @State private var paintColor = Color(red: 1, green: 0.45, blue: 0.36)
     @Environment(\.undoManager) private var undoManager
 
@@ -122,6 +123,8 @@ private struct DeviceDetail: View {
         }
         .padding(.horizontal, 24).padding(.top, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // This page reaches the bottom of the window.
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { windowHeight = $0 }
         .onDisappear { edits.finish() }
         .confirmationDialog("Forget “\(item.name)”?", isPresented: $confirmsForget) {
             Button("Forget device and its keys", role: .destructive) { model.forget(item) }
@@ -263,7 +266,7 @@ private struct DeviceDetail: View {
             if let entry {
                 Button { showsInfo = true } label: { Image(systemName: "info.circle").frame(width: 16, height: 16) }
                     .controlSize(.large).help("About this \(item.kind.label.lowercased())").accessibilityLabel("About this \(item.kind.label.lowercased())")
-                    .sheet(isPresented: $showsInfo) { DeviceInfoSheet(model: model, entry: entry, item: item) }
+                    .sheet(isPresented: $showsInfo) { DeviceInfoSheet(model: model, entry: entry, item: item, room: windowHeight) }
             }
             if item.saved != nil {
                 Menu { Button("Forget this device…", role: .destructive) { confirmsForget = true } } label: { MoreIcon() }

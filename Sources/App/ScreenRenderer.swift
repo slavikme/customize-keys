@@ -140,11 +140,11 @@ enum ScreenRenderer {
             Mapping(id: "next", device: "shared", key: KeyID("razer.next")!, name: "Next Track", action: .media(.next)),
         ])], devices: [SavedDevice(id: "shared", name: "Studio keyboard", match: DeviceMatch(product: "Desk keyboard"))])
 
-        func info(back: Bool = false, zoomed: Bool = false, serial: String? = nil, saved: String = "") -> AnyView {
+        func info(back: Bool = false, zoomed: Bool = false, serial: String? = nil, saved: String = "", room: CGFloat = .infinity) -> AnyView {
             let model = sample()
             model.setSerial(saved, for: devices[0])
             guard let entry = model.entry(for: devices[0]) else { return AnyView(Text("The BlackWidow's drawing is missing")) }
-            return AnyView(DeviceInfoSheet(model: model, entry: entry, item: devices[0], showsBack: back, isZoomed: zoomed, draft: serial))
+            return AnyView(DeviceInfoSheet(model: model, entry: entry, item: devices[0], room: room, showsBack: back, isZoomed: zoomed, draft: serial))
         }
 
         return [
@@ -178,6 +178,7 @@ enum ScreenRenderer {
             ("19-permission-helper", nil, AnyView(PermissionHelper(permission: .control) {})), ("20-toast", nil, AnyView(Toast(text: "Work", symbol: "square.stack.3d.up.fill"))),
             ("21-menu-bar-icon", nil, AnyView(HStack(spacing: 20) { ForEach([false, true], id: \.self) { Image(nsImage: AppDelegate.statusImage(hasIssue: $0)) } }.padding().background(Theme.page).scaleEffect(1))),
             ("22-device-front", nil, info()), ("22b-device-back", nil, info(back: true)), ("22c-device-back-zoomed", nil, info(back: true, zoomed: true)), ("22d-device-serial", nil, info(back: true, zoomed: true, serial: "AB1234C56789012")),
+            ("22f-device-room-700", nil, info(room: 700)), ("22g-device-room-600", nil, info(back: true, saved: "AB1234C56789012", room: 600)),
             ("22e-device-serial-saved", nil, info(back: true, saved: "AB1234C56789012")),
             ("23-drawing-small", CGSize(width: 900, height: 600), drawing(["razer.m2"])),
             ("23b-drawing-wide", CGSize(width: 1500, height: 800), drawing(["razer.m2"], colors: sampleColors)),

@@ -6,6 +6,8 @@ struct DeviceInfoSheet: View {
     let model: AppModel
     let entry: DeviceLibrary.Entry
     let item: DeviceItem
+    /// The height of the window this opens over, to stay inside it.
+    var room = CGFloat.infinity
     @State var showsBack = false
     @State var isZoomed = false
     @State private var focus = Self.usualFocus
@@ -37,6 +39,13 @@ struct DeviceInfoSheet: View {
     }
 
     var body: some View {
+        UpToHeight(limit: room - 40) { sheet }
+            .frame(width: 900)
+            .background(Theme.page)
+            .tint(Theme.violet)
+    }
+
+    private var sheet: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
                 PageHeader(title: "\(entry.file.maker) \(entry.file.name)", subtitle: item.name == entry.file.name ? "About this \(kind)" : "About “\(item.name)”") {
@@ -46,7 +55,9 @@ struct DeviceInfoSheet: View {
                     }
                     .controlSize(.large).fixedSize()
                 }
-                picture
+                .layoutPriority(2)
+                // The details give up their height first.
+                picture.layoutPriority(1)
                 facts(facts)
             }
             .padding(24)
@@ -58,9 +69,6 @@ struct DeviceInfoSheet: View {
             }
             .padding(16)
         }
-        .frame(width: 900)
-        .background(Theme.page)
-        .tint(Theme.violet)
     }
 
     // MARK: Serial number
@@ -125,6 +133,7 @@ struct DeviceInfoSheet: View {
             .help(isZoomed ? "Move the pointer to look around. Click to zoom out" : "Click to zoom in")
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(showsBack ? "Drawing of the back" : "Drawing of the front")
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -138,7 +147,8 @@ struct DeviceInfoSheet: View {
                 }
                 .padding(14)
             }
-            .frame(height: 200)
+            // At least three rows and a half, because the half shows that there is more.
+            .frame(minHeight: 88, idealHeight: 230, maxHeight: 230)
         }
         .background(Theme.card)
         .clipShape(.rect(cornerRadius: 12))
@@ -169,6 +179,20 @@ struct DeviceInfoSheet: View {
 
     private static func unit(_ point: CGPoint, in size: CGSize) -> UnitPoint {
         UnitPoint(x: min(max(point.x / max(size.width, 1), 0), 1), y: min(max(point.y / max(size.height, 1), 0), 1))
+    }
+}
+
+/// As tall as its content likes to be, but not taller than the limit.
+private struct UpToHeight: Layout {
+    let limit: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews[0].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: ideal.width, height: min(ideal.height, limit))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 
