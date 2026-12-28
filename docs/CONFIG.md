@@ -90,9 +90,9 @@ Mac wakes. If you change the brightness on the keyboard itself, the app saves th
 and imports ignore it.
 
 `keys` works only for models whose key positions have been measured. `status.json` lists the keys that can have a
-color as `lightableKeys`, and the app ignores any others. No model has been measured yet. The keyboard saves the color
-for all keys, but probably not those for single keys, so they may last only until it is unplugged or sleeps without
-the app running.
+color as `lightableKeys`, and the app ignores any others. So far only the BlackWidow V4 Low-Profile HyperSpeed has been
+measured. The keyboard saves the color for all keys, but probably not those for single keys, so they may last only
+until it is unplugged or sleeps without the app running.
 
 ## Mapping fields
 
