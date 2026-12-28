@@ -12,7 +12,7 @@ enum Theme {
     static let cap = adaptive(.white, dark: NSColor(white: 0.24, alpha: 1))
     static let line = Color.primary.opacity(0.09)
 
-    private static func adaptive(_ light: NSColor, dark: NSColor) -> Color {
+    static func adaptive(_ light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light })
     }
 }

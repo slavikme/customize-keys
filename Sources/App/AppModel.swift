@@ -63,7 +63,9 @@ final class AppModel {
     var selectedDeviceID: String?
     /// What is picked on the device's drawing, by control id.
     var selectedControls: Set<String> = []
-    var isPainting = false { didSet { if isPainting { stopListening() } } }
+    /// Painting always starts with the brush.
+    var isPainting = false { didSet { if isPainting { stopListening() } else { isErasing = false } } }
+    var isErasing = false
     /// Whether customized keys are listed instead of drawn.
     var showsList = false { didSet { if !isPreview { UserDefaults.standard.set(showsList, forKey: Self.showsListKey) } } }
     /// Set by the app delegate.

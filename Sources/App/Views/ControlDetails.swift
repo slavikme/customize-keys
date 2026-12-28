@@ -27,7 +27,7 @@ struct ControlDetails: View {
     private var hint: some View {
         HStack(spacing: 10) {
             Image(systemName: model.isListening ? "ear" : model.isPainting ? "paintbrush" : "cursorarrow.click").foregroundStyle(.secondary)
-            Text(model.isListening ? "Press a key on your keyboard to pick it. Hold one and press others to pick several." : model.isPainting ? "⌘Z undoes a stroke. Turn Paint off to pick keys again." : edits.lightable.isEmpty ? "Click a key to choose what it does." : "Click a key to choose what it does and its color. Hold ⌘ to pick several.")
+            Text(model.isListening ? "Hold one key and press others to pick several." : model.isPainting ? "⌘Z undoes a stroke." : edits.lightable.isEmpty ? "Click a key to choose what it does." : "Click a key to choose what it does and its color. Hold ⌘ to pick several.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 4)

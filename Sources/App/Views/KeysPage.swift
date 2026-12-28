@@ -96,7 +96,6 @@ private struct DeviceDetail: View {
     @State private var confirmsForget = false
     @State private var showsInfo = false
     @State private var paintColor = Color(red: 1, green: 0.45, blue: 0.36)
-    @State private var isErasing = false
     @Environment(\.undoManager) private var undoManager
 
     init(model: AppModel, item: DeviceItem, edit: @escaping (MappingDraft) -> Void) {
@@ -143,43 +142,53 @@ private struct DeviceDetail: View {
             }
             Spacer(minLength: 0)
             if !model.showsList, item.connected != nil {
-                if model.isListening {
-                    Text(model.isSilencing ? "Hold Esc to stop" : "Keys still do their usual job, until you let the app control the Mac")
-                        .font(.callout).foregroundStyle(model.isSilencing ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange)).lineLimit(1)
-                }
                 Toggle(isOn: Binding(get: { model.isListening }, set: { $0 ? model.startListening() : model.stopListening() })) { Label("Listen", systemImage: "ear") }
-                    .toggleStyle(.button).help("Press keys on your keyboard to pick them here. Until you stop, they do nothing else")
+                    .toggleStyle(.button).tint(model.isListening ? buttonColor : Theme.violet).help("Press keys on your keyboard to pick them here. Until you stop, they do nothing else")
             }
             if !model.showsList, !edits.lightable.isEmpty {
                 if model.isPainting {
-                    Text("Click or drag across keys").font(.callout).foregroundStyle(.secondary).lineLimit(1)
-                    ColorPicker("Paint color", selection: $paintColor, supportsOpacity: false).labelsHidden().disabled(isErasing)
-                    Toggle(isOn: $isErasing) { Label("Eraser", systemImage: "eraser") }.toggleStyle(.button).help("Return keys to the color for all keys")
+                    ColorPicker("Paint color", selection: $paintColor, supportsOpacity: false).labelsHidden().disabled(model.isErasing)
+                    Toggle(isOn: Bindable(model).isErasing) { Label("Eraser", systemImage: "eraser") }.toggleStyle(.button).tint(model.isErasing ? buttonColor : Theme.violet).help("Return keys to the color for all keys")
                 }
-                Toggle(isOn: Bindable(model).isPainting) { Label("Paint", systemImage: "paintbrush") }.toggleStyle(.button)
+                Toggle(isOn: Bindable(model).isPainting) { Label("Paint", systemImage: "paintbrush") }.toggleStyle(.button).tint(model.isPainting ? buttonColor : Theme.violet)
                     .disabled(edits.shown?.on != true).help(edits.shown?.on == true ? "Color keys by clicking or dragging. ⌘Z undoes a stroke" : "Turn the lighting on to paint")
             }
         }
         .frame(height: 26)
     }
 
+    private var mode: DrawingMode? {
+        if model.isListening { return .listening(isSilencing: model.isSilencing) }
+        guard model.isPainting, edits.shown?.on == true, !edits.lightable.isEmpty else { return nil }
+        return model.isErasing ? .erasing : .painting
+    }
+
+    private var buttonColor: Color { mode?.buttonColor ?? Theme.violet }
+
     private func picture(_ drawing: DeviceDrawing) -> some View {
         GeometryReader { place in
-            let shape = drawing.bounds.width / drawing.bounds.height
+            let shape = drawing.bounds.width / drawing.bounds.height, label = mode == nil ? 0 : ModeFrame<EmptyView>.labelHeight
             if place.size.width >= 950 {
                 HStack(alignment: .top, spacing: 20) {
-                    interactive(drawing).frame(width: min(place.size.width - 320, place.size.height * shape))
+                    framed(drawing, width: min(place.size.width - 320, (place.size.height - label) * shape))
                     details(drawing).frame(maxWidth: .infinity)
                 }
             } else {
                 // Always leaves room for the details below.
-                let height = min(place.size.width / shape, max(place.size.height - 130, 120))
+                let height = min(place.size.width / shape, max(place.size.height - (mode == nil ? 130 : label + 100), 120))
                 VStack(spacing: 10) {
-                    interactive(drawing).frame(width: height * shape, height: height).frame(maxWidth: .infinity)
+                    framed(drawing, width: height * shape).frame(maxWidth: .infinity)
                     details(drawing)
                 }
             }
         }
+    }
+
+    private func framed(_ drawing: DeviceDrawing, width: CGFloat) -> some View {
+        ModeFrame(mode: mode, stop: { model.stopListening(); model.isPainting = false }) {
+            interactive(drawing).frame(width: width, height: width * drawing.bounds.height / drawing.bounds.width)
+        }
+        .frame(width: width)
     }
 
     private func details(_ drawing: DeviceDrawing) -> some View {
@@ -190,8 +199,8 @@ private struct DeviceDetail: View {
 
     private func interactive(_ drawing: DeviceDrawing) -> some View {
         let used = Set(model.mappings(for: item.id).filter(\.enabled).map(\.key)), device = item.connected?.id
-        let isPainting = model.isPainting && edits.shown?.on == true && !edits.lightable.isEmpty
-        let color = isErasing ? nil : Lighting.RGB(paintColor)
+        let isPainting = mode == .painting || mode == .erasing
+        let color = model.isErasing ? nil : Lighting.RGB(paintColor)
         return InteractiveDrawing(
             drawing: drawing, colors: edits.colors(of: drawing.controls),
             customized: Set(drawing.controls.filter { $0.key.map(used.contains) == true }.map(\.id)),

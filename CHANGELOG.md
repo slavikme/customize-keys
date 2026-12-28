@@ -18,6 +18,7 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
   A list of customized keys is still there.
 - Listen: press keys on the keyboard to pick them on the drawing. They do nothing else until you stop. Hold one and press others to pick
   several, and hold Esc to stop.
+- While listening, painting or erasing, the drawing has a colored outline and a label that says what happens. Each has its own color.
 - Your own serial number on the drawing's label, if you type it. It stays on your Mac and is never exported.
 - A [privacy policy](PRIVACY.md).
 - A picture of the BlackWidow from the front and the back, with its model, part and approval numbers. Turn it around, or click to zoom

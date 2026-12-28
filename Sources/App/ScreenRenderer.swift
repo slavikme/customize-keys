@@ -99,7 +99,7 @@ enum ScreenRenderer {
                 model.loadPreview(config, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": status])
             }
         }
-        func drawing(_ selected: Set<String>, colors: [KeyID: Lighting.RGB] = [:], held: [String] = [], on: Bool = true, product: Int = 0x02CC, painting: Bool = false, listening: Bool = false) -> AnyView {
+        func drawing(_ selected: Set<String>, colors: [KeyID: Lighting.RGB] = [:], held: [String] = [], on: Bool = true, product: Int = 0x02CC, painting: Bool = false, erasing: Bool = false, listening: Bool = false) -> AnyView {
             main { model in
                 var changed = config, items = devices, down = HeldControls()
                 changed.devices[0].lighting?.keys = colors; changed.devices[0].lighting?.on = on
@@ -112,7 +112,7 @@ enum ScreenRenderer {
                 for key in held { down.down(KeyID(key)!, on: "razer") }
                 let now = CurrentLighting(level: on ? 204 : 0, color: colors.isEmpty ? changed.devices[0].lighting?.color : nil, showsKeyColors: !colors.isEmpty)
                 model.loadPreview(changed, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": .known(now)], held: down, listening: listening)
-                model.selectedControls = selected; model.isPainting = painting
+                model.selectedControls = selected; model.isPainting = painting; model.isErasing = erasing
             }
         }
         func onboarding(_ step: OnboardingStep, _ permissions: PermissionReading = .init()) -> AnyView {
@@ -171,6 +171,7 @@ enum ScreenRenderer {
             ("23c-drawing-lights-off", window, drawing([], on: false)), ("23d-drawing-dongle", window, drawing(["razer.rollerUp"], product: 0x02C9)),
             ("23e-drawing-fn", window, drawing(["razer.fn"])), ("23f-drawing-several", window, drawing(["keyboard.a", "keyboard.s", "keyboard.d"], colors: sampleColors)),
             ("23h-drawing-listening", window, drawing([], listening: true)), ("23i-drawing-listened", window, drawing(["keyboard.w"], held: ["keyboard.w"], listening: true)),
+            ("23j-drawing-erase", window, drawing([], colors: sampleColors, painting: true, erasing: true)), ("23k-drawing-listening-wide", CGSize(width: 1500, height: 800), drawing([], listening: true)),
             ("23g-drawing-paint", window, drawing([], colors: sampleColors, painting: true)),
         ]
     }
