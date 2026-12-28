@@ -40,6 +40,25 @@ enum ScreenRenderer {
         try? image.representation(using: .png, properties: [:])?.write(to: url)
     }
 
+    /// A device of another shape than the BlackWidow.
+    private static func madeUp(_ viewBox: String) -> DeviceLibrary.Entry? {
+        let size = viewBox.split(separator: " ").compactMap { Double($0) }, folder = FileManager.default.temporaryDirectory.appending(path: "customize-keys-made-up-\(ProcessInfo.processInfo.processIdentifier)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let device = folder.appending(path: "device")
+        let body = ##"<rect width="\##(size[2])" height="\##(size[3])" rx="12" fill="#3a3a3c"/>"##
+        let button = ##"<g data-key="button.1"><rect data-part="cap" x="8" y="8" width="20" height="20" rx="4" fill="#59595c"/></g>"##
+        let details = (1...9).map { #"{ "name": "Detail \#($0)", "value": "What the label says" }"# }.joined(separator: ",")
+        let file = #"{ "format": 1, "id": "made-up", "name": "Sample", "maker": "Made-up", "kind": "mouse", "match": [{ "vendorID": "0x0001", "productIDs": ["0x0001"] }], "layouts": [{ "id": "one", "name": "One", "file": "front.svg", "back": "back.svg", "details": [\#(details)] }] }"#
+        func svg(_ content: String) -> String { #"<svg xmlns="http://www.w3.org/2000/svg" viewBox="\#(viewBox)">\#(content)</svg>"# }
+        do {
+            try FileManager.default.createDirectory(at: device, withIntermediateDirectories: true)
+            for (name, text) in [("device.json", file), ("front.svg", svg(body + button)), ("back.svg", svg(body))] { try Data(text.utf8).write(to: device.appending(path: name)) }
+        } catch { return nil }
+        let library = DeviceLibrary(folders: [folder])
+        library.problems.forEach { print("The made-up device: \($0.message)") }
+        return library.entries.first
+    }
+
     /// Clicks and drags on a drawing with real events, in a window nobody sees. Prints what went wrong, and returns whether all went well.
     static func tryDrawing() -> Bool {
         final class Result { var selection: Set<String> = [], strokes: [(keys: Set<KeyID>, ended: Bool)] = [] }
@@ -82,6 +101,26 @@ enum ScreenRenderer {
         drag(["keyboard.a", "keyboard.f"], in: painting)
         check("Painting A to F", result.strokes.last?.ended == true && result.strokes.last?.keys == Set(["a", "s", "d", "f"].compactMap { KeyID("keyboard.\($0)") }) && result.strokes.count(where: \.ended) == 1)
         painting.close()
+        // Resizing the window moves the details, and must not end typing the serial number.
+        if let entry = model.entry(for: devices[0]) {
+            let page = NSHostingView(rootView: DeviceInfoPage(model: model, entry: entry, item: devices[0], draft: "AB1234"))
+            let window = FrontWindow(contentRect: CGRect(x: -9000, y: -9000, width: 800, height: 700), styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = page
+            window.orderBack(nil)
+            func field(in view: NSView) -> NSTextField? { (view as? NSTextField).flatMap { $0.isEditable ? $0 : nil } ?? view.subviews.lazy.compactMap { field(in: $0) }.first }
+            func place(_ field: NSTextField) -> CGFloat { field.convert(field.bounds, to: nil).minX }
+            RunLoop.main.run(until: .now + 0.3)
+            if let before = field(in: page) {
+                window.makeFirstResponder(before)
+                let old = place(before)
+                window.setContentSize(CGSize(width: 1300, height: 500))
+                RunLoop.main.run(until: .now + 0.3)
+                if place(before) < old + 400 { problems.append("The details didn't move to the right: \(old) to \(place(before))") }
+                if field(in: page) !== before || before.currentEditor() == nil || before.stringValue != "AB1234" { problems.append("Resizing ended typing the serial number") }
+            } else { problems.append("There is no field for the serial number") }
+            window.close()
+        }
         // An action that can't be saved yet has to say why.
         for kind in KeyAction.Kind.allCases {
             let empty = ActionDraft(kind: kind)
@@ -140,11 +179,17 @@ enum ScreenRenderer {
             Mapping(id: "next", device: "shared", key: KeyID("razer.next")!, name: "Next Track", action: .media(.next)),
         ])], devices: [SavedDevice(id: "shared", name: "Studio keyboard", match: DeviceMatch(product: "Desk keyboard"))])
 
-        func info(back: Bool = false, zoomed: Bool = false, serial: String? = nil, saved: String = "", room: CGFloat = .infinity) -> AnyView {
+        /// As it is inside the app's window: next to the sidebar, below the title bar.
+        func info(_ shape: String? = nil, back: Bool = false, zoomed: Bool = false, serial: String? = nil, saved: String = "") -> AnyView {
             let model = sample()
             model.setSerial(saved, for: devices[0])
-            guard let entry = model.entry(for: devices[0]) else { return AnyView(Text("The BlackWidow's drawing is missing")) }
-            return AnyView(DeviceInfoSheet(model: model, entry: entry, item: devices[0], room: room, showsBack: back, isZoomed: zoomed, draft: serial))
+            guard let entry = shape.map(madeUp) ?? model.entry(for: devices[0]) else { return AnyView(Text("The drawing is missing")) }
+            return AnyView(HStack(spacing: 0) {
+                Color.primary.opacity(0.035).frame(width: 196)
+                Divider()
+                DeviceInfoPage(model: model, entry: entry, item: devices[0], showsBack: back, isZoomed: zoomed, draft: serial).padding(.horizontal, 24).padding(.top, 28)
+            }
+            .background(Theme.page).tint(Theme.violet))
         }
 
         return [
@@ -177,9 +222,13 @@ enum ScreenRenderer {
             ("18-menu-bar-problems", nil, AnyView(MenuBarView(model: sample(permissions: .init(inputMonitoring: .missing, control: .needsRelaunch))) { _ in })),
             ("19-permission-helper", nil, AnyView(PermissionHelper(permission: .control) {})), ("20-toast", nil, AnyView(Toast(text: "Work", symbol: "square.stack.3d.up.fill"))),
             ("21-menu-bar-icon", nil, AnyView(HStack(spacing: 20) { ForEach([false, true], id: \.self) { Image(nsImage: AppDelegate.statusImage(hasIssue: $0)) } }.padding().background(Theme.page).scaleEffect(1))),
-            ("22-device-front", nil, info()), ("22b-device-back", nil, info(back: true)), ("22c-device-back-zoomed", nil, info(back: true, zoomed: true)), ("22d-device-serial", nil, info(back: true, zoomed: true, serial: "AB1234C56789012")),
-            ("22f-device-room-700", nil, info(room: 700)), ("22g-device-room-600", nil, info(back: true, saved: "AB1234C56789012", room: 600)),
-            ("22e-device-serial-saved", nil, info(back: true, saved: "AB1234C56789012")),
+            ("22-device-front", window, main { $0.showsInfo = true }), ("22b-device-back", window, info(back: true)), ("22c-device-back-zoomed", window, info(back: true, zoomed: true)),
+            ("22d-device-serial", window, info(back: true, zoomed: true, serial: "AB1234C56789012")), ("22e-device-serial-saved", window, info(back: true, saved: "AB1234C56789012")),
+            ("22f-device-small", CGSize(width: 900, height: 600), info(back: true, zoomed: true, serial: "AB1234C56789012")), ("22g-device-large", CGSize(width: 1600, height: 1100), info(saved: "AB1234C56789012")),
+            ("22h-device-short", CGSize(width: 1500, height: 600), info(back: true, saved: "AB1234C56789012")), ("22i-device-short-serial", CGSize(width: 1500, height: 600), info(back: true, zoomed: true, serial: "AB1234C56789012")),
+            ("22j-device-short-empty", CGSize(width: 1500, height: 600), info()),
+            ("22k-device-square", window, info("0 0 100 100")), ("22l-device-tall", window, info("0 0 60 110")), ("22m-device-tall-window", CGSize(width: 900, height: 1200), info("0 0 60 110")),
+            ("22n-device-strip", CGSize(width: 900, height: 600), info("0 0 400 40")),
             ("23-drawing-small", CGSize(width: 900, height: 600), drawing(["razer.m2"])),
             ("23b-drawing-wide", CGSize(width: 1500, height: 800), drawing(["razer.m2"], colors: sampleColors)),
             ("23c-drawing-lights-off", window, drawing([], on: false)), ("23d-drawing-dongle", window, drawing(["razer.rollerUp"], product: 0x02C9)),

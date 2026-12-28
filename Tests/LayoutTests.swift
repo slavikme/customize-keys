@@ -699,3 +699,32 @@ struct ListeningTests {
         #expect(swallowed == [true, false, true, false, true, true])
     }
 }
+
+struct InfoLayoutTests {
+    private func fit(_ width: CGFloat, _ height: CGFloat, _ shape: CGFloat) -> InfoLayout { InfoLayout(room: CGSize(width: width, height: height), shape: shape, leastDetails: 160) }
+
+    @Test func putsTheDetailsWhereTheDrawingIsBigger() {
+        // A keyboard, in an ordinary window and in a wide but short one.
+        #expect(!fit(780, 580, 2.75).isBeside)
+        #expect(fit(1250, 480, 2.75).isBeside)
+        // Something as tall as a mouse is limited by the height, unless the window is tall.
+        #expect(fit(780, 580, 0.6).isBeside)
+        #expect(!fit(650, 1100, 0.6).isBeside)
+    }
+
+    @Test func alwaysFitsAndKeepsTheShape() {
+        for shape in [0.2, 0.6, 1, 1.6, 2.75, 10] as [CGFloat] {
+            for width in stride(from: 640, through: 2600, by: 70) as StrideThrough<CGFloat> {
+                for height in stride(from: 420, through: 1500, by: 60) as StrideThrough<CGFloat> {
+                    let fit = fit(width, height, shape), drawing = fit.drawing
+                    #expect(abs(drawing.width / drawing.height - shape) < 0.001)
+                    if fit.isBeside {
+                        #expect(drawing.width + InfoLayout.gap + fit.detailsWidth <= width + 0.001 && drawing.height <= height + 0.001 && fit.detailsWidth >= 319.999)
+                    } else {
+                        #expect(drawing.width <= width + 0.001 && drawing.height + InfoLayout.gap + 160 <= height + 0.001)
+                    }
+                }
+            }
+        }
+    }
+}

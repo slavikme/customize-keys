@@ -7,9 +7,12 @@ struct KeysPage: View {
 
     private var selected: DeviceItem? { model.devices.first { $0.id == model.selectedDeviceID } }
 
+    private var showsInfo: Bool { model.showsInfo && selected.flatMap(model.entry) != nil }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            deviceStrip
+            // The room is for the device then.
+            if !showsInfo { deviceStrip }
             if let selected {
                 // By the device itself, because saving it for the first time gives it another id.
                 DeviceDetail(model: model, item: selected, edit: { editing = $0 }).id(selected.connected?.id ?? selected.id)
@@ -20,10 +23,10 @@ struct KeysPage: View {
         .sheet(item: $editing) { MappingEditor(model: model, draft: $0) }
         // Its fields need the keys.
         .onChange(of: editing != nil) { if editing != nil { model.stopListening() } }
-        .onDisappear { model.stopListening() }
+        .onDisappear { model.stopListening(); model.showsInfo = false }
         .onChange(of: model.selectedDeviceID) { old, new in
             // Not when the same device was only saved.
-            if !model.devices.contains(where: { $0.id == new && $0.connected != nil && "hw:\($0.connected!.id)" == old }) { model.selectedControls = []; model.isPainting = false; model.stopListening() }
+            if !model.devices.contains(where: { $0.id == new && $0.connected != nil && "hw:\($0.connected!.id)" == old }) { model.selectedControls = []; model.isPainting = false; model.showsInfo = false; model.stopListening() }
         }
     }
 
@@ -94,8 +97,6 @@ private struct DeviceDetail: View {
     let edit: (MappingDraft) -> Void
     @State private var edits: LightingEdits
     @State private var confirmsForget = false
-    @State private var showsInfo = false
-    @State private var windowHeight = CGFloat.infinity
     @State private var paintColor = Color(red: 1, green: 0.45, blue: 0.36)
     @Environment(\.undoManager) private var undoManager
 
@@ -108,6 +109,18 @@ private struct DeviceDetail: View {
 
     var body: some View {
         let entry = entry, drawing = entry?.drawing(item.saved?.layout)
+        Group {
+            if model.showsInfo, let entry { DeviceInfoPage(model: model, entry: entry, item: item) } else { keys(entry, drawing) }
+        }
+        .padding(.horizontal, 24).padding(.top, model.showsInfo && entry != nil ? 14 : 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onDisappear { edits.finish() }
+        .confirmationDialog("Forget “\(item.name)”?", isPresented: $confirmsForget) {
+            Button("Forget device and its keys", role: .destructive) { model.forget(item) }
+        } message: { Text("This removes its customized keys from every configuration.") }
+    }
+
+    private func keys(_ entry: DeviceLibrary.Entry?, _ drawing: DeviceDrawing?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             header(entry)
             libraryProblems
@@ -121,14 +134,6 @@ private struct DeviceDetail: View {
                 Link("Add a drawing of this device", destination: AppInfo.drawingGuide).font(.callout).padding(.bottom, 14)
             }
         }
-        .padding(.horizontal, 24).padding(.top, 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // This page reaches the bottom of the window.
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { windowHeight = $0 }
-        .onDisappear { edits.finish() }
-        .confirmationDialog("Forget “\(item.name)”?", isPresented: $confirmsForget) {
-            Button("Forget device and its keys", role: .destructive) { model.forget(item) }
-        } message: { Text("This removes its customized keys from every configuration.") }
     }
 
     // MARK: Drawing
@@ -263,10 +268,9 @@ private struct DeviceDetail: View {
                 }
                 if let detected = item.connected?.detectedName, detected != item.name { Text(detected).font(.callout).foregroundStyle(.secondary).lineLimit(1) }
             }
-            if let entry {
-                Button { showsInfo = true } label: { Image(systemName: "info.circle").frame(width: 16, height: 16) }
+            if entry != nil {
+                Button { model.showsInfo = true } label: { Image(systemName: "info.circle").frame(width: 16, height: 16) }
                     .controlSize(.large).help("About this \(item.kind.label.lowercased())").accessibilityLabel("About this \(item.kind.label.lowercased())")
-                    .sheet(isPresented: $showsInfo) { DeviceInfoSheet(model: model, entry: entry, item: item, room: windowHeight) }
             }
             if item.saved != nil {
                 Menu { Button("Forget this device…", role: .destructive) { confirmsForget = true } } label: { MoreIcon() }

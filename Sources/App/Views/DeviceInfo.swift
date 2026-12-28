@@ -2,19 +2,18 @@ import KeysCore
 import SwiftUI
 
 /// What a device looks like from both sides, and what its label says.
-struct DeviceInfoSheet: View {
+struct DeviceInfoPage: View {
     let model: AppModel
     let entry: DeviceLibrary.Entry
     let item: DeviceItem
-    /// The height of the window this opens over, to stay inside it.
-    var room = CGFloat.infinity
     @State var showsBack = false
     @State var isZoomed = false
     @State private var focus = Self.usualFocus
     /// The serial number while it is being typed.
     @State var draft: String?
     @FocusState private var isTyping: Bool
-    @Environment(\.dismiss) private var dismiss
+    /// The height of all details, so their card isn't taller than they are.
+    @State private var factsHeight = CGFloat.infinity
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let zoom: CGFloat = 3.4
@@ -38,70 +37,89 @@ struct DeviceInfoSheet: View {
         return facts
     }
 
+    private var hasSerial: Bool { entry.back(layout)?.serialBounds != nil }
+    private static let serialHeight: CGFloat = 70
+    /// Three rows and a half, because the half shows that there is more.
+    private static let leastFacts: CGFloat = 88
+
     var body: some View {
-        UpToHeight(limit: room - 40) { sheet }
-            .frame(width: 900)
-            .background(Theme.page)
-            .tint(Theme.violet)
+        VStack(alignment: .leading, spacing: 14) {
+            GeometryReader { header(isNarrow: $0.size.width < 820) }.frame(height: 46)
+            if let front = entry.drawing(layout) {
+                GeometryReader { place in
+                    let fit = InfoLayout(room: place.size, shape: front.bounds.width / front.bounds.height, leastDetails: Self.leastFacts + (hasSerial ? Self.serialHeight + 1 : 0))
+                    // The same views in both, so resizing the window doesn't end typing.
+                    let arrangement = fit.isBeside ? AnyLayout(HStackLayout(alignment: .top, spacing: InfoLayout.gap)) : AnyLayout(VStackLayout(spacing: InfoLayout.gap))
+                    arrangement {
+                        picture(front).frame(width: fit.drawing.width, height: fit.drawing.height).frame(maxWidth: .infinity)
+                        details(isNarrow: fit.isBeside).frame(width: fit.detailsWidth)
+                    }
+                    .frame(width: place.size.width, height: place.size.height, alignment: .top)
+                }
+            }
+        }
+        .padding(.bottom, 20)
     }
 
-    private var sheet: some View {
-        VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 16) {
-                PageHeader(title: "\(entry.file.maker) \(entry.file.name)", subtitle: item.name == entry.file.name ? "About this \(kind)" : "About “\(item.name)”") {
-                    HStack {
-                        Button { zoom(at: nil) } label: { Label(isZoomed ? "Zoom out" : "Zoom in", systemImage: isZoomed ? "minus.magnifyingglass" : "plus.magnifyingglass") }
-                        if back != nil { Button(action: turn) { Label("Turn around", systemImage: "arrow.trianglehead.2.clockwise.rotate.90") } }
-                    }
-                    .controlSize(.large).fixedSize()
-                }
-                .layoutPriority(2)
-                // The details give up their height first.
-                picture.layoutPriority(1)
-                facts(facts)
+    private func header(isNarrow: Bool) -> some View {
+        HStack(spacing: 14) {
+            // While typing, Escape only cancels that.
+            Button { model.showsInfo = false } label: { Label("Back", systemImage: "chevron.left") }
+                .keyboardShortcut(draft == nil ? .cancelAction : nil).fixedSize()
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(entry.file.maker) \(entry.file.name)").font(.system(.title2, design: .rounded, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(item.name == entry.file.name ? "About this \(kind)" : "About “\(item.name)”").foregroundStyle(.secondary).lineLimit(1)
             }
-            .padding(24)
-            Divider()
-            HStack {
-                Spacer()
-                // While typing, Return saves the serial number.
-                Button("Done") { dismiss() }.keyboardShortcut(draft == nil ? .defaultAction : nil).buttonStyle(.borderedProminent).controlSize(.large).disabled(draft != nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            let tools = HStack {
+                Button { zoom(at: nil) } label: { Label(isZoomed ? "Zoom out" : "Zoom in", systemImage: isZoomed ? "minus.magnifyingglass" : "plus.magnifyingglass") }
+                    .help(isZoomed ? "Zoom out" : "Zoom in")
+                if back != nil { Button(action: turn) { Label("Turn around", systemImage: "arrow.trianglehead.2.clockwise.rotate.90") }.help("Turn around") }
             }
-            .padding(16)
+            .fixedSize()
+            if isNarrow { tools.labelStyle(.iconOnly) } else { tools.labelStyle(.titleAndIcon) }
         }
+        .controlSize(.large).frame(height: 46)
     }
 
     // MARK: Serial number
 
-    private var serialNumber: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "barcode").font(.title2).foregroundStyle(serial.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.violet)).frame(width: 30)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Serial number").font(.callout).foregroundStyle(.secondary)
-                if draft != nil {
-                    TextField("Serial number", text: Binding(get: { draft ?? "" }, set: { draft = SerialNumber.cleaned($0) }), prompt: Text("As on the label"))
-                        .textFieldStyle(.roundedBorder).font(.title3.monospaced()).frame(width: 260).focused($isTyping)
-                } else if serial.isEmpty {
-                    Text("Not added yet").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
-                } else {
-                    HStack(spacing: 12) {
-                        Text(serial).font(.title2.monospaced().weight(.bold)).textSelection(.enabled)
-                        Button("Change", action: typeSerial)
+    private func serialNumber(isNarrow: Bool) -> some View {
+        let arrangement = isNarrow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 9)) : AnyLayout(HStackLayout(spacing: 14))
+        return arrangement {
+            HStack(spacing: 14) {
+                Image(systemName: "barcode").font(.title2).foregroundStyle(serial.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.violet)).frame(width: 30)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Serial number").font(.callout).foregroundStyle(.secondary)
+                    if draft != nil {
+                        TextField("Serial number", text: Binding(get: { draft ?? "" }, set: { draft = SerialNumber.cleaned($0) }), prompt: Text("As on the label"))
+                            .textFieldStyle(.roundedBorder).font(.title3.monospaced()).frame(maxWidth: 260).focused($isTyping)
+                    } else if serial.isEmpty {
+                        Text("Not added yet").font(.title3.weight(.semibold)).foregroundStyle(.secondary).fixedSize()
+                    } else {
+                        HStack(spacing: 12) {
+                            Text(serial).font(.title2.monospaced().weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).textSelection(.enabled)
+                            Button("Change", action: typeSerial).fixedSize()
+                        }
                     }
                 }
             }
-            Spacer(minLength: 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Label(draft != nil ? "Stays only on this Mac. Leave it empty to remove it." : serial.isEmpty ? "The drawing shows a made-up one. Add yours to see it on the label. It stays only on this Mac."
                   : "Kept only on this Mac.", systemImage: "lock.fill")
-                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 330, alignment: .trailing)
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 330, alignment: isNarrow ? .leading : .trailing)
             if draft != nil {
-                Button("Cancel") { draft = nil }.keyboardShortcut(.cancelAction)
-                Button("Save", action: saveSerial).keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                HStack {
+                    Button("Cancel") { draft = nil }.keyboardShortcut(.cancelAction)
+                    Button("Save", action: saveSerial).keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                }
+                .fixedSize()
             } else if serial.isEmpty {
-                Button("Add yours", action: typeSerial).buttonStyle(.borderedProminent)
+                Button("Add yours", action: typeSerial).buttonStyle(.borderedProminent).fixedSize()
             }
         }
-        .frame(height: 50).padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, 14).padding(.vertical, isNarrow ? 12 : 0)
+        .frame(height: isNarrow ? nil : Self.serialHeight)
         .background(Theme.violet.opacity(serial.isEmpty && draft == nil ? 0.04 : 0.10))
     }
 
@@ -120,35 +138,32 @@ struct DeviceInfoSheet: View {
         draft = nil
     }
 
-    @ViewBuilder private var picture: some View {
-        if let front = entry.drawing(layout) {
-            GeometryReader { place in
-                TwoSides(angle: showsBack ? 180 : 0, front: front, back: back ?? front, zoom: isZoomed ? Self.zoom : 1, focus: focus)
-                    .contentShape(.rect)
-                    .onContinuousHover { if isZoomed, case .active(let point) = $0 { focus = Self.unit(point, in: place.size) } }
-                    .onTapGesture { zoom(at: Self.unit($0, in: place.size)) }
-            }
-            .aspectRatio(front.bounds.width / front.bounds.height, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: 9))
-            .help(isZoomed ? "Move the pointer to look around. Click to zoom out" : "Click to zoom in")
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(showsBack ? "Drawing of the back" : "Drawing of the front")
-            .frame(maxWidth: .infinity)
+    private func picture(_ front: DeviceDrawing) -> some View {
+        GeometryReader { place in
+            TwoSides(angle: showsBack ? 180 : 0, front: front, back: back ?? front, zoom: isZoomed ? Self.zoom : 1, focus: focus)
+                .contentShape(.rect)
+                .onContinuousHover { if isZoomed, case .active(let point) = $0 { focus = Self.unit(point, in: place.size) } }
+                .onTapGesture { zoom(at: Self.unit($0, in: place.size)) }
         }
+        .clipShape(.rect(cornerRadius: 9))
+        .help(isZoomed ? "Move the pointer to look around. Click to zoom out" : "Click to zoom in")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(showsBack ? "Drawing of the back" : "Drawing of the front")
     }
 
-    private func facts(_ facts: [DeviceFile.Detail]) -> some View {
-        VStack(spacing: 0) {
-            if entry.back(layout)?.serialBounds != nil { serialNumber; Divider() }
+    private func details(isNarrow: Bool) -> some View {
+        let facts = facts, half = isNarrow ? facts.count : (facts.count + 1) / 2
+        return VStack(spacing: 0) {
+            if hasSerial { serialNumber(isNarrow: isNarrow); Divider() }
             ScrollView {
                 HStack(alignment: .top, spacing: 28) {
-                    column(facts.prefix((facts.count + 1) / 2))
-                    column(facts.dropFirst((facts.count + 1) / 2))
+                    column(facts.prefix(half))
+                    if !isNarrow { column(facts.dropFirst(half)) }
                 }
                 .padding(14)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { factsHeight = $0 }
             }
-            // At least three rows and a half, because the half shows that there is more.
-            .frame(minHeight: 88, idealHeight: 230, maxHeight: 230)
+            .frame(maxHeight: factsHeight)
         }
         .background(Theme.card)
         .clipShape(.rect(cornerRadius: 12))
@@ -179,20 +194,6 @@ struct DeviceInfoSheet: View {
 
     private static func unit(_ point: CGPoint, in size: CGSize) -> UnitPoint {
         UnitPoint(x: min(max(point.x / max(size.width, 1), 0), 1), y: min(max(point.y / max(size.height, 1), 0), 1))
-    }
-}
-
-/// As tall as its content likes to be, but not taller than the limit.
-private struct UpToHeight: Layout {
-    let limit: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let ideal = subviews[0].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
-        return CGSize(width: ideal.width, height: min(ideal.height, limit))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

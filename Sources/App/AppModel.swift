@@ -66,6 +66,8 @@ final class AppModel {
     /// Painting always starts with the brush.
     var isPainting = false { didSet { if isPainting { stopListening() } else { isErasing = false } } }
     var isErasing = false
+    /// Whether the selected device's drawing and label are shown up close, instead of its keys.
+    var showsInfo = false { didSet { if showsInfo { stopListening() } } }
     /// Whether customized keys are listed instead of drawn.
     var showsList = false { didSet { if !isPreview { UserDefaults.standard.set(showsList, forKey: Self.showsListKey) } } }
     /// Set by the app delegate.
