@@ -52,7 +52,7 @@ extension DrawingMode {
     }
 }
 
-/// Puts a colored outline around the drawing while a mode is on, with a label that says what the mode does.
+/// Puts the drawing on a colored box while a mode is on, with a label that says what the mode does.
 struct ModeFrame<Content: View>: View {
     let mode: DrawingMode?
     let stop: () -> Void
@@ -68,7 +68,7 @@ struct ModeFrame<Content: View>: View {
             content
         }
         .background {
-            if let mode { RoundedRectangle(cornerRadius: 14).strokeBorder(mode.color, lineWidth: 4).padding([.horizontal, .bottom], -gap) }
+            if let mode { RoundedRectangle(cornerRadius: 14).fill(mode.color).padding([.horizontal, .bottom], -gap) }
         }
         .onChange(of: mode) { AccessibilityNotification.Announcement(mode.map { "\($0.name). \($0.explanation)" } ?? "Stopped").post() }
     }
@@ -85,8 +85,6 @@ struct ModeFrame<Content: View>: View {
             .buttonStyle(.plain).fixedSize().accessibilityLabel("Stop \(mode.name.lowercased())")
         }
         .foregroundStyle(.white).padding(.horizontal, 8)
-        .frame(height: Self.labelHeight - gap)
-        .background { UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14).fill(mode.color).padding(.horizontal, -gap) }
-        .padding(.bottom, gap)
+        .frame(height: Self.labelHeight)
     }
 }

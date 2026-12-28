@@ -172,6 +172,7 @@ enum ScreenRenderer {
             ("23e-drawing-fn", window, drawing(["razer.fn"])), ("23f-drawing-several", window, drawing(["keyboard.a", "keyboard.s", "keyboard.d"], colors: sampleColors)),
             ("23h-drawing-listening", window, drawing([], listening: true)), ("23i-drawing-listened", window, drawing(["keyboard.w"], held: ["keyboard.w"], listening: true)),
             ("23j-drawing-erase", window, drawing([], colors: sampleColors, painting: true, erasing: true)), ("23k-drawing-listening-wide", CGSize(width: 1500, height: 800), drawing([], listening: true)),
+            ("23l-drawing-large", CGSize(width: 1500, height: 1000), drawing(["razer.m2"], colors: sampleColors)), ("23m-drawing-short", CGSize(width: 1500, height: 600), drawing(["razer.m2"], colors: sampleColors)),
             ("23g-drawing-paint", window, drawing([], colors: sampleColors, painting: true)),
         ]
     }

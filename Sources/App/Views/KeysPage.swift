@@ -165,21 +165,23 @@ private struct DeviceDetail: View {
 
     private var buttonColor: Color { mode?.buttonColor ?? Theme.violet }
 
+    /// The details go below, or to the right where that leaves a bigger drawing: in a wide but short window.
     private func picture(_ drawing: DeviceDrawing) -> some View {
         GeometryReader { place in
-            let shape = drawing.bounds.width / drawing.bounds.height, label = mode == nil ? 0 : ModeFrame<EmptyView>.labelHeight
-            if place.size.width >= 950 {
+            // Always keeps room for a mode's label, so that turning one on doesn't resize the drawing.
+            let shape = drawing.bounds.width / drawing.bounds.height, height = place.size.height - ModeFrame<EmptyView>.labelHeight
+            let below = min(place.size.width, max(height - 100, 120) * shape), beside = min(place.size.width - 320, height * shape)
+            if place.size.width >= 950, beside > below {
                 HStack(alignment: .top, spacing: 20) {
-                    framed(drawing, width: min(place.size.width - 320, (place.size.height - label) * shape))
+                    framed(drawing, width: beside)
                     details(drawing).frame(maxWidth: .infinity)
                 }
             } else {
-                // Always leaves room for the details below.
-                let height = min(place.size.width / shape, max(place.size.height - (mode == nil ? 130 : label + 100), 120))
                 VStack(spacing: 10) {
-                    framed(drawing, width: height * shape).frame(maxWidth: .infinity)
-                    details(drawing)
+                    framed(drawing, width: below)
+                    details(drawing).frame(width: max(below, min(place.size.width, 700)))
                 }
+                .frame(maxWidth: .infinity)
             }
         }
     }
