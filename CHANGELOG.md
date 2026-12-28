@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Choosing Button 6 for "Click the mouse" showed a line instead of its name.
+
 ## [1.1.1] - 2026-12-28
 
 ### Added

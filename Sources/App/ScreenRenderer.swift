@@ -188,8 +188,11 @@ enum ScreenRenderer {
         unfinished.action.kind = .openApp; unfinished.onlyInApps = ["com.apple.Safari"]
         unfinishedStep.action.kind = .sequence; unfinishedStep.action.steps = [ActionDraft(.openApp(app: "com.apple.Safari", hideIfActive: false)), ActionDraft(kind: .openURL)]
         let mappings = config.configurations[0].mappings
-        var clicking = MappingDraft(mappings[1])
-        clicking.action.kind = .click; clicking.action.button = .forward
+        func clicking(_ button: MouseButton) -> MappingDraft {
+            var draft = MappingDraft(mappings[1])
+            draft.action.kind = .click; draft.action.button = button
+            return draft
+        }
         let shared = ImportCandidate(configurations: [Configuration(id: "shared", name: "Editing", mappings: [
             Mapping(id: "m1", device: "shared", key: KeyID("razer.m1")!, name: "Export", action: .runCommand("~/bin/export-video --quality high")),
             Mapping(id: "m2", device: "shared", key: KeyID("razer.m2")!, name: "Browser", action: .openApp(app: "com.apple.Safari", hideIfActive: false)),
@@ -232,7 +235,9 @@ enum ScreenRenderer {
             ("08-add-key-listening", nil, editor(MappingDraft())), ("09-add-key-choose-action", nil, editor(choosing)),
             ("09b-add-key-no-app", nil, editor(unfinished)), ("09c-add-key-unfinished-step", nil, editor(unfinishedStep)),
             ("10-edit-sequence", nil, editor(MappingDraft(mappings[3]))), ("11-edit-shortcut-needs-permission", nil, editor(MappingDraft(mappings[1]), permissions: .init(inputMonitoring: .granted))),
-            ("12-edit-mouse-button", nil, editor(MappingDraft(mappings[5]))), ("12b-edit-mouse-click", nil, editor(clicking)),
+            ("12-edit-mouse-button", nil, editor(MappingDraft(mappings[5]))), ("12b-edit-mouse-click", nil, editor(clicking(.forward))),
+            // The first one after the separator in the list.
+            ("12c-edit-mouse-button-6", nil, editor(clicking(.allCases[5]))),
             ("13-configurations", window, main(.configurations)),
             ("14-import-review", nil, AnyView(ImportReview(model: sample(), pending: .init(source: "Editing.json", candidate: shared)).tint(Theme.violet))),
             ("15-settings", window, main(.settings)), ("16-help", window, main(.help)),

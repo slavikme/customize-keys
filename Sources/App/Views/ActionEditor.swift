@@ -164,11 +164,10 @@ struct ActionFields: View {
         case .click:
             HStack {
                 Picker("Button", selection: $draft.button) {
-                    ForEach(MouseButton.allCases, id: \.self) { button in
-                        // The buttons most mice have are on their own at the top.
-                        if button.number == 5 { Divider() }
-                        Text(button.label).tag(button)
-                    }
+                    // The buttons most mice have are on their own at the top. The line is outside the lists, or it would count as a choice.
+                    ForEach(MouseButton.allCases.prefix(5), id: \.self) { Text($0.label).tag($0) }
+                    Divider()
+                    ForEach(MouseButton.allCases.dropFirst(5), id: \.self) { Text($0.label).tag($0) }
                 }
                 Picker("Count", selection: $draft.count) { Text("Click").tag(1); Text("Double-click").tag(2) }.labelsHidden()
             }
