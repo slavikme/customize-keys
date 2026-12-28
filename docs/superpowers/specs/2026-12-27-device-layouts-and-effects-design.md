@@ -93,18 +93,19 @@ it changes, and wins over a shipped device with the same `id`.
 ## 2. The SVG subset
 
 - Units are millimeters, set by `viewBox`.
-- Each control is a `<g data-key="keyboard.a">`. Shapes inside have `data-part`: `cap` (what lights up and is clicked) or
-  `legend` (what is printed). Everything outside a control is the device's body.
+- Each control is a `<g data-key="keyboard.a">`. Shapes inside have `data-part`: `cap` (what is clicked), `legend`
+  (symbols the light shines through) or `print` (symbols that are only printed). Everything outside a control is the device's body.
 - The roller is three controls: `razer.rollerUp`, `razer.rollerDown` and `razer.rollerPress`.
 - `data-also="media.volumeUp"` lists other names the same control can report, for example while the app is paused. They count as the
   same control for showing presses and in the layout check. Actions are always saved under `data-key`. **(call)**
-- A control the app can't name or can't customize, such as Fn, has `data-name="Fn"` instead of `data-key`. It is drawn and lit in the color for all
+- A control the app can't name has `data-name="Lock"` instead of `data-key`. It is drawn and lit in the color for all
   keys, and clicking it says that it can't be customized. If it gets a name later, only the file changes. **(call)**
 - Allowed: `svg`, `g`, `title`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path`, `text`; plain fills and
   strokes, opacity, and `translate`, `rotate`, `scale` and `matrix`.
 - Refused, with a clear message: scripts, styles, images, links, `use`, `foreignObject`, event attributes, doctypes and
   entities, anything unknown, files over 1 MB or with more than 5,000 shapes.
-- No brand logos or maker artwork. Legends are simple text or shapes.
+- No maker's logo or artwork on the body. Symbols on keys, such as Windows and Bluetooth, are redrawn as simple shapes.
+- Keys with a light but a fixed job, such as `razer.fn`, have a `data-key`. They can be colored but not customized.
 
 The reader lives in `Sources/Core`, uses Foundation's `XMLParser` with external entities off, and returns plain shapes, so
 it can be tested without a screen.

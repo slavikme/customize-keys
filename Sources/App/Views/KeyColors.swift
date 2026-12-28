@@ -86,7 +86,9 @@ private extension Lighting.RGB {
 private extension KeyID {
     /// What is printed on the key, short enough for a small square.
     var smallLabel: String {
-        guard case .usage(Self.keyboardPage, let usage) = self else { return capLabel }
+        guard case .usage(Self.keyboardPage, let usage) = self else {
+            return ["razer.fn": "fn", "razer.wireless": "2.4", "razer.bluetooth": "BT", "razer.battery": "bat", "razer.copilot": "cop"][description] ?? capLabel
+        }
         let symbols: [UInt32: String] = [
             0x28: "↩", 0x29: "esc", 0x2A: "⌫", 0x2B: "⇥", 0x2C: "␣", 0x2D: "-", 0x2E: "=", 0x31: "\\", 0x33: ";", 0x34: "'", 0x35: "`", 0x36: ",", 0x37: ".", 0x38: "/",
             0x39: "⇪", 0x46: "prt", 0x47: "scr", 0x48: "pse", 0x49: "ins", 0x4A: "↖", 0x4B: "⇞", 0x4C: "⌦", 0x4D: "↘", 0x4E: "⇟", 0x4F: "→", 0x50: "←", 0x51: "↓", 0x52: "↑",

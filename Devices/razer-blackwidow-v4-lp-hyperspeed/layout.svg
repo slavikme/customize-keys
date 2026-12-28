@@ -1,654 +1,787 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 439 160">
   <title>BlackWidow V4 Low-Profile HyperSpeed, US</title>
-  <rect x="0" y="0" width="439" height="160" rx="4" fill="#4A4D52"/>
-  <rect x="0.6" y="0.6" width="437.8" height="158.8" rx="3.5" fill="#1B1D20"/>
-  <path d="M0.6 24.6V4.1A3.5 3.5 0 0 1 4.1 0.6H434.9A3.5 3.5 0 0 1 438.4 4.1V24.6Z" fill="#26282C"/>
-  <line x1="0.6" y1="24.6" x2="438.4" y2="24.6" stroke="#0B0C0D" stroke-width="0.5"/>
-  <rect x="4.9" y="29.8" width="19.65" height="19.65" rx="1.2" fill="#050506"/>
-  <rect x="43" y="29.8" width="76.8" height="19.65" rx="1.2" fill="#050506"/>
-  <rect x="128.72" y="29.8" width="76.8" height="19.65" rx="1.2" fill="#050506"/>
-  <rect x="214.45" y="29.8" width="76.8" height="19.65" rx="1.2" fill="#050506"/>
-  <rect x="295.41" y="29.8" width="57.75" height="19.65" rx="1.2" fill="#050506"/>
-  <rect x="4.9" y="53" width="286.35" height="95.85" rx="1.2" fill="#050506"/>
-  <rect x="295.41" y="53" width="57.75" height="38.7" rx="1.2" fill="#050506"/>
-  <rect x="314.46" y="110.15" width="19.65" height="23.46" rx="1.2" fill="#050506"/>
-  <rect x="295.41" y="129.2" width="57.75" height="19.65" rx="1.2" fill="#050506"/>
-  <rect x="357.32" y="53" width="76.8" height="95.85" rx="1.2" fill="#050506"/>
-  <rect x="365.1" y="5.9" width="61.1" height="13" rx="1" fill="#08090A"/>
-  <rect x="366" y="6.9" width="7.4" height="11" rx="0.8" fill="#2B2E32"/>
-  <rect x="417.1" y="6.9" width="8.1" height="11" rx="0.8" fill="#2B2E32"/>
-  <circle cx="52.83" cy="12.5" r="6.5" fill="#08090A"/>
-  <circle cx="71.88" cy="12.5" r="6.5" fill="#08090A"/>
-  <circle cx="90.93" cy="12.5" r="6.5" fill="#08090A"/>
-  <circle cx="109.98" cy="12.5" r="6.5" fill="#08090A"/>
-  <circle cx="305.24" cy="12.5" r="6.5" fill="#08090A"/>
-  <circle cx="324.29" cy="12.5" r="6.5" fill="#08090A"/>
-  <circle cx="343.34" cy="12.5" r="6.5" fill="#08090A"/>
-  <circle cx="367.15" cy="39.62" r="6.5" fill="#08090A"/>
-  <circle cx="386.2" cy="39.62" r="6.5" fill="#08090A"/>
-  <circle cx="405.25" cy="39.62" r="6.5" fill="#08090A"/>
-  <circle cx="424.3" cy="39.62" r="6.5" fill="#08090A"/>
+  <rect x="0" y="0" width="439" height="160" rx="4" fill="#242527"/>
+  <rect x="0.5" y="0.5" width="438" height="159" rx="3.6" fill="#3F4042"/>
+  <path d="M0.5 24.5V4.1A3.6 3.6 0 0 1 4.1 0.5H434.9A3.6 3.6 0 0 1 438.5 4.1V24.5Z" fill="#38393B"/>
+  <line x1="0.5" y1="24.6" x2="438.5" y2="24.6" stroke="#121213" stroke-width="0.45"/>
+  <rect x="4.75" y="29.65" width="19.95" height="19.95" rx="1.3" fill="#CBC6C3"/>
+  <rect x="42.85" y="29.65" width="77.1" height="19.95" rx="1.3" fill="#CBC6C3"/>
+  <rect x="128.58" y="29.65" width="77.1" height="19.95" rx="1.3" fill="#CBC6C3"/>
+  <rect x="214.3" y="29.65" width="77.1" height="19.95" rx="1.3" fill="#CBC6C3"/>
+  <rect x="295.26" y="29.65" width="58.05" height="19.95" rx="1.3" fill="#CBC6C3"/>
+  <rect x="4.75" y="52.85" width="286.65" height="96.15" rx="1.3" fill="#CBC6C3"/>
+  <rect x="295.26" y="52.85" width="58.05" height="39" rx="1.3" fill="#CBC6C3"/>
+  <rect x="314.31" y="110" width="19.95" height="23.76" rx="1.3" fill="#CBC6C3"/>
+  <rect x="295.26" y="129.05" width="58.05" height="19.95" rx="1.3" fill="#CBC6C3"/>
+  <rect x="357.18" y="52.85" width="77.1" height="96.15" rx="1.3" fill="#CBC6C3"/>
+  <rect x="365.1" y="5.8" width="60.2" height="13.2" rx="1.2" fill="#0B0B0B"/>
+  <rect x="365.8" y="6.5" width="7.3" height="11.8" rx="1" fill="#232425"/>
+  <rect x="417.3" y="6.5" width="7.3" height="11.8" rx="1" fill="#232425"/>
+  <circle cx="52.83" cy="12.5" r="6.5" fill="#0B0B0B"/>
+  <circle cx="71.88" cy="12.5" r="6.5" fill="#0B0B0B"/>
+  <circle cx="90.93" cy="12.5" r="6.5" fill="#0B0B0B"/>
+  <circle cx="109.98" cy="12.5" r="6.5" fill="#0B0B0B"/>
+  <circle cx="305.24" cy="12.5" r="6.5" fill="#0B0B0B"/>
+  <circle cx="324.29" cy="12.5" r="6.5" fill="#0B0B0B"/>
+  <circle cx="343.34" cy="12.5" r="6.5" fill="#0B0B0B"/>
+  <circle cx="367.15" cy="39.62" r="6.5" fill="#0B0B0B"/>
+  <circle cx="386.2" cy="39.62" r="6.5" fill="#0B0B0B"/>
+  <circle cx="405.25" cy="39.62" r="6.5" fill="#0B0B0B"/>
+  <circle cx="424.3" cy="39.62" r="6.5" fill="#0B0B0B"/>
   <g data-key="razer.m1">
-    <circle data-part="cap" cx="52.83" cy="12.5" r="5.7" fill="#25282C"/>
-    <text data-part="legend" x="52.83" y="13.72" font-size="3.4" text-anchor="middle" fill="#D8DADD">M1</text>
+    <circle data-part="cap" cx="52.83" cy="12.5" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="52.83" cy="12.5" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M51.04 13.6V11.4H51.29L52.04 12.83L52.79 11.4H53.03V13.6M53.88 11.86L54.61 11.4V13.6" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="razer.m2">
-    <circle data-part="cap" cx="71.88" cy="12.5" r="5.7" fill="#25282C"/>
-    <text data-part="legend" x="71.88" y="13.72" font-size="3.4" text-anchor="middle" fill="#D8DADD">M2</text>
+    <circle data-part="cap" cx="71.88" cy="12.5" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="71.88" cy="12.5" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M69.77 13.6V11.4H70.01L70.76 12.83L71.51 11.4H71.75V13.6M72.65 11.49C72.87 11.42 73.09 11.4 73.3 11.4C73.74 11.4 73.93 11.58 73.93 11.95C73.93 12.26 73.81 12.46 73.52 12.74L72.65 13.53V13.6H73.98" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="razer.m3">
-    <circle data-part="cap" cx="90.93" cy="12.5" r="5.7" fill="#25282C"/>
-    <text data-part="legend" x="90.93" y="13.72" font-size="3.4" text-anchor="middle" fill="#D8DADD">M3</text>
+    <circle data-part="cap" cx="90.93" cy="12.5" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="90.93" cy="12.5" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M88.83 13.6V11.4H89.07L89.82 12.83L90.57 11.4H90.81V13.6M91.69 11.47C91.91 11.42 92.12 11.4 92.34 11.4C92.78 11.4 92.95 11.58 92.95 11.91C92.95 12.24 92.75 12.43 92.46 12.43H91.96M92.46 12.43C92.83 12.43 93.02 12.63 93.02 13.01C93.02 13.42 92.8 13.6 92.32 13.6C92.1 13.6 91.88 13.58 91.66 13.53" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="razer.m4">
-    <circle data-part="cap" cx="109.98" cy="12.5" r="5.7" fill="#25282C"/>
-    <text data-part="legend" x="109.98" y="13.72" font-size="3.4" text-anchor="middle" fill="#D8DADD">M4</text>
+    <circle data-part="cap" cx="109.98" cy="12.5" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="109.98" cy="12.5" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M107.81 13.6V11.4H108.05L108.8 12.83L109.55 11.4H109.79V13.6M111.37 11.4L110.64 13.12H112.14M111.73 12.46V13.6" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="razer.previous" data-also="media.previous">
-    <circle data-part="cap" cx="305.24" cy="12.5" r="5.7" fill="#25282C"/>
-    <path data-part="legend" transform="translate(305.24 12.5)" d="M-2.4 -1.5H-1.9V1.5H-2.4ZM-1.9 0L.3 -1.5V1.5ZM.3 0L2.4 -1.5V1.5Z" fill="#D8DADD"/>
+    <circle data-part="cap" cx="305.24" cy="12.5" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="305.24" cy="12.5" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M303.04 11.05L303.64 11.05L303.64 13.95L303.04 13.95ZM305.59 13.95L303.64 12.5L305.59 11.05ZM307.44 13.95L305.54 12.5L307.44 11.05Z" fill="#A3A4A6"/>
   </g>
   <g data-key="razer.playPause" data-also="media.playPause">
-    <circle data-part="cap" cx="324.29" cy="12.5" r="5.7" fill="#25282C"/>
-    <path data-part="legend" transform="translate(324.29 12.5)" d="M-2.4 -1.6L.2 0L-2.4 1.6ZM.9 -1.6H1.5V1.6H.9ZM2 -1.6H2.6V1.6H2Z" fill="#D8DADD"/>
+    <circle data-part="cap" cx="324.29" cy="12.5" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="324.29" cy="12.5" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M321.99 11.05L324.54 12.5L321.99 13.95ZM324.89 11.05L325.49 11.05L325.49 13.95L324.89 13.95ZM325.94 11.05L326.54 11.05L326.54 13.95L325.94 13.95Z" fill="#A3A4A6"/>
   </g>
   <g data-key="razer.next" data-also="media.next">
-    <circle data-part="cap" cx="343.34" cy="12.5" r="5.7" fill="#25282C"/>
-    <path data-part="legend" transform="translate(343.34 12.5)" d="M2.4 -1.5H1.9V1.5H2.4ZM1.9 0L-.3 -1.5V1.5ZM-.3 0L-2.4 -1.5V1.5Z" fill="#D8DADD"/>
+    <circle data-part="cap" cx="343.34" cy="12.5" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="343.34" cy="12.5" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M344.94 11.05L345.54 11.05L345.54 13.95L344.94 13.95ZM342.99 11.05L344.94 12.5L342.99 13.95ZM341.14 11.05L343.04 12.5L341.14 13.95Z" fill="#A3A4A6"/>
   </g>
   <g data-key="razer.rollerUp" data-also="media.volumeUp">
-    <rect data-part="cap" x="373.7" y="6.9" width="43.1" height="3.6" rx="0.5" fill="#43474D"/>
-    <path data-part="legend" d="M374.4 7.8H416.1M374.4 8.7H416.1M374.4 9.6H416.1" fill="none" stroke="#6A6F77" stroke-width="0.3" opacity="0.6"/>
-    <path data-part="legend" transform="translate(395.25 8.7)" d="M-1.2 .6L0 -.6L1.2 .6" fill="none" stroke="#D8DADD" stroke-width="0.5"/>
+    <rect data-part="cap" x="373.6" y="6.2" width="43.2" height="4" rx="0" fill="#1B1A1A"/>
+    <path data-part="print" d="M373.8 6.75H416.6" fill="none" stroke="#4D4A47" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 7.33H416.6" fill="none" stroke="#53504D" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 7.91H416.6" fill="none" stroke="#595653" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 8.49H416.6" fill="none" stroke="#5F5C59" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 9.07H416.6" fill="none" stroke="#65625F" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 9.65H416.6" fill="none" stroke="#6B6865" stroke-width="0.24"/>
   </g>
   <g data-key="razer.rollerPress" data-also="media.mute">
-    <rect data-part="cap" x="373.7" y="10.7" width="43.1" height="3.4" rx="0.5" fill="#43474D"/>
-    <path data-part="legend" d="M374.4 11.55H416.1M374.4 12.4H416.1M374.4 13.25H416.1" fill="none" stroke="#6A6F77" stroke-width="0.3" opacity="0.6"/>
+    <rect data-part="cap" x="373.6" y="10.2" width="43.2" height="4.4" rx="0" fill="#1B1A1A"/>
+    <path data-part="print" d="M373.8 10.23H416.6" fill="none" stroke="#716E6B" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 10.81H416.6" fill="none" stroke="#777471" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 11.39H416.6" fill="none" stroke="#7D7A77" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 11.97H416.6" fill="none" stroke="#787572" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 12.55H416.6" fill="none" stroke="#726F6C" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 13.13H416.6" fill="none" stroke="#6C6966" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 13.71H416.6" fill="none" stroke="#65625F" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 14.29H416.6" fill="none" stroke="#5F5C59" stroke-width="0.24"/>
   </g>
   <g data-key="razer.rollerDown" data-also="media.volumeDown">
-    <rect data-part="cap" x="373.7" y="14.3" width="43.1" height="3.6" rx="0.5" fill="#43474D"/>
-    <path data-part="legend" d="M374.4 15.2H416.1M374.4 16.1H416.1M374.4 17H416.1" fill="none" stroke="#6A6F77" stroke-width="0.3" opacity="0.6"/>
-    <path data-part="legend" transform="translate(395.25 16.1)" d="M-1.2 -.6L0 .6L1.2 -.6" fill="none" stroke="#D8DADD" stroke-width="0.5"/>
+    <rect data-part="cap" x="373.6" y="14.6" width="43.2" height="4" rx="0" fill="#1B1A1A"/>
+    <path data-part="print" d="M373.8 14.87H416.6" fill="none" stroke="#595653" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 15.45H416.6" fill="none" stroke="#53504D" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 16.03H416.6" fill="none" stroke="#4D4A47" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 16.61H416.6" fill="none" stroke="#474441" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 17.19H416.6" fill="none" stroke="#413E3B" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 17.77H416.6" fill="none" stroke="#3B3835" stroke-width="0.24"/>
+    <path data-part="print" d="M373.8 18.35H416.6" fill="none" stroke="#35322F" stroke-width="0.24"/>
   </g>
-  <g data-name="Wireless">
-    <circle data-part="cap" cx="367.15" cy="39.62" r="5.7" fill="#25282C"/>
-    <path data-part="legend" transform="translate(367.15 39.62)" d="M-2.3 -.5A3.2 3.2 0 0 1 2.3 -.5M-1.3 .7A1.8 1.8 0 0 1 1.3 .7" fill="none" stroke="#D8DADD" stroke-width="0.5"/>
-    <circle data-part="legend" cx="367.15" cy="41.42" r="0.5" fill="#D8DADD"/>
+  <g data-key="razer.wireless">
+    <circle data-part="cap" cx="367.15" cy="39.62" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="367.15" cy="39.62" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M366.01 41.76C365.28 41.37 364.79 40.63 364.74 39.79C364.68 38.96 365.05 38.16 365.73 37.67C366.4 37.18 367.28 37.07 368.06 37.38M368.95 38.01C369.42 38.53 369.64 39.23 369.55 39.93C369.46 40.63 369.07 41.26 368.48 41.65C367.89 42.03 367.16 42.15 366.48 41.95M366.19 41.05C365.73 40.74 365.45 40.23 365.43 39.67C365.41 39.12 365.67 38.59 366.11 38.26C366.55 37.92 367.12 37.82 367.65 37.98M366.43 40.35C366.23 40.15 366.12 39.88 366.13 39.59C366.14 39.31 366.26 39.05 366.47 38.86C366.68 38.68 366.96 38.58 367.24 38.61" fill="none" stroke="#A3A4A6" stroke-width="0.46"/>
+    <path data-part="legend" d="M368.35 38.02L368 38.77L368.95 38.83L365.95 42.42L366.85 40.62L367.1 39.74L366.35 39.83L368.9 37.12Z" fill="#A3A4A6"/>
   </g>
-  <g data-name="Bluetooth">
-    <circle data-part="cap" cx="386.2" cy="39.62" r="5.7" fill="#25282C"/>
-    <text data-part="legend" x="386.2" y="40.85" font-size="3.4" text-anchor="middle" fill="#D8DADD">BT</text>
+  <g data-key="razer.bluetooth">
+    <circle data-part="cap" cx="386.2" cy="39.62" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="386.2" cy="39.62" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M385 38.42L387.4 40.58L386.2 41.77V37.48L387.4 38.67L385 40.83" fill="none" stroke="#A3A4A6" stroke-width="0.52"/>
   </g>
   <g data-key="razer.ai">
-    <circle data-part="cap" cx="405.25" cy="39.62" r="5.7" fill="#25282C"/>
-    <text data-part="legend" x="405.25" y="40.85" font-size="3.4" text-anchor="middle" fill="#D8DADD">AI</text>
+    <circle data-part="cap" cx="405.25" cy="39.62" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="405.25" cy="39.62" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M403.25 41.48L403.9 38.33L405.2 38.33L405.85 41.48L405.1 41.48L404.9 40.88L404.15 40.88L403.97 41.48ZM404.25 40.27L404.78 40.27L404.53 39.12ZM406.1 39.83L406.75 39.83L406.75 41.48L406.1 41.48ZM406.42 37.58Q406.57 38.42 407.25 38.62Q406.57 38.83 406.42 39.66Q406.27 38.83 405.59 38.62Q406.27 38.42 406.42 37.58Z" fill="#A3A4A6"/>
   </g>
-  <g data-name="Battery">
-    <circle data-part="cap" cx="424.3" cy="39.62" r="5.7" fill="#25282C"/>
-    <path data-part="legend" transform="translate(424.3 39.62)" d="M-1.2 -1.7H1.2V2.4H-1.2ZM-.5 -2.3H.5" fill="none" stroke="#D8DADD" stroke-width="0.5"/>
-    <path data-part="legend" transform="translate(424.3 39.62)" d="M-.6 -.3H.6V1.8H-.6Z" fill="#D8DADD"/>
+  <g data-key="razer.battery">
+    <circle data-part="cap" cx="424.3" cy="39.62" r="5.6" fill="#4C4D4F"/>
+    <circle data-part="cap" cx="424.3" cy="39.62" r="5.35" fill="#343537"/>
+    <path data-part="legend" d="M422.98 37.91L423.62 37.91L423.7 37.51L424.9 37.51L424.98 37.91L425.62 37.91L425.62 42.05L422.98 42.05ZM423.44 41.65L425.16 41.65L425.16 38.3L423.44 38.3ZM423.56 38.42L425.04 38.42L425.04 39.41L423.56 39.41ZM423.56 39.48L425.04 39.48L425.04 40.47L423.56 40.47ZM423.56 40.55L425.04 40.55L425.04 41.52L423.56 41.52Z" fill="#A3A4A6"/>
   </g>
   <g data-key="keyboard.escape">
-    <rect data-part="cap" x="6.1" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="8.55" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="14.73" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">esc</text>
+    <rect data-part="cap" x="5.73" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M8.95 45.6H20.5L23.02 48.65H6.43Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M8.55 32.35Q8.55 31.45 9.45 31.45H20Q20.9 31.45 20.9 32.35V45Q20.9 45.9 20 46.02Q14.73 47 9.45 46.02Q8.55 45.9 8.55 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M13.2 35.59C12.97 35.62 12.77 35.63 12.59 35.63C12.05 35.63 11.82 35.38 11.82 34.71C11.82 34.02 12.05 33.74 12.56 33.74C13.08 33.74 13.29 33.98 13.26 34.74H11.82M15.42 33.8C15.19 33.77 14.98 33.74 14.81 33.74C14.41 33.74 14.21 33.91 14.21 34.2C14.21 34.48 14.41 34.59 14.81 34.66C15.24 34.74 15.47 34.84 15.47 35.16C15.47 35.48 15.24 35.63 14.81 35.63C14.61 35.63 14.44 35.62 14.24 35.59M17.63 33.8C17.46 33.77 17.32 33.74 17.17 33.74C16.63 33.74 16.42 34.02 16.42 34.7C16.42 35.38 16.63 35.63 17.17 35.63C17.32 35.63 17.46 35.62 17.63 35.59" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f1">
-    <rect data-part="cap" x="44.2" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="46.65" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="52.83" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F1</text>
+    <rect data-part="cap" x="43.83" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M47.05 45.6H58.6L61.12 48.65H44.53Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M46.65 32.35Q46.65 31.45 47.55 31.45H58.1Q59 31.45 59 32.35V45Q59 45.9 58.1 46.02Q52.83 47 47.55 46.02Q46.65 45.9 46.65 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M52.62 33.37H51.26V35.84M51.26 34.62H52.43M53.57 33.88L54.39 33.37V35.84" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f2">
-    <rect data-part="cap" x="63.25" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="65.7" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="71.88" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F2</text>
+    <rect data-part="cap" x="62.88" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M66.1 45.6H77.65L80.17 48.65H63.58Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M65.7 32.35Q65.7 31.45 66.6 31.45H77.15Q78.05 31.45 78.05 32.35V45Q78.05 45.9 77.15 46.02Q71.88 47 66.6 46.02Q65.7 45.9 65.7 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M71.3 33.37H69.95V35.84M69.95 34.62H71.11M72.31 33.47C72.55 33.38 72.8 33.37 73.04 33.37C73.53 33.37 73.75 33.56 73.75 33.98C73.75 34.33 73.61 34.55 73.29 34.88L72.31 35.77V35.84H73.8" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f3">
-    <rect data-part="cap" x="82.3" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="84.75" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="90.93" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F3</text>
+    <rect data-part="cap" x="81.93" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M85.15 45.6H96.7L99.22 48.65H82.63Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M84.75 32.35Q84.75 31.45 85.65 31.45H96.2Q97.1 31.45 97.1 32.35V45Q97.1 45.9 96.2 46.02Q90.93 47 85.65 46.02Q84.75 45.9 84.75 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M90.37 33.37H89.01V35.84M89.01 34.62H90.18M91.35 33.44C91.59 33.38 91.83 33.37 92.08 33.37C92.57 33.37 92.76 33.56 92.76 33.94C92.76 34.3 92.54 34.52 92.22 34.52H91.64M92.22 34.52C92.62 34.52 92.84 34.74 92.84 35.16C92.84 35.63 92.6 35.84 92.05 35.84C91.81 35.84 91.56 35.81 91.32 35.77" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f4">
-    <rect data-part="cap" x="101.35" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="103.8" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="109.98" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F4</text>
+    <rect data-part="cap" x="100.98" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M104.2 45.6H115.75L118.27 48.65H101.68Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M103.8 32.35Q103.8 31.45 104.7 31.45H115.25Q116.15 31.45 116.15 32.35V45Q116.15 45.9 115.25 46.02Q109.98 47 104.7 46.02Q103.8 45.9 103.8 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M109.34 33.37H107.98V35.84M107.98 34.62H109.15M111.1 33.37L110.29 35.3H111.97M111.51 34.55V35.84" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f5">
-    <rect data-part="cap" x="129.93" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="132.38" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="138.55" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F5</text>
+    <rect data-part="cap" x="129.56" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M132.78 45.6H144.32L146.85 48.65H130.25Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M132.38 32.35Q132.38 31.45 133.28 31.45H143.82Q144.72 31.45 144.72 32.35V45Q144.72 45.9 143.82 46.02Q138.55 47 133.28 46.02Q132.38 45.9 132.38 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M137.99 33.37H136.63V35.84M136.63 34.62H137.8M140.36 33.37H139.08V34.45C139.32 34.36 139.54 34.3 139.76 34.3C140.25 34.3 140.47 34.55 140.47 35.05C140.47 35.59 140.19 35.84 139.68 35.84C139.43 35.84 139.19 35.81 138.97 35.77" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f6">
-    <rect data-part="cap" x="148.97" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="151.42" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="157.6" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F6</text>
+    <rect data-part="cap" x="148.6" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M151.82 45.6H163.37L165.9 48.65H149.3Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M151.42 32.35Q151.42 31.45 152.32 31.45H162.87Q163.77 31.45 163.77 32.35V45Q163.77 45.9 162.87 46.02Q157.6 47 152.32 46.02Q151.42 45.9 151.42 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M157 33.37H155.64V35.84M155.64 34.62H156.81M159.39 33.41C159.2 33.38 159.01 33.37 158.85 33.37C158.2 33.37 157.95 33.77 157.95 34.7C157.95 35.52 158.2 35.84 158.77 35.84C159.31 35.84 159.56 35.59 159.56 35.06C159.56 34.55 159.31 34.33 158.8 34.33C158.52 34.33 158.22 34.41 157.95 34.51" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f7">
-    <rect data-part="cap" x="168.03" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="170.47" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="176.65" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F7</text>
+    <rect data-part="cap" x="167.66" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M170.88 45.6H182.42L184.95 48.65H168.35Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M170.47 32.35Q170.47 31.45 171.38 31.45H181.92Q182.82 31.45 182.82 32.35V45Q182.82 45.9 181.92 46.02Q176.65 47 171.38 46.02Q170.47 45.9 170.47 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M176.09 33.37H174.73V35.84M174.73 34.62H175.9M177.04 33.37H178.57V33.56L177.59 35.84" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f8">
-    <rect data-part="cap" x="187.07" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="189.52" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="195.7" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F8</text>
+    <rect data-part="cap" x="186.7" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M189.92 45.6H201.47L204 48.65H187.4Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M189.52 32.35Q189.52 31.45 190.42 31.45H200.97Q201.87 31.45 201.87 32.35V45Q201.87 45.9 200.97 46.02Q195.7 47 190.42 46.02Q189.52 45.9 189.52 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M195.12 33.37H193.76V35.84M193.76 34.62H194.93M196.85 34.52C196.37 34.52 196.15 34.33 196.15 33.94C196.15 33.54 196.37 33.37 196.85 33.37C197.34 33.37 197.56 33.54 197.56 33.94C197.56 34.33 197.34 34.52 196.85 34.52C196.31 34.52 196.07 34.74 196.07 35.2C196.07 35.63 196.31 35.84 196.85 35.84C197.4 35.84 197.64 35.63 197.64 35.2C197.64 34.74 197.4 34.52 196.85 34.52Z" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.f9">
-    <rect data-part="cap" x="215.65" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="218.1" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="224.28" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F9</text>
-    <circle data-part="legend" cx="224.28" cy="42" r="1.7" fill="none" stroke="#8D9299" stroke-width="0.35"/>
-    <text data-part="legend" x="224.28" y="42.85" font-size="2.4" text-anchor="middle" fill="#8D9299">M</text>
+    <rect data-part="cap" x="215.28" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M218.5 45.6H230.05L232.57 48.65H215.98Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M218.1 32.35Q218.1 31.45 219 31.45H229.55Q230.45 31.45 230.45 32.35V45Q230.45 45.9 229.55 46.02Q224.28 47 219 46.02Q218.1 45.9 218.1 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M223.68 33.37H222.32V35.84M222.32 34.62H223.49M224.79 35.79C224.98 35.83 225.17 35.84 225.33 35.84C225.99 35.84 226.23 35.44 226.23 34.51C226.23 33.69 225.99 33.37 225.42 33.37C224.87 33.37 224.63 33.62 224.63 34.13C224.63 34.65 224.87 34.88 225.39 34.88C225.66 34.88 225.96 34.8 226.23 34.7" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M226.19 41.6C226.19 42.66 225.34 43.52 224.28 43.52C223.21 43.52 222.36 42.66 222.36 41.6C222.36 40.54 223.21 39.68 224.28 39.68C225.34 39.68 226.19 40.54 226.19 41.6ZM223.78 42.42L223.78 41.5L224.12 42.3L224.43 42.3L224.78 41.5L224.78 42.42L225.16 42.42L225.16 40.78L224.72 40.78L224.28 41.85L223.83 40.78L223.4 40.78L223.4 42.42Z" fill="#D3D3D1"/>
   </g>
   <g data-key="keyboard.f10">
-    <rect data-part="cap" x="234.7" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="237.15" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="243.33" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F10</text>
-    <circle data-part="legend" cx="243.33" cy="42" r="1.7" fill="none" stroke="#8D9299" stroke-width="0.35"/>
-    <text data-part="legend" x="243.33" y="42.85" font-size="2.4" text-anchor="middle" fill="#8D9299">G</text>
+    <rect data-part="cap" x="234.33" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M237.55 45.6H249.1L251.62 48.65H235.03Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M237.15 32.35Q237.15 31.45 238.05 31.45H248.6Q249.5 31.45 249.5 32.35V45Q249.5 45.9 248.6 46.02Q243.33 47 238.05 46.02Q237.15 45.9 237.15 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M241.83 33.37H240.47V35.84M240.47 34.62H241.64M242.78 33.88L243.6 33.37V35.84M245.36 33.37C245.99 33.37 246.18 33.72 246.18 34.61C246.18 35.48 245.99 35.84 245.36 35.84C244.74 35.84 244.55 35.48 244.55 34.61C244.55 33.72 244.74 33.37 245.36 33.37Z" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M244.95 41.6C244.95 42.49 244.22 43.22 243.33 43.22C242.43 43.22 241.71 42.49 241.71 41.6C241.71 40.71 242.43 39.98 243.33 39.98C244.22 39.98 244.95 40.71 244.95 41.6ZM243.33 39.65V40.45M243.33 43.55V42.75M241.38 41.6H242.18M245.28 41.6H244.48" fill="none" stroke="#D3D3D1" stroke-width="0.34"/>
+    <path data-part="print" d="M243.75 40.96C243.63 40.94 243.52 40.93 243.4 40.93C243.02 40.93 242.87 41.12 242.87 41.6C242.87 42.08 243.02 42.27 243.4 42.27C243.53 42.27 243.66 42.26 243.78 42.23V41.64H243.44" fill="none" stroke="#D3D3D1" stroke-width="0.36"/>
   </g>
   <g data-key="keyboard.f11">
-    <rect data-part="cap" x="253.75" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="256.2" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="262.38" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F11</text>
-    <path data-part="legend" transform="translate(262.38 42)" d="M-1.5 1H1.5M-1.1 .2A1.1 1.1 0 0 1 1.1 .2" fill="none" stroke="#8D9299" stroke-width="0.35"/>
+    <rect data-part="cap" x="253.38" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M256.6 45.6H268.15L270.67 48.65H254.08Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M256.2 32.35Q256.2 31.45 257.1 31.45H267.65Q268.55 31.45 268.55 32.35V45Q268.55 45.9 267.65 46.02Q262.38 47 257.1 46.02Q256.2 45.9 256.2 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M261.29 33.37H259.93V35.84M259.93 34.62H261.1M262.24 33.88L263.05 33.37V35.84M264 33.88L264.82 33.37V35.84" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M261.25 41.77L263.5 41.77L263.5 42.13L261.25 42.13ZM260.9 41.28L261.17 41.01L261.43 41.28L261.16 41.55ZM261.5 40.99L261.85 40.84L262 41.19L261.66 41.34ZM262.19 40.84L262.56 40.84L262.56 41.22L262.19 41.22ZM262.9 40.84L263.25 40.99L263.09 41.34L262.75 41.19ZM263.58 41.01L263.85 41.28L263.59 41.55L263.32 41.28Z" fill="#D3D3D1"/>
   </g>
   <g data-key="keyboard.f12">
-    <rect data-part="cap" x="272.8" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="275.25" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="281.42" y="36.6" font-size="3.9" text-anchor="middle" fill="#D8DADD">F12</text>
-    <path data-part="legend" transform="translate(281.42 42)" d="M-1.5 1H1.5M-1.1 .2A1.1 1.1 0 0 1 1.1 .2M0 -1.9V-1.4M-1.7 -1.2L-1.3 -.8M1.7 -1.2L1.3 -.8" fill="none" stroke="#8D9299" stroke-width="0.35"/>
+    <rect data-part="cap" x="272.43" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M275.65 45.6H287.2L289.72 48.65H273.13Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M275.25 32.35Q275.25 31.45 276.15 31.45H286.7Q287.6 31.45 287.6 32.35V45Q287.6 45.9 286.7 46.02Q281.42 47 276.15 46.02Q275.25 45.9 275.25 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M279.97 33.37H278.61V35.84M278.61 34.62H279.78M280.92 33.88L281.74 33.37V35.84M282.74 33.47C282.99 33.38 283.23 33.37 283.48 33.37C283.96 33.37 284.18 33.56 284.18 33.98C284.18 34.33 284.05 34.55 283.72 34.88L282.74 35.77V35.84H284.24" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M280.29 41.77L282.55 41.77L282.55 42.13L280.29 42.13ZM279.82 41.14L280.1 40.86L280.51 41.28L280.22 41.56ZM280.48 40.8L280.84 40.65L281.07 41.18L280.71 41.34ZM281.22 40.62L281.62 40.62L281.62 41.2L281.22 41.2ZM282.01 40.65L282.37 40.8L282.14 41.34L281.78 41.18ZM282.74 40.86L283.03 41.14L282.62 41.56L282.34 41.28Z" fill="#D3D3D1"/>
   </g>
   <g data-key="keyboard.printScreen">
-    <rect data-part="cap" x="296.61" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="299.06" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="305.24" y="36.6" font-size="3.5" text-anchor="middle" fill="#D8DADD">prtsc</text>
+    <rect data-part="cap" x="296.24" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M299.46 45.6H311.01L313.53 48.65H296.94Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M299.06 32.35Q299.06 31.45 299.96 31.45H310.51Q311.41 31.45 311.41 32.35V45Q311.41 45.9 310.51 46.02Q305.24 47 299.96 46.02Q299.06 45.9 299.06 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M300.24 36.42V33.74M300.24 33.95C300.5 33.82 300.76 33.74 300.99 33.74C301.54 33.74 301.71 34.03 301.71 34.7C301.71 35.38 301.51 35.63 300.94 35.63C300.71 35.63 300.48 35.6 300.24 35.55M302.66 35.63V33.74M302.66 34.06C302.92 33.88 303.18 33.77 303.5 33.74M304.77 33.22V35.11C304.77 35.5 304.97 35.63 305.4 35.59M304.45 33.74H305.37M308.01 33.8C307.78 33.77 307.58 33.74 307.41 33.74C307 33.74 306.8 33.91 306.8 34.2C306.8 34.48 307 34.59 307.41 34.66C307.84 34.74 308.07 34.84 308.07 35.16C308.07 35.48 307.84 35.63 307.41 35.63C307.21 35.63 307.03 35.62 306.83 35.59M310.23 33.8C310.06 33.77 309.91 33.74 309.77 33.74C309.22 33.74 309.02 34.02 309.02 34.7C309.02 35.38 309.22 35.63 309.77 35.63C309.91 35.63 310.06 35.62 310.23 35.59" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.scrollLock">
-    <rect data-part="cap" x="315.66" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="318.11" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="324.29" y="36.6" font-size="3.5" text-anchor="middle" fill="#D8DADD">scrlk</text>
+    <rect data-part="cap" x="315.29" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M318.51 45.6H330.06L332.58 48.65H315.99Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M318.11 32.35Q318.11 31.45 319.01 31.45H329.56Q330.46 31.45 330.46 32.35V45Q330.46 45.9 329.56 46.02Q324.29 47 319.01 46.02Q318.11 45.9 318.11 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M320.87 33.8C320.64 33.77 320.43 33.74 320.26 33.74C319.86 33.74 319.66 33.91 319.66 34.2C319.66 34.48 319.86 34.59 320.26 34.66C320.69 34.74 320.92 34.84 320.92 35.16C320.92 35.48 320.69 35.63 320.26 35.63C320.06 35.63 319.89 35.62 319.68 35.59M323.08 33.8C322.91 33.77 322.77 33.74 322.62 33.74C322.07 33.74 321.87 34.02 321.87 34.7C321.87 35.38 322.07 35.63 322.62 35.63C322.77 35.63 322.91 35.62 323.08 35.59M324.03 35.63V33.74M324.03 34.06C324.29 33.88 324.55 33.77 324.87 33.74M326.27 32.91V35.21C326.27 35.5 326.38 35.63 326.64 35.63M327.59 32.91V35.63M328.86 33.74L328.03 34.59L328.92 35.63M327.59 34.59H328.03" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.pause">
-    <rect data-part="cap" x="334.71" y="30.8" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="337.16" y="31.6" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="343.34" y="36.6" font-size="3.5" text-anchor="middle" fill="#D8DADD">pause</text>
-    <path data-part="legend" transform="translate(343.34 42)" d="M.6 -1.8A1.9 1.9 0 1 0 1.8 .8A1.6 1.6 0 0 1 .6 -1.8Z" fill="#8D9299"/>
+    <rect data-part="cap" x="334.34" y="30.6" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M337.56 45.6H349.11L351.63 48.65H335.04Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M337.16 32.35Q337.16 31.45 338.06 31.45H348.61Q349.51 31.45 349.51 32.35V45Q349.51 45.9 348.61 46.02Q343.34 47 338.06 46.02Q337.16 45.9 337.16 45Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M337.92 36.42V33.74M337.92 33.95C338.18 33.82 338.44 33.74 338.67 33.74C339.22 33.74 339.39 34.03 339.39 34.7C339.39 35.38 339.19 35.63 338.61 35.63C338.38 35.63 338.15 35.6 337.92 35.55M340.49 33.8C340.69 33.77 340.92 33.74 341.12 33.74C341.55 33.74 341.75 33.93 341.75 34.32V35.63M341.75 34.53H340.98C340.54 34.53 340.34 34.71 340.34 35.09C340.34 35.45 340.54 35.63 340.92 35.63C341.21 35.63 341.49 35.55 341.75 35.39M342.7 33.74V34.88C342.7 35.39 342.88 35.63 343.37 35.63C343.6 35.63 343.89 35.55 344.14 35.38M344.14 33.74V35.63M346.3 33.8C346.07 33.77 345.87 33.74 345.7 33.74C345.3 33.74 345.09 33.91 345.09 34.2C345.09 34.48 345.3 34.59 345.7 34.66C346.13 34.74 346.36 34.84 346.36 35.16C346.36 35.48 346.13 35.63 345.7 35.63C345.5 35.63 345.33 35.62 345.12 35.59M348.7 35.59C348.47 35.62 348.26 35.63 348.09 35.63C347.54 35.63 347.31 35.38 347.31 34.71C347.31 34.02 347.54 33.74 348.06 33.74C348.58 33.74 348.78 33.98 348.75 34.74H347.31" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M342.79 39.85C341.99 40.2 341.49 40.9 341.49 41.75C341.49 42.85 342.34 43.6 343.44 43.6C344.24 43.6 344.89 43.25 345.24 42.6C343.64 42.95 342.24 41.7 342.79 39.85Z" fill="#D3D3D1"/>
   </g>
   <g data-key="keyboard.grave">
-    <rect data-part="cap" x="6.1" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="8.55" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="12.03" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">`</text>
-    <text data-part="legend" x="17.43" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">~</text>
+    <rect data-part="cap" x="5.73" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M8.95 68.8H20.5L23.02 71.85H6.43Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M8.55 55.55Q8.55 54.65 9.45 54.65H20Q20.9 54.65 20.9 55.55V68.2Q20.9 69.1 20 69.22Q14.73 70.2 9.45 69.22Q8.55 69.1 8.55 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M11.9 56.13L12.45 56.52" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M16.42 57.69C16.6 57.19 16.91 57.13 17.28 57.41C17.64 57.69 17.95 57.64 18.13 57.13" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.1">
-    <rect data-part="cap" x="25.15" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="27.6" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="31.07" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">1</text>
-    <text data-part="legend" x="36.48" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">!</text>
+    <rect data-part="cap" x="24.78" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M28 68.8H39.55L42.07 71.85H25.48Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M27.6 55.55Q27.6 54.65 28.5 54.65H39.05Q39.95 54.65 39.95 55.55V68.2Q39.95 69.1 39.05 69.22Q33.77 70.2 28.5 69.22Q27.6 69.1 27.6 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M30.76 56.72L31.69 56.13V58.92" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M36.32 56.13V58.03M36.32 58.86V58.92" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.2">
-    <rect data-part="cap" x="44.2" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="46.65" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="50.12" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">2</text>
-    <text data-part="legend" x="55.53" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">@</text>
+    <rect data-part="cap" x="43.83" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M47.05 68.8H58.6L61.12 71.85H44.53Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M46.65 55.55Q46.65 54.65 47.55 54.65H58.1Q59 54.65 59 55.55V68.2Q59 69.1 58.1 69.22Q52.83 70.2 47.55 69.22Q46.65 69.1 46.65 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M49.46 56.24C49.74 56.16 50.01 56.13 50.29 56.13C50.84 56.13 51.09 56.35 51.09 56.83C51.09 57.22 50.93 57.47 50.57 57.83L49.46 58.84V58.92H51.15" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M55.93 56.88V57.92C55.93 58.25 56.11 58.36 56.36 58.36C56.66 58.36 56.79 58.08 56.79 57.52C56.79 56.52 56.36 56.13 55.47 56.13C54.39 56.13 53.96 56.63 53.96 57.64C53.96 58.64 54.42 59.17 55.47 59.17C55.77 59.17 56.02 59.14 56.3 59.06M55.93 56.99C55.71 56.91 55.53 56.88 55.38 56.88C54.95 56.88 54.79 57.11 54.79 57.61C54.79 58.11 54.95 58.33 55.31 58.33C55.56 58.33 55.77 58.22 55.93 58.06" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.3">
-    <rect data-part="cap" x="63.25" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="65.7" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="69.18" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">3</text>
-    <text data-part="legend" x="74.58" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">#</text>
+    <rect data-part="cap" x="62.88" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M66.1 68.8H77.65L80.17 71.85H63.58Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M65.7 55.55Q65.7 54.65 66.6 54.65H77.15Q78.05 54.65 78.05 55.55V68.2Q78.05 69.1 77.15 69.22Q71.88 70.2 66.6 69.22Q65.7 69.1 65.7 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M68.5 56.21C68.77 56.16 69.05 56.13 69.33 56.13C69.88 56.13 70.09 56.35 70.09 56.77C70.09 57.19 69.85 57.44 69.48 57.44H68.83M69.48 57.44C69.94 57.44 70.18 57.69 70.18 58.17C70.18 58.7 69.91 58.92 69.29 58.92C69.02 58.92 68.74 58.89 68.47 58.84" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M74.06 56.41L73.81 58.92M75.04 56.41L74.79 58.92M73.5 57.19H75.35M73.44 58.14H75.28" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.4">
-    <rect data-part="cap" x="82.3" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="84.75" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="88.23" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">4</text>
-    <text data-part="legend" x="93.63" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">$</text>
+    <rect data-part="cap" x="81.93" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M85.15 68.8H96.7L99.22 71.85H82.63Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M84.75 55.55Q84.75 54.65 85.65 54.65H96.2Q97.1 54.65 97.1 55.55V68.2Q97.1 69.1 96.2 69.22Q90.93 70.2 85.65 69.22Q84.75 69.1 84.75 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M88.34 56.13L87.42 58.31H89.33M88.8 57.47V58.92" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M94.27 56.19C93.97 56.14 93.69 56.13 93.48 56.13C92.92 56.13 92.62 56.35 92.62 56.83C92.62 57.27 92.89 57.41 93.48 57.52C94.09 57.64 94.33 57.78 94.33 58.22C94.33 58.7 94.03 58.92 93.48 58.92C93.2 58.92 92.92 58.91 92.65 58.85M93.48 55.74V56.13M93.48 58.92V59.31" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.5">
-    <rect data-part="cap" x="101.35" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="103.8" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="107.28" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">5</text>
-    <text data-part="legend" x="112.68" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">%</text>
+    <rect data-part="cap" x="100.98" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M104.2 68.8H115.75L118.27 71.85H101.68Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M103.8 55.55Q103.8 54.65 104.7 54.65H115.25Q116.15 54.65 116.15 55.55V68.2Q116.15 69.1 115.25 69.22Q109.98 70.2 104.7 69.22Q103.8 69.1 103.8 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M108.16 56.13H106.72V57.36C107 57.25 107.24 57.19 107.49 57.19C108.04 57.19 108.28 57.47 108.28 58.03C108.28 58.64 107.98 58.92 107.39 58.92C107.12 58.92 106.84 58.89 106.6 58.84" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M111.73 56.13C112.1 56.13 112.25 56.33 112.25 56.74C112.25 57.16 112.1 57.36 111.73 57.36C111.36 57.36 111.21 57.16 111.21 56.74C111.21 56.33 111.36 56.13 111.73 56.13ZM113.32 57.69C113.69 57.69 113.84 57.89 113.84 58.31C113.84 58.72 113.69 58.92 113.32 58.92C112.95 58.92 112.8 58.72 112.8 58.31C112.8 57.89 112.95 57.69 113.32 57.69ZM113.23 56.13L111.82 58.92" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.6">
-    <rect data-part="cap" x="120.4" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="122.85" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="126.33" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">6</text>
-    <text data-part="legend" x="131.72" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">^</text>
+    <rect data-part="cap" x="120.03" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M123.25 68.8H134.8L137.32 71.85H120.73Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M122.85 55.55Q122.85 54.65 123.75 54.65H134.3Q135.2 54.65 135.2 55.55V68.2Q135.2 69.1 134.3 69.22Q129.03 70.2 123.75 69.22Q122.85 69.1 122.85 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M127.2 56.19C126.98 56.14 126.77 56.13 126.58 56.13C125.85 56.13 125.57 56.58 125.57 57.64C125.57 58.56 125.85 58.92 126.49 58.92C127.1 58.92 127.38 58.64 127.38 58.06C127.38 57.47 127.1 57.22 126.52 57.22C126.21 57.22 125.88 57.3 125.57 57.41" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M130.87 56.97L131.58 56.13L132.28 56.97" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.7">
-    <rect data-part="cap" x="139.45" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="141.9" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="145.38" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">7</text>
-    <text data-part="legend" x="150.77" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">&amp;</text>
+    <rect data-part="cap" x="139.08" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M142.3 68.8H153.85L156.37 71.85H139.78Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M141.9 55.55Q141.9 54.65 142.8 54.65H153.35Q154.25 54.65 154.25 55.55V68.2Q154.25 69.1 153.35 69.22Q148.07 70.2 142.8 69.22Q141.9 69.1 141.9 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M144.67 56.13H146.38V56.35L145.28 58.92" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M151.67 58.92L150.07 57.13C149.77 56.8 149.86 56.13 150.5 56.13C151.09 56.13 151.21 56.8 150.69 57.11L150.1 57.44C149.4 57.86 149.52 58.92 150.41 58.92C151.05 58.92 151.42 58.47 151.48 57.64" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.8">
-    <rect data-part="cap" x="158.5" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="160.95" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="164.43" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">8</text>
-    <text data-part="legend" x="169.82" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">*</text>
+    <rect data-part="cap" x="158.13" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M161.35 68.8H172.9L175.42 71.85H158.83Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M160.95 55.55Q160.95 54.65 161.85 54.65H172.4Q173.3 54.65 173.3 55.55V68.2Q173.3 69.1 172.4 69.22Q167.12 70.2 161.85 69.22Q160.95 69.1 160.95 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M164.57 57.44C164.02 57.44 163.78 57.22 163.78 56.77C163.78 56.33 164.02 56.13 164.57 56.13C165.13 56.13 165.37 56.33 165.37 56.77C165.37 57.22 165.13 57.44 164.57 57.44C163.96 57.44 163.68 57.69 163.68 58.19C163.68 58.7 163.96 58.92 164.57 58.92C165.19 58.92 165.47 58.7 165.47 58.19C165.47 57.69 165.19 57.44 164.57 57.44Z" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M169.68 57.36V56.86M169.68 57.36L170.2 57.2M169.68 57.36L170 57.76M169.68 57.36L169.35 57.76M169.68 57.36L169.15 57.2" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.9">
-    <rect data-part="cap" x="177.55" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="180" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="183.48" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">9</text>
-    <text data-part="legend" x="188.88" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">(</text>
+    <rect data-part="cap" x="177.18" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M180.4 68.8H191.95L194.47 71.85H177.88Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M180 55.55Q180 54.65 180.9 54.65H191.45Q192.35 54.65 192.35 55.55V68.2Q192.35 69.1 191.45 69.22Q186.18 70.2 180.9 69.22Q180 69.1 180 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M182.9 58.86C183.12 58.91 183.33 58.92 183.52 58.92C184.25 58.92 184.53 58.47 184.53 57.41C184.53 56.49 184.25 56.13 183.61 56.13C183 56.13 182.72 56.41 182.72 56.99C182.72 57.58 183 57.83 183.58 57.83C183.89 57.83 184.22 57.75 184.53 57.64" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M189 55.85C188.6 56.41 188.45 56.91 188.45 57.52C188.45 58.14 188.6 58.64 189 59.2" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.0">
-    <rect data-part="cap" x="196.6" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="199.05" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="202.53" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">0</text>
-    <text data-part="legend" x="207.92" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">)</text>
+    <rect data-part="cap" x="196.23" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M199.45 68.8H211L213.52 71.85H196.93Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M199.05 55.55Q199.05 54.65 199.95 54.65H210.5Q211.4 54.65 211.4 55.55V68.2Q211.4 69.1 210.5 69.22Q205.22 70.2 199.95 69.22Q199.05 69.1 199.05 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M202.67 56.13C203.38 56.13 203.6 56.52 203.6 57.52C203.6 58.53 203.38 58.92 202.67 58.92C201.97 58.92 201.75 58.53 201.75 57.52C201.75 56.52 201.97 56.13 202.67 56.13Z" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M207.5 55.85C207.9 56.41 208.05 56.91 208.05 57.52C208.05 58.14 207.9 58.64 207.5 59.2" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.minus">
-    <rect data-part="cap" x="215.65" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="218.1" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="221.58" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">-</text>
-    <text data-part="legend" x="226.97" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">_</text>
+    <rect data-part="cap" x="215.28" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M218.5 68.8H230.05L232.57 71.85H215.98Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M218.1 55.55Q218.1 54.65 219 54.65H229.55Q230.45 54.65 230.45 55.55V68.2Q230.45 69.1 229.55 69.22Q224.28 70.2 219 69.22Q218.1 69.1 218.1 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M221.17 57.8H222.28" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M225.84 58.25H227.81" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.equals">
-    <rect data-part="cap" x="234.7" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="237.15" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="240.63" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">=</text>
-    <text data-part="legend" x="246.03" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">+</text>
+    <rect data-part="cap" x="234.33" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M237.55 68.8H249.1L251.62 71.85H235.03Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M237.15 55.55Q237.15 54.65 238.05 54.65H248.6Q249.5 54.65 249.5 55.55V68.2Q249.5 69.1 248.6 69.22Q243.33 70.2 238.05 69.22Q237.15 69.1 237.15 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M240.07 57.25H241.48M240.07 58.25H241.48" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M245.14 57.75H246.61M245.88 57.08V58.42" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.delete">
-    <rect data-part="cap" x="253.75" y="54" width="36.3" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="256.2" y="54.8" width="31.4" height="15.1" rx="1.2" fill="#34373C"/>
-    <path data-part="legend" transform="translate(271.9 58.2)" d="M4.5 0H-4.5M-2.6 -1.5L-4.5 0L-2.6 1.5" fill="none" stroke="#D8DADD" stroke-width="0.55"/>
+    <rect data-part="cap" x="253.38" y="53.8" width="37.04" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M256.6 68.8H287.2L289.72 71.85H254.08Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M256.2 55.55Q256.2 54.65 257.1 54.65H286.7Q287.6 54.65 287.6 55.55V68.2Q287.6 69.1 286.7 69.22Q271.9 70.2 257.1 69.22Q256.2 69.1 256.2 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M276.4 58.4H267.4M268.9 56.9L267.4 58.4L268.9 59.9" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.tab">
-    <rect data-part="cap" x="6.1" y="73.05" width="26.78" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="8.55" y="73.85" width="21.88" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="19.49" y="78.85" font-size="3.9" text-anchor="middle" fill="#D8DADD">tab</text>
+    <rect data-part="cap" x="5.73" y="72.85" width="27.52" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M8.95 87.85H30.03L32.55 90.9H6.43Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M8.55 74.6Q8.55 73.7 9.45 73.7H29.53Q30.43 73.7 30.43 74.6V87.25Q30.43 88.15 29.53 88.27Q19.49 89.25 9.45 88.27Q8.55 88.15 8.55 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M16.94 75.48V77.37C16.94 77.76 17.14 77.89 17.57 77.84M16.62 76H17.54M18.67 76.06C18.87 76.02 19.1 76 19.3 76C19.73 76 19.93 76.19 19.93 76.58V77.89M19.93 76.79H19.16C18.72 76.79 18.52 76.97 18.52 77.34C18.52 77.7 18.72 77.89 19.1 77.89C19.39 77.89 19.67 77.81 19.93 77.65M20.88 75.17V77.89M20.88 76.2C21.14 76.08 21.4 76 21.63 76C22.18 76 22.35 76.29 22.35 76.95C22.35 77.62 22.15 77.89 21.58 77.89C21.35 77.89 21.11 77.86 20.88 77.81" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.q">
-    <rect data-part="cap" x="34.68" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="37.13" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="43.3" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">Q</text>
+    <rect data-part="cap" x="34.31" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M37.53 87.85H49.08L51.6 90.9H35.01Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M37.13 74.6Q37.13 73.7 38.03 73.7H48.58Q49.48 73.7 49.48 74.6V87.25Q49.48 88.15 48.58 88.27Q43.3 89.25 38.03 88.27Q37.13 88.15 37.13 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M43.3 75.05C44.1 75.05 44.38 75.46 44.38 76.5C44.38 77.54 44.1 77.95 43.3 77.95C42.5 77.95 42.22 77.54 42.22 76.5C42.22 75.46 42.5 75.05 43.3 75.05ZM43.43 77.95C43.56 78.33 43.75 78.47 44.13 78.5" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.w">
-    <rect data-part="cap" x="53.73" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="56.18" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="62.35" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">W</text>
+    <rect data-part="cap" x="53.36" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M56.58 87.85H68.12L70.64 90.9H54.06Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M56.18 74.6Q56.18 73.7 57.08 73.7H67.62Q68.53 73.7 68.53 74.6V87.25Q68.53 88.15 67.62 88.27Q62.35 89.25 57.08 88.27Q56.18 88.15 56.18 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M60.72 75.05L61.42 77.95H61.68L62.29 75.34H62.41L63.02 77.95H63.28L63.98 75.05" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.e">
-    <rect data-part="cap" x="72.78" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="75.22" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="81.4" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">E</text>
+    <rect data-part="cap" x="72.41" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M75.62 87.85H87.17L89.7 90.9H73.11Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M75.22 74.6Q75.22 73.7 76.12 73.7H86.67Q87.57 73.7 87.57 74.6V87.25Q87.57 88.15 86.67 88.27Q81.4 89.25 76.12 88.27Q75.22 88.15 75.22 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M82.23 75.05H80.57V77.95H82.23M80.57 76.47H81.97" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.r">
-    <rect data-part="cap" x="91.83" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="94.28" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="100.45" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">R</text>
+    <rect data-part="cap" x="91.46" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M94.68 87.85H106.22L108.75 90.9H92.16Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M94.28 74.6Q94.28 73.7 95.18 73.7H105.72Q106.62 73.7 106.62 74.6V87.25Q106.62 88.15 105.72 88.27Q100.45 89.25 95.18 88.27Q94.28 88.15 94.28 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M99.46 77.95V75.05H100.51C101.12 75.05 101.38 75.37 101.38 75.98C101.38 76.59 101.12 76.91 100.51 76.91H99.46M100.48 76.91L101.41 77.95" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.t">
-    <rect data-part="cap" x="110.88" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="113.33" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="119.5" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">T</text>
+    <rect data-part="cap" x="110.51" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M113.73 87.85H125.28L127.8 90.9H111.21Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M113.33 74.6Q113.33 73.7 114.23 73.7H124.78Q125.68 73.7 125.68 74.6V87.25Q125.68 88.15 124.78 88.27Q119.5 89.25 114.23 88.27Q113.33 88.15 113.33 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M118.51 75.05H120.49M119.5 75.05V77.95" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.y">
-    <rect data-part="cap" x="129.93" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="132.38" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="138.55" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">Y</text>
+    <rect data-part="cap" x="129.56" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M132.78 87.85H144.32L146.85 90.9H130.25Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M132.38 74.6Q132.38 73.7 133.28 73.7H143.82Q144.72 73.7 144.72 74.6V87.25Q144.72 88.15 143.82 88.27Q138.55 89.25 133.28 88.27Q132.38 88.15 132.38 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M137.53 75.05L138.55 76.73L139.57 75.05M138.55 76.73V77.95" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.u">
-    <rect data-part="cap" x="148.97" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="151.42" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="157.6" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">U</text>
+    <rect data-part="cap" x="148.6" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M151.82 87.85H163.37L165.9 90.9H149.3Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M151.42 74.6Q151.42 73.7 152.32 73.7H162.87Q163.77 73.7 163.77 74.6V87.25Q163.77 88.15 162.87 88.27Q157.6 89.25 152.32 88.27Q151.42 88.15 151.42 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M156.58 75.05V76.91C156.58 77.66 156.9 77.95 157.6 77.95C158.3 77.95 158.62 77.66 158.62 76.91V75.05" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.i">
-    <rect data-part="cap" x="168.03" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="170.47" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="176.65" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">I</text>
+    <rect data-part="cap" x="167.66" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M170.88 87.85H182.42L184.95 90.9H168.35Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M170.47 74.6Q170.47 73.7 171.38 73.7H181.92Q182.82 73.7 182.82 74.6V87.25Q182.82 88.15 181.92 88.27Q176.65 89.25 171.38 88.27Q170.47 88.15 170.47 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M176.65 77.95V75.05" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.o">
-    <rect data-part="cap" x="187.07" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="189.52" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="195.7" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">O</text>
+    <rect data-part="cap" x="186.7" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M189.92 87.85H201.47L204 90.9H187.4Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M189.52 74.6Q189.52 73.7 190.42 73.7H200.97Q201.87 73.7 201.87 74.6V87.25Q201.87 88.15 200.97 88.27Q195.7 89.25 190.42 88.27Q189.52 88.15 189.52 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M195.7 75.05C196.5 75.05 196.78 75.46 196.78 76.5C196.78 77.54 196.5 77.95 195.7 77.95C194.9 77.95 194.62 77.54 194.62 76.5C194.62 75.46 194.9 75.05 195.7 75.05Z" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.p">
-    <rect data-part="cap" x="206.12" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="208.57" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="214.75" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">P</text>
+    <rect data-part="cap" x="205.75" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M208.97 87.85H220.52L223.05 90.9H206.45Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M208.57 74.6Q208.57 73.7 209.47 73.7H220.02Q220.92 73.7 220.92 74.6V87.25Q220.92 88.15 220.02 88.27Q214.75 89.25 209.47 88.27Q208.57 88.15 208.57 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M213.79 77.95V75.05H214.85C215.45 75.05 215.71 75.37 215.71 75.98C215.71 76.59 215.45 76.91 214.85 76.91H213.79" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.leftBracket">
-    <rect data-part="cap" x="225.18" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="227.62" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="231.1" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">[</text>
-    <text data-part="legend" x="236.5" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">{</text>
+    <rect data-part="cap" x="224.81" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M228.03 87.85H239.57L242.1 90.9H225.5Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M227.62 74.6Q227.62 73.7 228.53 73.7H239.07Q239.97 73.7 239.97 74.6V87.25Q239.97 88.15 239.07 88.27Q233.8 89.25 228.53 88.27Q227.62 88.15 227.62 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M231.56 74.9H230.94V78.25H231.56" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M236.78 74.9C236.41 74.9 236.29 75.01 236.29 75.35V76.04C236.29 76.41 236.2 76.55 235.92 76.57C236.2 76.6 236.29 76.74 236.29 77.11V77.8C236.29 78.14 236.41 78.25 236.78 78.25" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.rightBracket">
-    <rect data-part="cap" x="244.22" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="246.67" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="250.15" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">]</text>
-    <text data-part="legend" x="255.55" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">}</text>
+    <rect data-part="cap" x="243.85" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M247.07 87.85H258.62L261.14 90.9H244.55Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M246.67 74.6Q246.67 73.7 247.57 73.7H258.12Q259.02 73.7 259.02 74.6V87.25Q259.02 88.15 258.12 88.27Q252.85 89.25 247.57 88.27Q246.67 88.15 246.67 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M249.99 74.9H250.61V78.25H249.99" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M254.97 74.9C255.34 74.9 255.46 75.01 255.46 75.35V76.04C255.46 76.41 255.55 76.55 255.83 76.57C255.55 76.6 255.46 76.74 255.46 77.11V77.8C255.46 78.14 255.34 78.25 254.97 78.25" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.backslash">
-    <rect data-part="cap" x="263.27" y="73.05" width="26.78" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="265.73" y="73.85" width="21.88" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="273.96" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">\</text>
-    <text data-part="legend" x="279.36" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">|</text>
+    <rect data-part="cap" x="262.9" y="72.85" width="27.52" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M266.12 87.85H287.2L289.72 90.9H263.6Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M265.73 74.6Q265.73 73.7 266.62 73.7H286.7Q287.6 73.7 287.6 74.6V87.25Q287.6 88.15 286.7 88.27Q276.66 89.25 266.62 88.27Q265.73 88.15 265.73 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M273.53 75.04L274.7 78.19" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M279.21 75.01V78.25" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.capsLock">
-    <rect data-part="cap" x="6.1" y="92.1" width="31.54" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="8.55" y="92.9" width="26.64" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="21.87" y="97.9" font-size="3.9" text-anchor="middle" fill="#D8DADD">caps</text>
+    <rect data-part="cap" x="5.73" y="91.9" width="32.28" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M8.95 106.9H34.79L37.31 109.95H6.43Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M8.55 93.65Q8.55 92.75 9.45 92.75H34.29Q35.19 92.75 35.19 93.65V106.3Q35.19 107.2 34.29 107.32Q21.87 108.3 9.45 107.32Q8.55 107.2 8.55 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M18.97 95.11C18.8 95.07 18.66 95.05 18.51 95.05C17.97 95.05 17.76 95.32 17.76 96C17.76 96.68 17.97 96.94 18.51 96.94C18.66 96.94 18.8 96.93 18.97 96.89M20.07 95.11C20.27 95.07 20.5 95.05 20.7 95.05C21.13 95.05 21.34 95.24 21.34 95.63V96.94M21.34 95.84H20.56C20.13 95.84 19.92 96.02 19.92 96.39C19.92 96.76 20.13 96.94 20.5 96.94C20.79 96.94 21.08 96.86 21.34 96.7M22.29 97.73V95.05M22.29 95.26C22.55 95.13 22.8 95.05 23.04 95.05C23.58 95.05 23.76 95.34 23.76 96C23.76 96.68 23.55 96.94 22.98 96.94C22.75 96.94 22.52 96.91 22.29 96.86M25.92 95.11C25.69 95.07 25.48 95.05 25.31 95.05C24.91 95.05 24.71 95.21 24.71 95.5C24.71 95.79 24.91 95.89 25.31 95.97C25.74 96.05 25.97 96.15 25.97 96.47C25.97 96.78 25.74 96.94 25.31 96.94C25.11 96.94 24.94 96.93 24.73 96.89" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.a">
-    <rect data-part="cap" x="39.44" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="41.89" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="48.06" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">A</text>
+    <rect data-part="cap" x="39.07" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M42.29 106.9H53.84L56.36 109.95H39.77Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M41.89 93.65Q41.89 92.75 42.79 92.75H53.34Q54.24 92.75 54.24 93.65V106.3Q54.24 107.2 53.34 107.32Q48.06 108.3 42.79 107.32Q41.89 107.2 41.89 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M46.95 97L47.9 94.1H48.22L49.18 97M47.27 96.04H48.86" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.s">
-    <rect data-part="cap" x="58.49" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="60.94" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="67.11" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">S</text>
+    <rect data-part="cap" x="58.12" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M61.34 106.9H72.89L75.41 109.95H58.82Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M60.94 93.65Q60.94 92.75 61.84 92.75H72.39Q73.29 92.75 73.29 93.65V106.3Q73.29 107.2 72.39 107.32Q67.11 108.3 61.84 107.32Q60.94 107.2 60.94 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M67.94 94.16C67.62 94.11 67.34 94.1 67.11 94.1C66.54 94.1 66.22 94.33 66.22 94.83C66.22 95.29 66.51 95.43 67.11 95.55C67.75 95.67 68.01 95.81 68.01 96.28C68.01 96.77 67.69 97 67.11 97C66.83 97 66.54 96.99 66.25 96.93" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.d">
-    <rect data-part="cap" x="77.54" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="79.99" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="86.16" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">D</text>
+    <rect data-part="cap" x="77.17" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M80.39 106.9H91.94L94.46 109.95H77.87Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M79.99 93.65Q79.99 92.75 80.89 92.75H91.44Q92.34 92.75 92.34 93.65V106.3Q92.34 107.2 91.44 107.32Q86.16 108.3 80.89 107.32Q79.99 107.2 79.99 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M85.11 97V94.1H86.07C86.9 94.1 87.22 94.51 87.22 95.55C87.22 96.59 86.9 97 86.07 97Z" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.f">
-    <rect data-part="cap" x="96.59" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="99.04" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="105.21" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">F</text>
-    <path data-part="legend" transform="translate(105.21 103.6)" d="M-1.4 0H1.4" fill="none" stroke="#8D9299" stroke-width="0.5"/>
+    <rect data-part="cap" x="96.22" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M99.44 106.9H110.99L113.51 109.95H96.92Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M99.04 93.65Q99.04 92.75 99.94 92.75H110.49Q111.39 92.75 111.39 93.65V106.3Q111.39 107.2 110.49 107.32Q105.21 108.3 99.94 107.32Q99.04 107.2 99.04 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M106.01 94.1H104.42V97M104.42 95.58H105.79" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
+    <path data-part="print" d="M103.71 103.2H106.71" fill="none" stroke="#1C1B1B" stroke-width="0.75"/>
+    <path data-part="print" d="M103.81 103.2H106.61" fill="none" stroke="#4A4B4D" stroke-width="0.4"/>
   </g>
   <g data-key="keyboard.g">
-    <rect data-part="cap" x="115.64" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="118.09" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="124.26" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">G</text>
+    <rect data-part="cap" x="115.27" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M118.49 106.9H130.04L132.56 109.95H115.97Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M118.09 93.65Q118.09 92.75 118.99 92.75H129.54Q130.44 92.75 130.44 93.65V106.3Q130.44 107.2 129.54 107.32Q124.26 108.3 118.99 107.32Q118.09 107.2 118.09 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M125.19 94.16C124.93 94.11 124.68 94.1 124.42 94.1C123.59 94.1 123.27 94.51 123.27 95.55C123.27 96.59 123.59 97 124.42 97C124.71 97 125 96.97 125.25 96.91V95.64H124.52" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.h">
-    <rect data-part="cap" x="134.69" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="137.14" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="143.31" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">H</text>
+    <rect data-part="cap" x="134.32" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M137.54 106.9H149.09L151.61 109.95H135.02Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M137.14 93.65Q137.14 92.75 138.04 92.75H148.59Q149.49 92.75 149.49 93.65V106.3Q149.49 107.2 148.59 107.32Q143.31 108.3 138.04 107.32Q137.14 107.2 137.14 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M142.26 97V94.1M144.37 97V94.1M142.26 95.52H144.37" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.j">
-    <rect data-part="cap" x="153.74" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="156.19" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="162.36" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">J</text>
-    <path data-part="legend" transform="translate(162.36 103.6)" d="M-1.4 0H1.4" fill="none" stroke="#8D9299" stroke-width="0.5"/>
+    <rect data-part="cap" x="153.37" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M156.59 106.9H168.14L170.66 109.95H154.07Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M156.19 93.65Q156.19 92.75 157.09 92.75H167.64Q168.54 92.75 168.54 93.65V106.3Q168.54 107.2 167.64 107.32Q162.36 108.3 157.09 107.32Q156.19 107.2 156.19 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M162.87 94.1V96.19C162.87 96.77 162.59 97 161.85 97" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
+    <path data-part="print" d="M160.86 103.2H163.86" fill="none" stroke="#1C1B1B" stroke-width="0.75"/>
+    <path data-part="print" d="M160.96 103.2H163.76" fill="none" stroke="#4A4B4D" stroke-width="0.4"/>
   </g>
   <g data-key="keyboard.k">
-    <rect data-part="cap" x="172.79" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="175.24" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="181.41" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">K</text>
+    <rect data-part="cap" x="172.42" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M175.64 106.9H187.19L189.71 109.95H173.12Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M175.24 93.65Q175.24 92.75 176.14 92.75H186.69Q187.59 92.75 187.59 93.65V106.3Q187.59 107.2 186.69 107.32Q181.41 108.3 176.14 107.32Q175.24 107.2 175.24 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M180.42 97V94.1M182.34 94.1L181 95.52L182.4 97M180.42 95.52H181" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.l">
-    <rect data-part="cap" x="191.84" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="194.29" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="200.46" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">L</text>
+    <rect data-part="cap" x="191.47" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M194.69 106.9H206.24L208.76 109.95H192.17Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M194.29 93.65Q194.29 92.75 195.19 92.75H205.74Q206.64 92.75 206.64 93.65V106.3Q206.64 107.2 205.74 107.32Q200.46 108.3 195.19 107.32Q194.29 107.2 194.29 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M199.7 94.1V97H201.23" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.semicolon">
-    <rect data-part="cap" x="210.89" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="213.34" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="216.81" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">;</text>
-    <text data-part="legend" x="222.21" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">:</text>
+    <rect data-part="cap" x="210.52" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M213.74 106.9H225.29L227.81 109.95H211.22Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M213.34 93.65Q213.34 92.75 214.24 92.75H224.79Q225.69 92.75 225.69 93.65V106.3Q225.69 107.2 224.79 107.32Q219.51 108.3 214.24 107.32Q213.34 107.2 213.34 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M216.96 95.4V95.46M216.99 96.91L216.87 97.47" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M222.06 95.4V95.46M222.06 96.96V97.02" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.quote">
-    <rect data-part="cap" x="229.94" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="232.39" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="235.86" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">'</text>
-    <text data-part="legend" x="241.26" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">"</text>
+    <rect data-part="cap" x="229.57" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M232.79 106.9H244.34L246.86 109.95H230.27Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M232.39 93.65Q232.39 92.75 233.29 92.75H243.84Q244.74 92.75 244.74 93.65V106.3Q244.74 107.2 243.84 107.32Q238.56 108.3 233.29 107.32Q232.39 107.2 232.39 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M236.01 94.23V94.84" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M240.77 94.23V94.84M241.45 94.23V94.84" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.return">
-    <rect data-part="cap" x="248.99" y="92.1" width="41.06" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="251.44" y="92.9" width="36.16" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="269.52" y="97.9" font-size="3.9" text-anchor="middle" fill="#D8DADD">enter</text>
+    <rect data-part="cap" x="248.62" y="91.9" width="41.8" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M251.84 106.9H287.2L289.72 109.95H249.32Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M251.44 93.65Q251.44 92.75 252.34 92.75H286.7Q287.6 92.75 287.6 93.65V106.3Q287.6 107.2 286.7 107.32Q269.52 108.3 252.34 107.32Q251.44 107.2 251.44 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M265.95 96.89C265.72 96.93 265.51 96.94 265.34 96.94C264.79 96.94 264.56 96.68 264.56 96.02C264.56 95.32 264.79 95.05 265.31 95.05C265.83 95.05 266.03 95.29 266 96.05H264.56M266.95 96.94V95.05M266.95 95.32C267.21 95.13 267.5 95.05 267.73 95.05C268.22 95.05 268.4 95.29 268.4 95.81V96.94M269.66 94.53V96.42C269.66 96.81 269.86 96.94 270.3 96.89M269.35 95.05H270.27M272.63 96.89C272.4 96.93 272.2 96.94 272.03 96.94C271.48 96.94 271.25 96.68 271.25 96.02C271.25 95.32 271.48 95.05 272 95.05C272.51 95.05 272.72 95.29 272.69 96.05H271.25M273.64 96.94V95.05M273.64 95.37C273.9 95.18 274.16 95.08 274.47 95.05" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.leftShift">
-    <rect data-part="cap" x="6.1" y="111.15" width="41.06" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="8.55" y="111.95" width="36.16" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="26.63" y="116.95" font-size="3.9" text-anchor="middle" fill="#D8DADD">shift</text>
-    <path data-part="legend" transform="translate(26.63 122.35)" d="M-2.4 -1.5H-.4V-.3H-2.4ZM.4 -1.5H2.4V-.3H.4ZM-2.4 .5H-.4V1.7H-2.4ZM.4 .5H2.4V1.7H.4Z" fill="none" stroke="#8D9299" stroke-width="0.3"/>
+    <rect data-part="cap" x="5.73" y="110.95" width="41.8" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M8.95 125.95H44.31L46.83 129H6.43Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M8.55 112.7Q8.55 111.8 9.45 111.8H43.81Q44.71 111.8 44.71 112.7V125.35Q44.71 126.25 43.81 126.37Q26.63 127.35 9.45 126.37Q8.55 126.25 8.55 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M23.62 114.16C23.39 114.12 23.19 114.1 23.02 114.1C22.61 114.1 22.41 114.26 22.41 114.55C22.41 114.84 22.61 114.94 23.02 115.02C23.45 115.1 23.68 115.2 23.68 115.52C23.68 115.83 23.45 115.99 23.02 115.99C22.81 115.99 22.64 115.98 22.44 115.94M24.63 113.27V115.99M24.63 114.37C24.89 114.18 25.18 114.1 25.41 114.1C25.9 114.1 26.07 114.34 26.07 114.86V115.99M27.02 114.1V115.99M27.02 113.37V113.42M28.95 113.29C28.52 113.21 28.32 113.37 28.32 113.82V115.99M27.97 114.1H28.89M30.22 113.58V115.47C30.22 115.86 30.42 115.99 30.85 115.94M29.9 114.1H30.82" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M23.93 120.3L24.68 119.6V119.97H26.43V120.63H24.28ZM29.33 120.3L28.58 119.6V119.97H26.83V120.63H28.98ZM24.58 122H25.88L26.28 123.25H24.18ZM27.38 122H28.68L29.08 123.25H26.98ZM24.23 123.85H26.23M27.03 123.85H29.03" fill="none" stroke="#D3D3D1" stroke-width="0.24"/>
   </g>
   <g data-key="keyboard.z">
-    <rect data-part="cap" x="48.96" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="51.41" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="57.59" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">Z</text>
+    <rect data-part="cap" x="48.59" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M51.81 125.95H63.36L65.88 129H49.29Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M51.41 112.7Q51.41 111.8 52.31 111.8H62.86Q63.76 111.8 63.76 112.7V125.35Q63.76 126.25 62.86 126.37Q57.59 127.35 52.31 126.37Q51.41 126.25 51.41 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M56.69 113.15H58.48V113.38L56.69 115.82V116.05H58.48" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.x">
-    <rect data-part="cap" x="68.01" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="70.46" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="76.64" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">X</text>
+    <rect data-part="cap" x="67.64" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M70.86 125.95H82.41L84.93 129H68.34Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M70.46 112.7Q70.46 111.8 71.36 111.8H81.91Q82.81 111.8 82.81 112.7V125.35Q82.81 126.25 81.91 126.37Q76.64 127.35 71.36 126.37Q70.46 126.25 70.46 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M75.62 113.15L77.66 116.05M77.66 113.15L75.62 116.05" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.c">
-    <rect data-part="cap" x="87.06" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="89.51" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="95.69" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">C</text>
+    <rect data-part="cap" x="86.69" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M89.91 125.95H101.46L103.98 129H87.39Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M89.51 112.7Q89.51 111.8 90.41 111.8H100.96Q101.86 111.8 101.86 112.7V125.35Q101.86 126.25 100.96 126.37Q95.69 127.35 90.41 126.37Q89.51 126.25 89.51 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M96.58 113.21C96.36 113.16 96.1 113.15 95.88 113.15C95.08 113.15 94.79 113.56 94.79 114.6C94.79 115.64 95.08 116.05 95.88 116.05C96.1 116.05 96.36 116.04 96.58 115.99" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.v">
-    <rect data-part="cap" x="106.11" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="108.56" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="114.74" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">V</text>
+    <rect data-part="cap" x="105.74" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M108.96 125.95H120.51L123.03 129H106.44Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M108.56 112.7Q108.56 111.8 109.46 111.8H120.01Q120.91 111.8 120.91 112.7V125.35Q120.91 126.25 120.01 126.37Q114.74 127.35 109.46 126.37Q108.56 126.25 108.56 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M113.65 113.15L114.61 116.05H114.87L115.82 113.15" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.b">
-    <rect data-part="cap" x="125.16" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="127.61" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="133.79" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">B</text>
+    <rect data-part="cap" x="124.79" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M128.01 125.95H139.56L142.08 129H125.49Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M127.61 112.7Q127.61 111.8 128.51 111.8H139.06Q139.96 111.8 139.96 112.7V125.35Q139.96 126.25 139.06 126.37Q133.79 127.35 128.51 126.37Q127.61 126.25 127.61 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M133.98 114.51H132.77V113.15H133.92C134.43 113.15 134.68 113.38 134.68 113.82C134.68 114.25 134.43 114.51 133.98 114.51C134.52 114.51 134.81 114.77 134.81 115.27C134.81 115.79 134.49 116.05 133.95 116.05H132.77V114.51" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.n">
-    <rect data-part="cap" x="144.21" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="146.66" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="152.84" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">N</text>
+    <rect data-part="cap" x="143.84" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M147.06 125.95H158.61L161.13 129H144.54Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M146.66 112.7Q146.66 111.8 147.56 111.8H158.11Q159.01 111.8 159.01 112.7V125.35Q159.01 126.25 158.11 126.37Q152.84 127.35 147.56 126.37Q146.66 126.25 146.66 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M151.78 116.05V113.15H152.14L153.54 116.05H153.89V113.15" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.m">
-    <rect data-part="cap" x="163.26" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="165.71" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="171.89" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">M</text>
+    <rect data-part="cap" x="162.89" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M166.11 125.95H177.66L180.18 129H163.59Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M165.71 112.7Q165.71 111.8 166.61 111.8H177.16Q178.06 111.8 178.06 112.7V125.35Q178.06 126.25 177.16 126.37Q171.89 127.35 166.61 126.37Q165.71 126.25 165.71 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M170.58 116.05V113.15H170.9L171.89 115.04L172.88 113.15H173.2V116.05" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.comma">
-    <rect data-part="cap" x="182.31" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="184.76" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="188.24" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">,</text>
-    <text data-part="legend" x="193.64" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">&lt;</text>
+    <rect data-part="cap" x="181.94" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M185.16 125.95H196.71L199.23 129H182.64Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M184.76 112.7Q184.76 111.8 185.66 111.8H196.21Q197.11 111.8 197.11 112.7V125.35Q197.11 126.25 196.21 126.37Q190.94 127.35 185.66 126.37Q184.76 126.25 184.76 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M188.45 115.96L188.33 116.52" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M194.13 113.95L192.84 114.84L194.13 115.74" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.period">
-    <rect data-part="cap" x="201.36" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="203.81" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="207.29" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">.</text>
-    <text data-part="legend" x="212.69" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">&gt;</text>
+    <rect data-part="cap" x="200.99" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M204.21 125.95H215.76L218.28 129H201.69Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M203.81 112.7Q203.81 111.8 204.71 111.8H215.26Q216.16 111.8 216.16 112.7V125.35Q216.16 126.25 215.26 126.37Q209.99 127.35 204.71 126.37Q203.81 126.25 203.81 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M207.44 116.01V116.07" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M211.89 113.95L213.18 114.84L211.89 115.74" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.slash">
-    <rect data-part="cap" x="220.41" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="222.86" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="226.34" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">/</text>
-    <text data-part="legend" x="231.74" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">?</text>
+    <rect data-part="cap" x="220.04" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M223.26 125.95H234.81L237.33 129H220.74Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M222.86 112.7Q222.86 111.8 223.76 111.8H234.31Q235.21 111.8 235.21 112.7V125.35Q235.21 126.25 234.31 126.37Q229.04 127.35 223.76 126.37Q222.86 126.25 222.86 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M227.07 113.14L225.9 116.29" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
+    <path data-part="legend" d="M230.88 113.36C231.13 113.31 231.34 113.28 231.56 113.28C232.08 113.28 232.29 113.48 232.29 113.87C232.29 114.51 231.56 114.51 231.56 115.18M231.56 116.01V116.07" fill="none" stroke="#A3A4A6" stroke-width="0.56"/>
   </g>
   <g data-key="keyboard.rightShift">
-    <rect data-part="cap" x="239.46" y="111.15" width="50.59" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="241.91" y="111.95" width="45.69" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="264.76" y="116.95" font-size="3.9" text-anchor="middle" fill="#D8DADD">shift</text>
+    <rect data-part="cap" x="239.09" y="110.95" width="51.33" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M242.31 125.95H287.2L289.72 129H239.79Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M241.91 112.7Q241.91 111.8 242.81 111.8H286.7Q287.6 111.8 287.6 112.7V125.35Q287.6 126.25 286.7 126.37Q264.76 127.35 242.81 126.37Q241.91 126.25 241.91 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M261.75 114.16C261.52 114.12 261.31 114.1 261.14 114.1C260.74 114.1 260.54 114.26 260.54 114.55C260.54 114.84 260.74 114.94 261.14 115.02C261.57 115.1 261.8 115.2 261.8 115.52C261.8 115.83 261.57 115.99 261.14 115.99C260.94 115.99 260.77 115.98 260.57 115.94M262.75 113.27V115.99M262.75 114.37C263.01 114.18 263.3 114.1 263.53 114.1C264.02 114.1 264.2 114.34 264.2 114.86V115.99M265.15 114.1V115.99M265.15 113.37V113.42M267.08 113.29C266.64 113.21 266.44 113.37 266.44 113.82V115.99M266.1 114.1H267.02M268.34 113.58V115.47C268.34 115.86 268.54 115.99 268.98 115.94M268.03 114.1H268.95" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.leftControl">
-    <rect data-part="cap" x="6.1" y="130.2" width="22.01" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="8.55" y="131" width="17.11" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="17.11" y="136" font-size="3.9" text-anchor="middle" fill="#D8DADD">ctrl</text>
+    <rect data-part="cap" x="5.73" y="130" width="22.75" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M8.95 145H25.26L27.78 148.05H6.43Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M8.55 131.75Q8.55 130.85 9.45 130.85H24.76Q25.66 130.85 25.66 131.75V144.4Q25.66 145.3 24.76 145.42Q17.11 146.4 9.45 145.42Q8.55 145.3 8.55 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M15.21 133.21C15.03 133.17 14.89 133.15 14.74 133.15C14.2 133.15 14 133.42 14 134.1C14 134.78 14.2 135.04 14.74 135.04C14.89 135.04 15.03 135.03 15.21 134.99M16.47 132.63V134.52C16.47 134.91 16.67 135.04 17.11 134.99M16.16 133.15H17.08M18.06 135.04V133.15M18.06 133.47C18.32 133.28 18.58 133.18 18.89 133.15M19.84 132.32V134.62C19.84 134.91 19.96 135.04 20.22 135.04" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.leftCommand">
-    <rect data-part="cap" x="29.91" y="130.2" width="22.01" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="32.36" y="131" width="17.11" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="40.92" y="136" font-size="3.9" text-anchor="middle" fill="#D8DADD">win</text>
+    <rect data-part="cap" x="29.54" y="130" width="22.75" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M32.76 145H49.07L51.59 148.05H30.24Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M32.36 131.75Q32.36 130.85 33.26 130.85H48.57Q49.47 130.85 49.47 131.75V144.4Q49.47 145.3 48.57 145.42Q40.92 146.4 33.26 145.42Q32.36 145.3 32.36 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M38.95 132.23L40.67 132.23L40.67 133.95L38.95 133.95ZM38.95 134.45L40.67 134.45L40.67 136.17L38.95 136.17ZM41.17 132.23L42.89 132.23L42.89 133.95L41.17 133.95ZM41.17 134.45L42.89 134.45L42.89 136.17L41.17 136.17Z" fill="#A3A4A6"/>
   </g>
   <g data-key="keyboard.leftOption">
-    <rect data-part="cap" x="53.73" y="130.2" width="22.01" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="56.18" y="131" width="17.11" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="64.73" y="136" font-size="3.9" text-anchor="middle" fill="#D8DADD">alt</text>
+    <rect data-part="cap" x="53.36" y="130" width="22.75" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M56.58 145H72.89L75.41 148.05H54.06Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M56.18 131.75Q56.18 130.85 57.08 130.85H72.39Q73.29 130.85 73.29 131.75V144.4Q73.29 145.3 72.39 145.42Q64.73 146.4 57.08 145.42Q56.18 145.3 56.18 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M62.56 133.21C62.76 133.17 62.99 133.15 63.19 133.15C63.62 133.15 63.82 133.34 63.82 133.73V135.04M63.82 133.94H63.05C62.61 133.94 62.41 134.12 62.41 134.49C62.41 134.86 62.61 135.04 62.99 135.04C63.28 135.04 63.57 134.96 63.82 134.8M64.77 132.32V134.62C64.77 134.91 64.89 135.04 65.15 135.04M66.42 132.63V134.52C66.42 134.91 66.62 135.04 67.05 134.99M66.1 133.15H67.02" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.space">
-    <rect data-part="cap" x="77.54" y="130.2" width="117.26" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="79.99" y="131" width="112.36" height="15.1" rx="1.2" fill="#34373C"/>
-    <path data-part="legend" transform="translate(136.17 134.4)" d="M-4 0H4" fill="none" stroke="#D8DADD" stroke-width="0.55"/>
+    <rect data-part="cap" x="77.17" y="130" width="118" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M80.39 145H191.95L194.47 148.05H77.87Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M79.99 131.75Q79.99 130.85 80.89 130.85H191.45Q192.35 130.85 192.35 131.75V144.4Q192.35 145.3 191.45 145.42Q136.17 146.4 80.89 145.42Q79.99 145.3 79.99 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M132.17 133.9H140.17" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.rightOption">
-    <rect data-part="cap" x="196.6" y="130.2" width="22.01" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="199.05" y="131" width="17.11" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="207.61" y="136" font-size="3.9" text-anchor="middle" fill="#D8DADD">alt</text>
+    <rect data-part="cap" x="196.23" y="130" width="22.75" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M199.45 145H215.76L218.28 148.05H196.93Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M199.05 131.75Q199.05 130.85 199.95 130.85H215.26Q216.16 130.85 216.16 131.75V144.4Q216.16 145.3 215.26 145.42Q207.61 146.4 199.95 145.42Q199.05 145.3 199.05 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M205.43 133.21C205.63 133.17 205.86 133.15 206.07 133.15C206.5 133.15 206.7 133.34 206.7 133.73V135.04M206.7 133.94H205.92C205.49 133.94 205.29 134.12 205.29 134.49C205.29 134.86 205.49 135.04 205.86 135.04C206.15 135.04 206.44 134.96 206.7 134.8M207.65 132.32V134.62C207.65 134.91 207.76 135.04 208.02 135.04M209.29 132.63V134.52C209.29 134.91 209.49 135.04 209.93 134.99M208.97 133.15H209.9" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
-  <g data-name="Fn">
-    <rect data-part="cap" x="220.41" y="130.2" width="22.01" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="222.86" y="131" width="17.11" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="231.42" y="136" font-size="3.9" text-anchor="middle" fill="#D8DADD">fn</text>
+  <g data-key="razer.fn">
+    <rect data-part="cap" x="220.04" y="130" width="22.75" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M223.26 145H239.57L242.09 148.05H220.74Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M222.86 131.75Q222.86 130.85 223.76 130.85H239.07Q239.97 130.85 239.97 131.75V144.4Q239.97 145.3 239.07 145.42Q231.42 146.4 223.76 145.42Q222.86 145.3 222.86 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M230.71 132.34C230.28 132.26 230.08 132.42 230.08 132.87V135.04M229.73 133.15H230.66M231.66 135.04V133.15M231.66 133.42C231.92 133.23 232.21 133.15 232.44 133.15C232.93 133.15 233.1 133.39 233.1 133.91V135.04" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="razer.copilot">
-    <rect data-part="cap" x="244.22" y="130.2" width="22.01" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="246.67" y="131" width="17.11" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="255.23" y="136" font-size="3.4" text-anchor="middle" fill="#D8DADD">copilot</text>
-    <path data-part="legend" transform="translate(255.23 141.4)" d="M-1.4 -1.6H1.4V1.6H-1.4ZM-.8 -.7H.8M-.8 0H.8M-.8 .7H.8" fill="none" stroke="#8D9299" stroke-width="0.3"/>
+    <rect data-part="cap" x="243.85" y="130" width="22.75" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M247.07 145H263.39L265.91 148.05H244.55Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M246.67 131.75Q246.67 130.85 247.57 130.85H262.89Q263.79 130.85 263.79 131.75V144.4Q263.79 145.3 262.89 145.42Q255.23 146.4 247.57 145.42Q246.67 145.3 246.67 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M253.15 133.2Q253.34 132.2 253.99 132.14Q254.65 132.08 255.43 132.08Q256.22 132.08 256.39 132.37Q256.55 132.66 256.68 132.94Q256.8 133.2 257.2 133.2Q257.6 133.2 257.55 133.7Q257.49 134.2 257.34 134.9Q257.19 135.59 257.03 135.97Q256.88 136.36 256.3 136.36Q255.72 136.36 254.94 136.37Q254.15 136.39 254.03 136.06Q253.91 135.74 253.8 135.5Q253.69 135.25 253.29 135.25Q252.89 135.25 252.92 134.73Q252.95 134.2 253.15 133.2ZM255.68 133.23Q256.03 133.25 255.95 132.97Q255.88 132.7 255.66 132.68Q255.45 132.66 255.39 132.94Q255.32 133.2 255.68 133.23ZM254.98 134.86Q255.19 134.9 255.39 134.74Q255.6 134.59 255.66 134.13Q255.72 133.68 255.34 133.75Q254.95 133.82 254.86 134.32Q254.77 134.82 254.98 134.86ZM254.51 135.57Q254.59 135.84 254.8 135.84Q255.02 135.84 255.08 135.56Q255.14 135.28 254.79 135.3Q254.43 135.31 254.51 135.57Z" fill="#A3A4A6"/>
+    <path data-part="print" d="M253.75 139.42H256.71V142.38H253.75Z" fill="none" stroke="#D3D3D1" stroke-width="0.38"/>
+    <path data-part="print" d="M254.43 140.25H256.03M254.43 140.9H256.03M254.43 141.55H256.03" fill="none" stroke="#D3D3D1" stroke-width="0.36"/>
   </g>
   <g data-key="keyboard.rightControl">
-    <rect data-part="cap" x="268.04" y="130.2" width="22.01" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="270.49" y="131" width="17.11" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="279.04" y="136" font-size="3.9" text-anchor="middle" fill="#D8DADD">ctrl</text>
+    <rect data-part="cap" x="267.67" y="130" width="22.75" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M270.89 145H287.2L289.72 148.05H268.37Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M270.49 131.75Q270.49 130.85 271.39 130.85H286.7Q287.6 130.85 287.6 131.75V144.4Q287.6 145.3 286.7 145.42Q279.04 146.4 271.39 145.42Q270.49 145.3 270.49 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M277.14 133.21C276.97 133.17 276.83 133.15 276.68 133.15C276.13 133.15 275.93 133.42 275.93 134.1C275.93 134.78 276.13 135.04 276.68 135.04C276.83 135.04 276.97 135.03 277.14 134.99M278.41 132.63V134.52C278.41 134.91 278.61 135.04 279.04 134.99M278.09 133.15H279.02M279.99 135.04V133.15M279.99 133.47C280.25 133.28 280.51 133.18 280.83 133.15M281.78 132.32V134.62C281.78 134.91 281.9 135.04 282.15 135.04" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.insert">
-    <rect data-part="cap" x="296.61" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="299.06" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="305.24" y="59.8" font-size="3.9" text-anchor="middle" fill="#D8DADD">ins</text>
-  </g>
-  <g data-key="keyboard.home">
-    <rect data-part="cap" x="315.66" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="318.11" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="324.29" y="59.8" font-size="3.6" text-anchor="middle" fill="#D8DADD">home</text>
-    <rect data-part="legend" x="322.99" y="63.7" width="2.6" height="3" rx="0.4" fill="none" stroke="#8D9299" stroke-width="0.3"/>
-    <text data-part="legend" x="324.29" y="66" font-size="2.2" text-anchor="middle" fill="#8D9299">·</text>
-  </g>
-  <g data-key="keyboard.pageUp">
-    <rect data-part="cap" x="334.71" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="337.16" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="343.34" y="59.8" font-size="3.6" text-anchor="middle" fill="#D8DADD">pgup</text>
-    <rect data-part="legend" x="342.04" y="63.7" width="2.6" height="3" rx="0.4" fill="none" stroke="#8D9299" stroke-width="0.3"/>
-    <text data-part="legend" x="343.34" y="66" font-size="2.2" text-anchor="middle" fill="#8D9299">1</text>
+    <rect data-part="cap" x="296.24" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M299.46 68.8H311.01L313.53 71.85H296.94Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M299.06 55.55Q299.06 54.65 299.96 54.65H310.51Q311.41 54.65 311.41 55.55V68.2Q311.41 69.1 310.51 69.22Q305.24 70.2 299.96 69.22Q299.06 69.1 299.06 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M302.93 56.94V58.83M302.93 56.21V56.26M303.88 58.83V56.94M303.88 57.21C304.14 57.02 304.43 56.94 304.66 56.94C305.15 56.94 305.32 57.18 305.32 57.7V58.83M307.48 57C307.25 56.96 307.05 56.94 306.88 56.94C306.48 56.94 306.27 57.1 306.27 57.39C306.27 57.68 306.48 57.78 306.88 57.86C307.31 57.94 307.54 58.04 307.54 58.36C307.54 58.67 307.31 58.83 306.88 58.83C306.68 58.83 306.5 58.82 306.3 58.78" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.forwardDelete">
-    <rect data-part="cap" x="296.61" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="299.06" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="305.24" y="78.85" font-size="3.9" text-anchor="middle" fill="#D8DADD">del</text>
-    <rect data-part="legend" x="303.94" y="82.75" width="2.6" height="3" rx="0.4" fill="none" stroke="#8D9299" stroke-width="0.3"/>
-    <text data-part="legend" x="305.24" y="85.05" font-size="2.2" text-anchor="middle" fill="#8D9299">2</text>
+    <rect data-part="cap" x="296.24" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M299.46 87.85H311.01L313.53 90.9H296.94Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M299.06 74.6Q299.06 73.7 299.96 73.7H310.51Q311.41 73.7 311.41 74.6V87.25Q311.41 88.15 310.51 88.27Q305.24 89.25 299.96 88.27Q299.06 88.15 299.06 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M304.11 75.17V77.89M304.11 77.68C303.86 77.81 303.6 77.89 303.37 77.89C302.82 77.89 302.64 77.59 302.64 76.95C302.64 76.27 302.85 76 303.42 76C303.65 76 303.88 76.03 304.11 76.08M306.45 77.84C306.22 77.88 306.02 77.89 305.84 77.89C305.3 77.89 305.06 77.62 305.06 76.97C305.06 76.27 305.3 76 305.81 76C306.33 76 306.53 76.23 306.51 77H305.06M307.46 75.17V77.47C307.46 77.76 307.57 77.89 307.83 77.89" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M304.24 82.05H306.49Q306.79 82.05 306.79 82.35V82.9Q306.39 83.1 306.39 83.75Q306.39 84.4 306.79 84.6V85.15Q306.79 85.45 306.49 85.45H303.99Q303.69 85.45 303.69 85.15V84.6Q304.09 84.4 304.09 83.75Q304.09 83.1 303.69 82.9V82.6Z" fill="none" stroke="#D3D3D1" stroke-width="0.26"/>
+    <path data-part="print" d="M304.76 83.03C304.92 82.99 305.07 82.97 305.23 82.97C305.53 82.97 305.67 83.09 305.67 83.36C305.67 83.58 305.59 83.72 305.38 83.92L304.76 84.48V84.53H305.71" fill="none" stroke="#D3D3D1" stroke-width="0.34"/>
+  </g>
+  <g data-key="keyboard.home">
+    <rect data-part="cap" x="315.29" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M318.51 68.8H330.06L332.58 71.85H315.99Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M318.11 55.55Q318.11 54.65 319.01 54.65H329.56Q330.46 54.65 330.46 55.55V68.2Q330.46 69.1 329.56 69.22Q324.29 70.2 319.01 69.22Q318.11 69.1 318.11 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M319.45 56.11V58.83M319.45 57.21C319.71 57.02 319.99 56.94 320.23 56.94C320.72 56.94 320.89 57.18 320.89 57.7V58.83M322.59 56.94C323.14 56.94 323.34 57.21 323.34 57.89C323.34 58.57 323.14 58.83 322.59 58.83C322.04 58.83 321.84 58.57 321.84 57.89C321.84 57.21 322.04 56.94 322.59 56.94ZM324.29 58.83V56.94M324.29 57.18C324.52 57.02 324.78 56.94 324.98 56.94C325.38 56.94 325.53 57.18 325.53 57.68V58.83M325.5 57.18C325.73 57.02 325.99 56.94 326.19 56.94C326.59 56.94 326.74 57.18 326.74 57.68V58.83M329.07 58.78C328.84 58.82 328.64 58.83 328.46 58.83C327.92 58.83 327.69 58.57 327.69 57.91C327.69 57.21 327.92 56.94 328.44 56.94C328.95 56.94 329.16 57.18 329.13 57.94H327.69" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M323.29 63H325.54Q325.84 63 325.84 63.3V63.85Q325.44 64.05 325.44 64.7Q325.44 65.35 325.84 65.55V66.1Q325.84 66.4 325.54 66.4H323.04Q322.74 66.4 322.74 66.1V65.55Q323.14 65.35 323.14 64.7Q323.14 64.05 322.74 63.85V63.55Z" fill="none" stroke="#D3D3D1" stroke-width="0.26"/>
+    <path data-part="print" d="M323.67 64.28L324.41 64.8L324.89 64.1M324.41 64.8L324.59 65.48" fill="none" stroke="#D3D3D1" stroke-width="0.3"/>
   </g>
   <g data-key="keyboard.end">
-    <rect data-part="cap" x="315.66" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="318.11" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="324.29" y="78.85" font-size="3.9" text-anchor="middle" fill="#D8DADD">end</text>
-    <rect data-part="legend" x="322.99" y="82.75" width="2.6" height="3" rx="0.4" fill="none" stroke="#8D9299" stroke-width="0.3"/>
-    <text data-part="legend" x="324.29" y="85.05" font-size="2.2" text-anchor="middle" fill="#8D9299">3</text>
+    <rect data-part="cap" x="315.29" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M318.51 87.85H330.06L332.58 90.9H315.99Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M318.11 74.6Q318.11 73.7 319.01 73.7H329.56Q330.46 73.7 330.46 74.6V87.25Q330.46 88.15 329.56 88.27Q324.29 89.25 319.01 88.27Q318.11 88.15 318.11 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M322.54 77.84C322.31 77.88 322.11 77.89 321.94 77.89C321.39 77.89 321.16 77.62 321.16 76.97C321.16 76.27 321.39 76 321.91 76C322.43 76 322.63 76.23 322.6 77H321.16M323.55 77.89V76M323.55 76.27C323.81 76.08 324.1 76 324.33 76C324.82 76 324.99 76.23 324.99 76.76V77.89M327.41 75.17V77.89M327.41 77.68C327.15 77.81 326.89 77.89 326.66 77.89C326.12 77.89 325.94 77.59 325.94 76.95C325.94 76.27 326.15 76 326.72 76C326.95 76 327.18 76.03 327.41 76.08" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M323.29 82.05H325.54Q325.84 82.05 325.84 82.35V82.9Q325.44 83.1 325.44 83.75Q325.44 84.4 325.84 84.6V85.15Q325.84 85.45 325.54 85.45H323.04Q322.74 85.45 322.74 85.15V84.6Q323.14 84.4 323.14 83.75Q323.14 83.1 322.74 82.9V82.6Z" fill="none" stroke="#D3D3D1" stroke-width="0.26"/>
+    <path data-part="print" d="M323.8 83.02C323.96 82.99 324.11 82.97 324.27 82.97C324.58 82.97 324.7 83.09 324.7 83.33C324.7 83.56 324.56 83.7 324.35 83.7H323.99M324.35 83.7C324.61 83.7 324.75 83.84 324.75 84.11C324.75 84.41 324.59 84.53 324.25 84.53C324.1 84.53 323.94 84.51 323.79 84.48" fill="none" stroke="#D3D3D1" stroke-width="0.34"/>
+  </g>
+  <g data-key="keyboard.pageUp">
+    <rect data-part="cap" x="334.34" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M337.56 68.8H349.11L351.63 71.85H335.04Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M337.16 55.55Q337.16 54.65 338.06 54.65H348.61Q349.51 54.65 349.51 55.55V68.2Q349.51 69.1 348.61 69.22Q343.34 70.2 338.06 69.22Q337.16 69.1 337.16 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M338.76 59.62V56.94M338.76 57.15C339.02 57.02 339.28 56.94 339.51 56.94C340.06 56.94 340.23 57.23 340.23 57.89C340.23 58.57 340.03 58.83 339.45 58.83C339.22 58.83 338.99 58.8 338.76 58.75M342.65 56.94V58.96C342.65 59.43 342.42 59.62 341.9 59.62C341.67 59.62 341.47 59.6 341.27 59.56M342.65 58.62C342.39 58.75 342.13 58.83 341.9 58.83C341.36 58.83 341.18 58.54 341.18 57.89C341.18 57.21 341.38 56.94 341.96 56.94H342.65M344.05 56.94V58.07C344.05 58.59 344.22 58.83 344.71 58.83C344.95 58.83 345.23 58.75 345.49 58.57M345.49 56.94V58.83M346.44 59.62V56.94M346.44 57.15C346.7 57.02 346.96 56.94 347.19 56.94C347.74 56.94 347.91 57.23 347.91 57.89C347.91 58.57 347.71 58.83 347.13 58.83C346.9 58.83 346.67 58.8 346.44 58.75" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M342.34 63H344.59Q344.89 63 344.89 63.3V63.85Q344.49 64.05 344.49 64.7Q344.49 65.35 344.89 65.55V66.1Q344.89 66.4 344.59 66.4H342.09Q341.79 66.4 341.79 66.1V65.55Q342.19 65.35 342.19 64.7Q342.19 64.05 341.79 63.85V63.55Z" fill="none" stroke="#D3D3D1" stroke-width="0.26"/>
+    <path data-part="print" d="M343.06 64.25L343.57 63.92V65.48" fill="none" stroke="#D3D3D1" stroke-width="0.34"/>
   </g>
   <g data-key="keyboard.pageDown">
-    <rect data-part="cap" x="334.71" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="337.16" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="343.34" y="78.85" font-size="3.6" text-anchor="middle" fill="#D8DADD">pgdn</text>
-    <rect data-part="legend" x="342.04" y="82.75" width="2.6" height="3" rx="0.4" fill="none" stroke="#8D9299" stroke-width="0.3"/>
-    <text data-part="legend" x="343.34" y="85.05" font-size="2.2" text-anchor="middle" fill="#8D9299">4</text>
+    <rect data-part="cap" x="334.34" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M337.56 87.85H349.11L351.63 90.9H335.04Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M337.16 74.6Q337.16 73.7 338.06 73.7H348.61Q349.51 73.7 349.51 74.6V87.25Q349.51 88.15 348.61 88.27Q343.34 89.25 338.06 88.27Q337.16 88.15 337.16 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M338.76 78.68V76M338.76 76.2C339.02 76.08 339.28 76 339.51 76C340.06 76 340.23 76.29 340.23 76.95C340.23 77.62 340.03 77.89 339.45 77.89C339.22 77.89 338.99 77.86 338.76 77.81M342.65 76V78.02C342.65 78.48 342.42 78.68 341.9 78.68C341.67 78.68 341.47 78.66 341.27 78.62M342.65 77.68C342.39 77.81 342.13 77.89 341.9 77.89C341.36 77.89 341.18 77.59 341.18 76.95C341.18 76.27 341.38 76 341.96 76H342.65M345.52 75.17V77.89M345.52 77.68C345.26 77.81 345 77.89 344.77 77.89C344.22 77.89 344.05 77.59 344.05 76.95C344.05 76.27 344.25 76 344.83 76C345.06 76 345.29 76.03 345.52 76.08M346.47 77.89V76M346.47 76.27C346.73 76.08 347.02 76 347.25 76C347.74 76 347.91 76.23 347.91 76.76V77.89" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
+    <path data-part="print" d="M342.34 82.05H344.59Q344.89 82.05 344.89 82.35V82.9Q344.49 83.1 344.49 83.75Q344.49 84.4 344.89 84.6V85.15Q344.89 85.45 344.59 85.45H342.09Q341.79 85.45 341.79 85.15V84.6Q342.19 84.4 342.19 83.75Q342.19 83.1 341.79 82.9V82.6Z" fill="none" stroke="#D3D3D1" stroke-width="0.26"/>
+    <path data-part="print" d="M343.3 82.97L342.79 84.19H343.85M343.56 83.72V84.53" fill="none" stroke="#D3D3D1" stroke-width="0.34"/>
   </g>
   <g data-key="keyboard.up">
-    <rect data-part="cap" x="315.66" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="318.11" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <path data-part="legend" transform="translate(324.29 115.35)" d="M-1.4 .7L0 -.7L1.4 .7" fill="none" stroke="#D8DADD" stroke-width="0.55"/>
+    <rect data-part="cap" x="315.29" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M318.51 125.95H330.06L332.58 129H315.99Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M318.11 112.7Q318.11 111.8 319.01 111.8H329.56Q330.46 111.8 330.46 112.7V125.35Q330.46 126.25 329.56 126.37Q324.29 127.35 319.01 126.37Q318.11 126.25 318.11 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M323.14 115.7L324.29 114.4L325.44 115.7" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.left">
-    <rect data-part="cap" x="296.61" y="130.2" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="299.06" y="131" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <path data-part="legend" transform="translate(305.24 134.4)" d="M.7 -1.4L-.7 0L.7 1.4" fill="none" stroke="#D8DADD" stroke-width="0.55"/>
+    <rect data-part="cap" x="296.24" y="130" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M299.46 145H311.01L313.53 148.05H296.94Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M299.06 131.75Q299.06 130.85 299.96 130.85H310.51Q311.41 130.85 311.41 131.75V144.4Q311.41 145.3 310.51 145.42Q305.24 146.4 299.96 145.42Q299.06 145.3 299.06 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M305.89 132.95L304.59 134.1L305.89 135.25" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.down">
-    <rect data-part="cap" x="315.66" y="130.2" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="318.11" y="131" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <path data-part="legend" transform="translate(324.29 134.4)" d="M-1.4 -.7L0 .7L1.4 -.7" fill="none" stroke="#D8DADD" stroke-width="0.55"/>
+    <rect data-part="cap" x="315.29" y="130" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M318.51 145H330.06L332.58 148.05H315.99Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M318.11 131.75Q318.11 130.85 319.01 130.85H329.56Q330.46 130.85 330.46 131.75V144.4Q330.46 145.3 329.56 145.42Q324.29 146.4 319.01 145.42Q318.11 145.3 318.11 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M323.14 133.45L324.29 134.75L325.44 133.45" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.right">
-    <rect data-part="cap" x="334.71" y="130.2" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="337.16" y="131" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <path data-part="legend" transform="translate(343.34 134.4)" d="M-.7 -1.4L.7 0L-.7 1.4" fill="none" stroke="#D8DADD" stroke-width="0.55"/>
+    <rect data-part="cap" x="334.34" y="130" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M337.56 145H349.11L351.63 148.05H335.04Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M337.16 131.75Q337.16 130.85 338.06 130.85H348.61Q349.51 130.85 349.51 131.75V144.4Q349.51 145.3 348.61 145.42Q343.34 146.4 338.06 145.42Q337.16 145.3 337.16 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M342.69 132.95L343.99 134.1L342.69 135.25" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.numLock">
-    <rect data-part="cap" x="358.52" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="360.98" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="367.15" y="59.8" font-size="3.9" text-anchor="middle" fill="#D8DADD">num</text>
+    <rect data-part="cap" x="358.15" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M361.38 68.8H372.93L375.44 71.85H358.85Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M360.98 55.55Q360.98 54.65 361.88 54.65H372.43Q373.33 54.65 373.33 55.55V68.2Q373.33 69.1 372.43 69.22Q367.15 70.2 361.88 69.22Q360.98 69.1 360.98 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M363.53 58.83V56.94M363.53 57.21C363.79 57.02 364.08 56.94 364.31 56.94C364.8 56.94 364.98 57.18 364.98 57.7V58.83M365.93 56.94V58.07C365.93 58.59 366.1 58.83 366.59 58.83C366.82 58.83 367.11 58.75 367.37 58.57M367.37 56.94V58.83M368.32 58.83V56.94M368.32 57.18C368.55 57.02 368.81 56.94 369.01 56.94C369.41 56.94 369.56 57.18 369.56 57.68V58.83M369.53 57.18C369.76 57.02 370.02 56.94 370.22 56.94C370.62 56.94 370.77 57.18 370.77 57.68V58.83" fill="none" stroke="#A3A4A6" stroke-width="0.53"/>
   </g>
   <g data-key="keyboard.keypadSlash">
-    <rect data-part="cap" x="377.57" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="380.03" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="386.2" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">/</text>
+    <rect data-part="cap" x="377.2" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M380.43 68.8H391.98L394.5 71.85H377.9Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M380.03 55.55Q380.03 54.65 380.93 54.65H391.48Q392.38 54.65 392.38 55.55V68.2Q392.38 69.1 391.48 69.22Q386.2 70.2 380.93 69.22Q380.03 69.1 380.03 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M386.77 56.01L385.63 59.12" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypadStar">
-    <rect data-part="cap" x="396.62" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="399.08" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="405.25" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">*</text>
+    <rect data-part="cap" x="396.25" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M399.48 68.8H411.03L413.55 71.85H396.95Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M399.08 55.55Q399.08 54.65 399.98 54.65H410.53Q411.43 54.65 411.43 55.55V68.2Q411.43 69.1 410.53 69.22Q405.25 70.2 399.98 69.22Q399.08 69.1 399.08 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M405.25 57.36V56.86M405.25 57.36L405.76 57.21M405.25 57.36L405.57 57.76M405.25 57.36L404.93 57.76M405.25 57.36L404.74 57.21" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypadMinus">
-    <rect data-part="cap" x="415.67" y="54" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="418.12" y="54.8" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="424.3" y="59.8" font-size="4.3" text-anchor="middle" fill="#D8DADD">-</text>
+    <rect data-part="cap" x="415.3" y="53.8" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M418.52 68.8H430.08L432.59 71.85H416Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M418.12 55.55Q418.12 54.65 419.02 54.65H429.58Q430.48 54.65 430.48 55.55V68.2Q430.48 69.1 429.58 69.22Q424.3 70.2 419.02 69.22Q418.12 69.1 418.12 68.2Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M423.76 57.8H424.84" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad7">
-    <rect data-part="cap" x="358.52" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="360.98" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="367.15" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">7</text>
+    <rect data-part="cap" x="358.15" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M361.38 87.85H372.93L375.44 90.9H358.85Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M360.98 74.6Q360.98 73.7 361.88 73.7H372.43Q373.33 73.7 373.33 74.6V87.25Q373.33 88.15 372.43 88.27Q367.15 89.25 361.88 88.27Q360.98 88.15 360.98 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M366.3 75.2H368V75.42L366.91 77.95" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad8">
-    <rect data-part="cap" x="377.57" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="380.03" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="386.2" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">8</text>
+    <rect data-part="cap" x="377.2" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M380.43 87.85H391.98L394.5 90.9H377.9Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M380.03 74.6Q380.03 73.7 380.93 73.7H391.48Q392.38 73.7 392.38 74.6V87.25Q392.38 88.15 391.48 88.27Q386.2 89.25 380.93 88.27Q380.03 88.15 380.03 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M386.2 76.49C385.66 76.49 385.41 76.27 385.41 75.83C385.41 75.39 385.66 75.2 386.2 75.2C386.74 75.2 386.99 75.39 386.99 75.83C386.99 76.27 386.74 76.49 386.2 76.49C385.59 76.49 385.32 76.74 385.32 77.23C385.32 77.73 385.59 77.95 386.2 77.95C386.81 77.95 387.08 77.73 387.08 77.23C387.08 76.74 386.81 76.49 386.2 76.49Z" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad9">
-    <rect data-part="cap" x="396.62" y="73.05" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="399.08" y="73.85" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="405.25" y="78.85" font-size="4.3" text-anchor="middle" fill="#D8DADD">9</text>
+    <rect data-part="cap" x="396.25" y="72.85" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M399.48 87.85H411.03L413.55 90.9H396.95Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M399.08 74.6Q399.08 73.7 399.98 73.7H410.53Q411.43 73.7 411.43 74.6V87.25Q411.43 88.15 410.53 88.27Q405.25 89.25 399.98 88.27Q399.08 88.15 399.08 87.25Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M404.54 77.89C404.75 77.94 404.96 77.95 405.14 77.95C405.87 77.95 406.14 77.51 406.14 76.46C406.14 75.56 405.87 75.2 405.23 75.2C404.63 75.2 404.36 75.47 404.36 76.05C404.36 76.63 404.63 76.88 405.2 76.88C405.51 76.88 405.84 76.79 406.14 76.69" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad4">
-    <rect data-part="cap" x="358.52" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="360.98" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="367.15" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">4</text>
+    <rect data-part="cap" x="358.15" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M361.38 106.9H372.93L375.44 109.95H358.85Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M360.98 93.65Q360.98 92.75 361.88 92.75H372.43Q373.33 92.75 373.33 93.65V106.3Q373.33 107.2 372.43 107.32Q367.15 108.3 361.88 107.32Q360.98 107.2 360.98 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M367.12 94.25L366.21 96.39H368.09M367.57 95.57V97" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad5">
-    <rect data-part="cap" x="377.57" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="380.03" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="386.2" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">5</text>
-    <path data-part="legend" transform="translate(386.2 103.6)" d="M-1.4 0H1.4" fill="none" stroke="#8D9299" stroke-width="0.5"/>
+    <rect data-part="cap" x="377.2" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M380.43 106.9H391.98L394.5 109.95H377.9Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M380.03 93.65Q380.03 92.75 380.93 92.75H391.48Q392.38 92.75 392.38 93.65V106.3Q392.38 107.2 391.48 107.32Q386.2 108.3 380.93 107.32Q380.03 107.2 380.03 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M386.93 94.25H385.5V95.46C385.78 95.35 386.02 95.29 386.26 95.29C386.81 95.29 387.05 95.57 387.05 96.12C387.05 96.72 386.74 97 386.17 97C385.9 97 385.63 96.97 385.38 96.92" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
+    <path data-part="print" d="M384.7 103.2H387.7" fill="none" stroke="#1C1B1B" stroke-width="0.75"/>
+    <path data-part="print" d="M384.8 103.2H387.6" fill="none" stroke="#4A4B4D" stroke-width="0.4"/>
   </g>
   <g data-key="keyboard.keypad6">
-    <rect data-part="cap" x="396.62" y="92.1" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="399.08" y="92.9" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="405.25" y="97.9" font-size="4.3" text-anchor="middle" fill="#D8DADD">6</text>
+    <rect data-part="cap" x="396.25" y="91.9" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M399.48 106.9H411.03L413.55 109.95H396.95Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M399.08 93.65Q399.08 92.75 399.98 92.75H410.53Q411.43 92.75 411.43 93.65V106.3Q411.43 107.2 410.53 107.32Q405.25 108.3 399.98 107.32Q399.08 107.2 399.08 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M405.96 94.3C405.75 94.26 405.54 94.25 405.36 94.25C404.63 94.25 404.36 94.69 404.36 95.74C404.36 96.64 404.63 97 405.27 97C405.87 97 406.14 96.72 406.14 96.15C406.14 95.57 405.87 95.32 405.3 95.32C404.99 95.32 404.66 95.41 404.36 95.51" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad1">
-    <rect data-part="cap" x="358.52" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="360.98" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="367.15" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">1</text>
+    <rect data-part="cap" x="358.15" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M361.38 125.95H372.93L375.44 129H358.85Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M360.98 112.7Q360.98 111.8 361.88 111.8H372.43Q373.33 111.8 373.33 112.7V125.35Q373.33 126.25 372.43 126.37Q367.15 127.35 361.88 126.37Q360.98 126.25 360.98 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M366.7 113.88L367.6 113.3V116.05" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad2">
-    <rect data-part="cap" x="377.57" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="380.03" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="386.2" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">2</text>
+    <rect data-part="cap" x="377.2" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M380.43 125.95H391.98L394.5 129H377.9Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M380.03 112.7Q380.03 111.8 380.93 111.8H391.48Q392.38 111.8 392.38 112.7V125.35Q392.38 126.25 391.48 126.37Q386.2 127.35 380.93 126.37Q380.03 126.25 380.03 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M385.4 113.41C385.67 113.33 385.94 113.3 386.22 113.3C386.76 113.3 387 113.52 387 113.99C387 114.37 386.85 114.62 386.49 114.98L385.4 115.97V116.05H387.06" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypad3">
-    <rect data-part="cap" x="396.62" y="111.15" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="399.08" y="111.95" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="405.25" y="116.95" font-size="4.3" text-anchor="middle" fill="#D8DADD">3</text>
+    <rect data-part="cap" x="396.25" y="110.95" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M399.48 125.95H411.03L413.55 129H396.95Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M399.08 112.7Q399.08 111.8 399.98 111.8H410.53Q411.43 111.8 411.43 112.7V125.35Q411.43 126.25 410.53 126.37Q405.25 127.35 399.98 126.37Q399.08 126.25 399.08 125.35Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M404.43 113.38C404.71 113.33 404.98 113.3 405.25 113.3C405.79 113.3 406.01 113.52 406.01 113.93C406.01 114.34 405.76 114.59 405.4 114.59H404.77M405.4 114.59C405.86 114.59 406.1 114.84 406.1 115.31C406.1 115.83 405.82 116.05 405.22 116.05C404.95 116.05 404.68 116.02 404.4 115.97" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypadPlus">
-    <rect data-part="cap" x="415.67" y="73.05" width="17.25" height="36.7" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="418.12" y="73.85" width="12.35" height="34.15" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="424.3" y="86.25" font-size="4.3" text-anchor="middle" fill="#D8DADD">+</text>
+    <rect data-part="cap" x="415.3" y="72.85" width="17.99" height="37.1" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M418.52 106.9H430.08L432.59 109.95H416Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M418.12 74.6Q418.12 73.7 419.02 73.7H429.58Q430.48 73.7 430.48 74.6V106.3Q430.48 107.2 429.58 107.32Q424.3 108.3 419.02 107.32Q418.12 107.2 418.12 106.3Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M423.1 84.95H425.5M424.3 83.75V86.15" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.keypad0">
-    <rect data-part="cap" x="358.52" y="130.2" width="36.3" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="360.98" y="131" width="31.4" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="376.68" y="136" font-size="4.3" text-anchor="middle" fill="#D8DADD">0</text>
+    <rect data-part="cap" x="358.15" y="130" width="37.04" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M361.38 145H391.98L394.5 148.05H358.85Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M360.98 131.75Q360.98 130.85 361.88 130.85H391.48Q392.38 130.85 392.38 131.75V144.4Q392.38 145.3 391.48 145.42Q376.68 146.4 361.88 145.42Q360.98 145.3 360.98 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M376.68 132.35C377.37 132.35 377.58 132.73 377.58 133.72C377.58 134.71 377.37 135.1 376.68 135.1C375.98 135.1 375.77 134.71 375.77 133.72C375.77 132.73 375.98 132.35 376.68 132.35Z" fill="none" stroke="#A3A4A6" stroke-width="0.6"/>
   </g>
   <g data-key="keyboard.keypadPeriod">
-    <rect data-part="cap" x="396.62" y="130.2" width="17.25" height="17.65" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="399.08" y="131" width="12.35" height="15.1" rx="1.2" fill="#34373C"/>
-    <text data-part="legend" x="405.25" y="136" font-size="4.3" text-anchor="middle" fill="#D8DADD">.</text>
+    <rect data-part="cap" x="396.25" y="130" width="17.99" height="18.05" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M399.48 145H411.03L413.55 148.05H396.95Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M399.08 131.75Q399.08 130.85 399.98 130.85H410.53Q411.43 130.85 411.43 131.75V144.4Q411.43 145.3 410.53 145.42Q405.25 146.4 399.98 145.42Q399.08 145.3 399.08 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M405.25 134.1V134.3" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
   <g data-key="keyboard.keypadEnter">
-    <rect data-part="cap" x="415.67" y="111.15" width="17.25" height="36.7" rx="1.6" fill="#0E0F11"/>
-    <rect data-part="cap" x="418.12" y="111.95" width="12.35" height="34.15" rx="1.2" fill="#34373C"/>
-    <path data-part="legend" transform="translate(424.3 122.75)" d="M3.4 -1.6V0H-3.4M-1.6 -1.4L-3.4 0L-1.6 1.4" fill="none" stroke="#D8DADD" stroke-width="0.55"/>
+    <rect data-part="cap" x="415.3" y="110.95" width="17.99" height="37.1" rx="0.7" fill="#100F0F"/>
+    <path data-part="cap" d="M418.52 145H430.08L432.59 148.05H416Z" fill="#1D1B1A"/>
+    <path data-part="cap" d="M418.12 112.7Q418.12 111.8 419.02 111.8H429.58Q430.48 111.8 430.48 112.7V144.4Q430.48 145.3 429.58 145.42Q424.3 146.4 419.02 145.42Q418.12 145.3 418.12 144.4Z" fill="#3A3B3D"/>
+    <path data-part="legend" d="M428.5 122.05V123.75H420.1M421.5 122.35L420.1 123.75L421.5 125.15" fill="none" stroke="#A3A4A6" stroke-width="0.5"/>
   </g>
 </svg>

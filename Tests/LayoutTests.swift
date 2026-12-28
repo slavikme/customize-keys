@@ -28,6 +28,11 @@ struct SVGReaderTests {
         #expect(legend.text == .init(string: "A", size: 4, anchor: 0.5, transform: CGAffineTransform(translationX: 19, y: 20)))
     }
 
+    @Test func tellsPrintedSymbolsFromLitOnes() throws {
+        let shapes = try read(#"<g data-key="keyboard.f9"><rect data-part="cap" width="9" height="9"/><circle data-part="legend" r="1"/><circle data-part="print" r="1"/></g>"#).controls[0].shapes
+        #expect(shapes.map(\.part) == [.cap, .legend, .print])
+    }
+
     @Test func appliesNestedTransforms() throws {
         let drawing = try read(##"<g transform="translate(10 5)"><g data-key="keyboard.a" transform="scale(2)"><rect data-part="cap" width="5" height="5" stroke="#000" stroke-width="0.5"/></g></g>"##)
         #expect(drawing.controls[0].bounds == CGRect(x: 10, y: 5, width: 10, height: 10))
@@ -399,7 +404,7 @@ struct ShippedDevicesTests {
         let entry = try #require(library.entry(for: HardwareID(vendorID: 0x1532, productID: 0x02CC)))
         let drawn = Set(try #require(entry.drawing(nil)).controls.map(\.id))
         let letters = "abcdefghijklmnopqrstuvwxyz0123456789".map { "keyboard.\($0)" }
-        let expected = RazerProtocol.keys.map { "razer.\($0.id)" } + letters + (1...12).map { "keyboard.f\($0)" } + ["name:Fn"]
+        let expected = (RazerProtocol.keys + RazerProtocol.lightOnlyKeys).map { "razer.\($0.id)" } + letters + (1...12).map { "keyboard.f\($0)" }
         #expect(expected.filter { !drawn.contains($0) } == [])
     }
 
@@ -422,6 +427,21 @@ struct ShippedDevicesTests {
         }
         for key in "abcdefghijklmnopqrstuvwxyz0123456789" { #expect(lights.positions[KeyID("keyboard.\(key)")!] != nil) }
         #expect(KeyLights(lights.text) == lights)
+    }
+
+    @Test func onlyTheRollerHasNoLight() throws {
+        let entry = try #require(library.entry(for: HardwareID(vendorID: 0x1532, productID: 0x02CC)))
+        let unlit = Set(try #require(entry.drawing(nil)).controls.map(\.id)).subtracting(try #require(entry.file.lights).positions.keys.map(\.description))
+        #expect(unlit == ["razer.rollerUp", "razer.rollerPress", "razer.rollerDown"])
+    }
+
+    @Test func someKeysOnlyHaveAColor() throws {
+        let fn = try #require(KeyID("razer.fn"))
+        #expect(fn.isLightOnly && !fn.isMomentary && !KeyID("razer.m1")!.isLightOnly && KeyID("razer.rollerUp")!.isMomentary)
+        let text = ##"{"version": 1, "devices": [{"id": "k", "name": "K", "match": {"vendorID": 1, "productIDs": [1]}, "lighting": {"keys": {"razer.fn": "#FF0000"}}}], "configurations": [{"id": "c", "name": "C", "mappings": [MAPPING]}], "activeConfiguration": "c"}"##
+        #expect(try Config.read(text.replacingOccurrences(of: "MAPPING", with: "")).config.devices[0].lighting?.keys[fn] != nil)
+        let mapping = #"{"device": "k", "key": "razer.fn", "name": "Fn", "action": {"type": "media", "command": "mute"}}"#
+        #expect { try Config.read(text.replacingOccurrences(of: "MAPPING", with: mapping)) } throws: { ($0 as? ConfigError)?.message.contains("can't be customized") == true }
     }
 
     @Test func rollerNeedsTheCable() throws {

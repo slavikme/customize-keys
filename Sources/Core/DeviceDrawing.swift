@@ -5,8 +5,8 @@ import Foundation
 public struct DeviceDrawing: Equatable, Sendable {
     public enum Command: Equatable, Sendable { case move(CGPoint), line(CGPoint), curve(CGPoint, CGPoint, CGPoint), close }
 
-    /// What lights up and is clicked, what is printed on it, or the device around the controls.
-    public enum Part: String, Sendable { case cap, legend, body }
+    /// What is clicked, what lights up on it, what is only printed on it, or the device around the controls.
+    public enum Part: String, Sendable { case cap, legend, print, body }
 
     public struct Text: Equatable, Sendable {
         public let string: String

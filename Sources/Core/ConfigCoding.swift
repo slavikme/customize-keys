@@ -291,6 +291,7 @@ extension Mapping {
         guard let key = KeyID(keyText) else {
             throw reader.fail("key", "“\(keyText)” is not a known key. Examples: keyboard.f5, media.playPause, button.4, razer.m1")
         }
+        guard !key.isLightOnly else { throw reader.fail("key", "“\(keyText)” can have a color, but can't be customized") }
         let device = try reader.required("device")
         let gesture = try reader.choice("gesture", Gesture.self, default: .press)
         guard !(key.isMomentary && gesture == .hold) else { throw reader.fail("gesture", "a wheel can't be held") }

@@ -10,9 +10,11 @@ public struct VendorKey: Hashable, Sendable {
     public let nativeMedia: MediaCommand?
     /// The key's name in earlier versions, so older configs keep working.
     public let formerID: KeyID?
+    /// It has a light to color, but its job belongs to the device, so it can't be customized.
+    public let isLightOnly: Bool
 
-    init(_ id: String, _ label: String, _ code: UInt8?, native: MediaCommand? = nil, formerID: KeyID? = nil) {
-        self.id = id; self.label = label; self.code = code; nativeMedia = native; self.formerID = formerID
+    init(_ id: String, _ label: String, _ code: UInt8?, native: MediaCommand? = nil, formerID: KeyID? = nil, isLightOnly: Bool = false) {
+        self.id = id; self.label = label; self.code = code; nativeMedia = native; self.formerID = formerID; self.isLightOnly = isLightOnly
     }
 }
 
@@ -106,7 +108,7 @@ public struct CurrentLighting: Hashable, Sendable {
 }
 
 public enum VendorCatalog {
-    public static let keys: [String: [VendorKey]] = [RazerProtocol.moduleID: RazerProtocol.keys]
+    public static let keys: [String: [VendorKey]] = [RazerProtocol.moduleID: RazerProtocol.keys + RazerProtocol.lightOnlyKeys]
 
     public static func key(module: String, id: String) -> VendorKey? {
         keys[module]?.first { $0.id.lowercased() == id.lowercased() }
@@ -154,6 +156,8 @@ public enum RazerProtocol {
         rollerUp, rollerDown,
         VendorKey("rollerPress", "Roller Press", 0x52, native: .mute),
     ]
+
+    public static let lightOnlyKeys = [("fn", "Fn"), ("wireless", "Wireless"), ("bluetooth", "Bluetooth"), ("battery", "Battery")].map { VendorKey($0, $1, nil, isLightOnly: true) }
 
     /// Media controls the special keys and roller send in normal mode: next, previous, play/pause, mute, volume up and down.
     public static let normalModeUsages: Set<UInt32> = [0xB5, 0xB6, 0xCD, 0xE2, 0xE9, 0xEA]

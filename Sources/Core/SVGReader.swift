@@ -202,7 +202,8 @@ final class SVGReader: NSObject, XMLParserDelegate {
             switch attributes.values["data-part"] {
             case "cap": part = .cap
             case "legend": part = .legend
-            default: throw Problem(message: "A shape inside a control needs data-part=\"cap\" or data-part=\"legend\"")
+            case "print": part = .print
+            default: throw Problem(message: "A shape inside a control needs data-part=\"cap\", \"legend\" or \"print\"")
             }
         }
         if name == "text" {
