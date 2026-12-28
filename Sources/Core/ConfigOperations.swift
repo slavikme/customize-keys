@@ -183,6 +183,8 @@ public struct ReviewItem: Hashable, Sendable {
             switch scalar.properties.generalCategory {
             case .control where scalar == "\n": "⏎\n"
             case .control, .format, .lineSeparator, .paragraphSeparator, .privateUse, .unassigned: "⟨U+\(String(format: "%04X", scalar.value))⟩"
+            // Invisible, and able to hide text. U+FE0F is only part of ordinary emoji.
+            case _ where scalar.properties.isDefaultIgnorableCodePoint && scalar != "\u{FE0F}": "⟨U+\(String(format: "%04X", scalar.value))⟩"
             default: String(scalar)
             }
         }.joined()

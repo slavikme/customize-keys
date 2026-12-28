@@ -21,7 +21,11 @@ public struct DeviceLibrary: Sendable {
 
         /// Both can hold text from a stranger's file, and end up in `status.json`, which AI tools read.
         init(folder: String, message: String) {
-            func short(_ text: String, _ length: Int) -> String { ReviewItem.revealed(text.count > length ? text.prefix(length) + "…" : text) }
+            // By scalar, because a single character can carry thousands of invisible ones.
+            func short(_ text: String, _ length: Int) -> String {
+                let scalars = text.unicodeScalars
+                return ReviewItem.revealed(scalars.count > length ? String(String.UnicodeScalarView(scalars.prefix(length))) + "…" : text)
+            }
             self.folder = short(folder, 60); self.message = short(message, 300)
         }
     }

@@ -729,6 +729,9 @@ struct StrangersFilesTests {
         try Data(#"{ "format": 1, "id": "a", "name": "A", "maker": "B", "kind": "\u202e\#(String(repeating: "x", count: 5_000))" }"#.utf8).write(to: folder.appending(path: "device.json"))
         let message = try #require(DeviceLibrary(folders: [parent]).problems.first?.message)
         #expect(message.count < 400 && !message.contains("\u{202E}"))
+        let hidden = DeviceLibrary.Problem(folder: "a", message: "a" + String(repeating: "\u{E0100}", count: 5_000)).message
+        #expect(hidden.unicodeScalars.count < 4_000 && !hidden.unicodeScalars.contains("\u{E0100}"))
+        #expect(ReviewItem.revealed("❤️") == "❤️")
     }
 
     @Test func readsManyNamesQuickly() throws {
