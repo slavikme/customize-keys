@@ -65,6 +65,9 @@ The tests can't cover hardware or permissions. If you change those parts, check 
       changed on the keyboard shows up in the app.
 - [ ] For its key colors: the right keys light up, and the colors come back after turning the lights off and on,
       unplugging the keyboard, and sleep.
+- [ ] For its drawing: every key can be clicked and moves when pressed, ⌘ picks several, painting by dragging works and ⌘Z undoes it, and
+      nothing moves while a password field is active.
+- [ ] For the serial number: it shows on the label, is still there after a restart, and isn't in `~/.config/customize-keys`.
 
 ### Screens
 

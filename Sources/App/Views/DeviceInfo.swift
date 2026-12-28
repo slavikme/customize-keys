@@ -3,11 +3,15 @@ import SwiftUI
 
 /// What a device looks like from both sides, and what its label says.
 struct DeviceInfoSheet: View {
+    let model: AppModel
     let entry: DeviceLibrary.Entry
     let item: DeviceItem
     @State var showsBack = false
     @State var isZoomed = false
     @State private var focus = Self.usualFocus
+    /// The serial number while it is being typed.
+    @State var draft: String?
+    @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -17,7 +21,8 @@ struct DeviceInfoSheet: View {
 
     private var layout: String? { item.saved?.layout }
     private var kind: String { item.kind.label.lowercased() }
-    private var back: DeviceDrawing? { entry.back(layout) }
+    private var serial: String { draft ?? model.serial(of: item) }
+    private var back: DeviceDrawing? { entry.back(layout)?.showing(serial: serial) }
 
     private var facts: [DeviceFile.Detail] {
         let file = entry.file
@@ -47,15 +52,48 @@ struct DeviceInfoSheet: View {
             .padding(24)
             Divider()
             HStack {
-                if back != nil { Text("The serial number on the drawing is made up.").font(.callout).foregroundStyle(.secondary) }
+                if entry.back(layout)?.serialBounds != nil { serialNumber }
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).controlSize(.large)
+                if draft != nil {
+                    Button("Cancel") { draft = nil }.keyboardShortcut(.cancelAction).controlSize(.large)
+                    Button("Save", action: saveSerial).keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).controlSize(.large)
+                } else {
+                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).controlSize(.large)
+                }
             }
             .padding(16)
         }
         .frame(width: 900)
         .background(Theme.page)
         .tint(Theme.violet)
+    }
+
+    // MARK: Serial number
+
+    @ViewBuilder private var serialNumber: some View {
+        if draft != nil {
+            TextField("Serial number", text: Binding(get: { draft ?? "" }, set: { draft = SerialNumber.cleaned($0) }))
+                .textFieldStyle(.roundedBorder).font(.body.monospaced()).frame(width: 230).focused($isTyping)
+            Text("Stays on this Mac. Leave empty for a made-up one.").font(.callout).foregroundStyle(.secondary)
+        } else {
+            Text(serial.isEmpty ? "The serial number on the drawing is made up." : "Your serial number is kept only on this Mac.").font(.callout).foregroundStyle(.secondary)
+            Button(serial.isEmpty ? "Use your own" : "Change", action: typeSerial).buttonStyle(.link).font(.callout)
+        }
+    }
+
+    /// Shows the label up close, so the number can be seen on it while typing.
+    private func typeSerial() {
+        draft = serial
+        isTyping = true
+        if let back = entry.back(layout), let place = back.serialBounds {
+            focus = UnitPoint(x: (place.midX - back.bounds.minX) / back.bounds.width, y: (place.midY - back.bounds.minY) / back.bounds.height)
+        }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.7)) { showsBack = true; isZoomed = true }
+    }
+
+    private func saveSerial() {
+        if let draft { model.setSerial(draft, for: item) }
+        draft = nil
     }
 
     @ViewBuilder private var picture: some View {

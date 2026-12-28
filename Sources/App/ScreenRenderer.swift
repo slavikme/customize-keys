@@ -53,6 +53,22 @@ enum ScreenRenderer {
                 model.loadPreview(config, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": status])
             }
         }
+        func drawing(_ selected: Set<String>, colors: [KeyID: Lighting.RGB] = [:], held: [String] = [], on: Bool = true, product: Int = 0x02CC, painting: Bool = false) -> AnyView {
+            main { model in
+                var changed = config, items = devices, down = HeldControls()
+                changed.devices[0].lighting?.keys = colors; changed.devices[0].lighting?.on = on
+                items[0].saved = changed.devices[0]
+                items[0].connected = items[0].connected.map { old in
+                    var hardware = old.hardware
+                    hardware.productID = product
+                    return ConnectedDevice(id: old.id, hardware: hardware, kind: old.kind, transport: old.transport, location: old.location, vendorState: old.vendorState)
+                }
+                for key in held { down.down(KeyID(key)!, on: "razer") }
+                let now = CurrentLighting(level: on ? 204 : 0, color: colors.isEmpty ? changed.devices[0].lighting?.color : nil, showsKeyColors: !colors.isEmpty)
+                model.loadPreview(changed, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": .known(now)], held: down)
+                model.selectedControls = selected; model.isPainting = painting
+            }
+        }
         func onboarding(_ step: OnboardingStep, _ permissions: PermissionReading = .init()) -> AnyView {
             AnyView(OnboardingView(model: sample(permissions: permissions), step: step).frame(minWidth: 900, minHeight: 600).tint(Theme.violet).background(Theme.page))
         }
@@ -68,16 +84,17 @@ enum ScreenRenderer {
             Mapping(id: "next", device: "shared", key: KeyID("razer.next")!, name: "Next Track", action: .media(.next)),
         ])], devices: [SavedDevice(id: "shared", name: "Studio keyboard", match: DeviceMatch(product: "Desk keyboard"))])
 
-        func info(back: Bool = false, zoomed: Bool = false) -> AnyView {
-            guard let entry = sample().entry(for: devices[0]) else { return AnyView(Text("The BlackWidow's drawing is missing")) }
-            return AnyView(DeviceInfoSheet(entry: entry, item: devices[0], showsBack: back, isZoomed: zoomed))
+        func info(back: Bool = false, zoomed: Bool = false, serial: String? = nil) -> AnyView {
+            let model = sample()
+            guard let entry = model.entry(for: devices[0]) else { return AnyView(Text("The BlackWidow's drawing is missing")) }
+            return AnyView(DeviceInfoSheet(model: model, entry: entry, item: devices[0], showsBack: back, isZoomed: zoomed, draft: serial))
         }
 
         return [
             ("01-onboarding-welcome", window, onboarding(.welcome)), ("02-onboarding-input-monitoring", window, onboarding(.inputMonitoring)),
             ("03-onboarding-control", window, onboarding(.control, .init(inputMonitoring: .granted, control: .partial))),
             ("04-onboarding-finish", window, onboarding(.finish, ready)),
-            ("05-keys", window, main()), ("06-keys-empty", window, main { $0.selectedDeviceID = "hw:pad" }),
+            ("05-keys", window, drawing(["keyboard.w"], colors: sampleColors, held: ["razer.m2"])), ("05b-keys-list", window, main { $0.showsList = true }), ("06-keys-empty", window, main { $0.selectedDeviceID = "hw:pad" }),
             ("06b-keys-roller", window, main { model in
                 var changed = config, items = devices
                 changed.devices[0].lighting = nil
@@ -90,7 +107,6 @@ enum ScreenRenderer {
             }),
             ("06c-lighting-effect", window, lighting(.known(CurrentLighting(level: 0x80)))), ("06d-lighting-unreadable", window, lighting(.unreadable)),
             ("06e-lighting-off", window, lighting(.known(CurrentLighting(level: 0)))),
-            ("06f-key-colors", nil, AnyView(KeyColorsSheet(lights: sampleLights, lighting: Lighting(color: .init(red: 0x7C, green: 0x5C, blue: 0xFF), keys: sampleColors), change: { _ in }, selected: KeyID("keyboard.w")))),
             ("07-keys-problems", window, main { $0.loadPreview(config, devices: devices, permissions: .init(inputMonitoring: .granted, control: .missing),
                 problem: ConfigError(path: "configurations[0].mappings[2].action.type", message: "“opnApp” is not one of: openApp, openFile, openURL")) }),
             ("08-add-key-listening", nil, editor(MappingDraft())), ("09-add-key-choose-action", nil, editor(choosing)),
@@ -103,19 +119,15 @@ enum ScreenRenderer {
             ("18-menu-bar-problems", nil, AnyView(MenuBarView(model: sample(permissions: .init(inputMonitoring: .missing, control: .needsRelaunch))) { _ in })),
             ("19-permission-helper", nil, AnyView(PermissionHelper(permission: .control) {})), ("20-toast", nil, AnyView(Toast(text: "Work", symbol: "square.stack.3d.up.fill"))),
             ("21-menu-bar-icon", nil, AnyView(HStack(spacing: 20) { ForEach([false, true], id: \.self) { Image(nsImage: AppDelegate.statusImage(hasIssue: $0)) } }.padding().background(Theme.page).scaleEffect(1))),
-            ("22-device-front", nil, info()), ("22b-device-back", nil, info(back: true)), ("22c-device-back-zoomed", nil, info(back: true, zoomed: true)),
+            ("22-device-front", nil, info()), ("22b-device-back", nil, info(back: true)), ("22c-device-back-zoomed", nil, info(back: true, zoomed: true)), ("22d-device-serial", nil, info(back: true, zoomed: true, serial: "AB1234C56789012")),
+            ("23-drawing-small", CGSize(width: 900, height: 600), drawing(["razer.m2"])),
+            ("23b-drawing-wide", CGSize(width: 1500, height: 800), drawing(["razer.m2"], colors: sampleColors)),
+            ("23c-drawing-lights-off", window, drawing([], on: false)), ("23d-drawing-dongle", window, drawing(["razer.rollerUp"], product: 0x02C9)),
+            ("23e-drawing-fn", window, drawing(["razer.fn"])), ("23f-drawing-several", window, drawing(["keyboard.a", "keyboard.s", "keyboard.d"], colors: sampleColors)),
+            ("23g-drawing-paint", window, drawing([], colors: sampleColors, painting: true)),
         ]
     }
 
-    /// Only for drawing. It isn't the layout of any real keyboard.
-    private static let sampleLights = KeyLights("""
-        escape      f1          f2         f3 f4 f5    f6 f7 f8    f9          f10          f11       f12
-        grave       1           2          3  4  5     6  7  8     9           0            minus     delete
-        tab         q           w          e  r  t     y  u  i     o           p            leftBracket backslash
-        capsLock    a           s          d  f  g     h  j  k     l           semicolon    quote     return
-        leftShift   z           x          c  v  b     n  m  comma period      slash        up        rightShift
-        leftControl leftOption leftCommand -  -  space -  -  -     rightCommand left        down      right
-        """)!
     private static let sampleColors = Dictionary(uniqueKeysWithValues: ["w", "a", "s", "d"].map { (KeyID("keyboard.\($0)")!, Lighting.RGB(red: 0xFF, green: 0x73, blue: 0x5C)) }
         + ["escape", "return"].map { (KeyID("keyboard.\($0)")!, Lighting.RGB(red: 0xFF, green: 0xD0, blue: 0x40)) })
 

@@ -40,6 +40,7 @@ explains how the pieces fit.
 
 - Never log, save or send key presses.
 - No network code and no analytics.
+- Keep the [privacy policy](PRIVACY.md) true. Update it if the app saves something new.
 - Send vendor commands only to models on the supported list, which someone has tested.
 - Anything an import can do must show in the import review.
 - Only media keys work while the Mac is locked.

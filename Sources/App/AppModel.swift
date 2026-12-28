@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import KeysCore
 import Observation
 import ServiceManagement
@@ -52,12 +53,21 @@ final class AppModel {
     private(set) var activity: [String: Date] = [:]
     /// What each connected device's lights are really doing, by `ConnectedDevice.id`.
     private(set) var lightingNow: [String: LightingStatus] = [:]
+    /// Keys that are down, only while the window shows them. Never written anywhere.
+    private(set) var held = HeldControls()
     private(set) var captured: CapturedKey?
     private(set) var isCapturing = false
     private(set) var isFirstRun = false
 
     var page = Page.keys
     var selectedDeviceID: String?
+    /// What is picked on the device's drawing, by control id.
+    var selectedControls: Set<String> = []
+    var isPainting = false
+    /// Whether customized keys are listed instead of drawn.
+    var showsList = false { didSet { if !isPreview { UserDefaults.standard.set(showsList, forKey: Self.showsListKey) } } }
+    /// Set by the app delegate.
+    var isWindowVisible = false { didSet { if !isWindowVisible { held.forgetAll() } } }
     var showsOnboarding = false
     var pendingImport: PendingImport?
 
@@ -67,6 +77,10 @@ final class AppModel {
         var candidate: ImportCandidate
     }
 
+    private static let showsListKey = "showsKeysAsList", serialsKey = "serialNumbers"
+    /// Serial numbers the user typed for the labels on drawings. Kept in this Mac's preferences and not in the config
+    /// folder, because people share and publish that folder.
+    private var serials: [String: String] = [:] { didSet { if !isPreview { UserDefaults.standard.set(serials, forKey: Self.serialsKey) } } }
     @ObservationIgnored let store: ConfigStore
     @ObservationIgnored let isPreview: Bool
     @ObservationIgnored private let hid = HIDService()
@@ -87,6 +101,7 @@ final class AppModel {
     @ObservationIgnored private var observers: [Any] = []
     @ObservationIgnored private var session = SessionState.active
     @ObservationIgnored private var tick = 0
+    @ObservationIgnored private var turnEnds: [GestureKey: Task<Void, Never>] = [:]
     /// Set by the app delegate.
     @ObservationIgnored var showToast: (String, String) -> Void = { _, _ in }
     @ObservationIgnored var showWindow: () -> Void = {}
@@ -99,6 +114,10 @@ final class AppModel {
         deviceFolders = [Bundle.main.url(forResource: "Devices", withExtension: nil), folder.appending(path: "devices")].compactMap(\.self)
         library = DeviceLibrary(folders: deviceFolders)
         self.isPreview = isPreview
+        if !isPreview {
+            showsList = UserDefaults.standard.bool(forKey: Self.showsListKey)
+            serials = UserDefaults.standard.dictionary(forKey: Self.serialsKey) as? [String: String] ?? [:]
+        }
     }
 
     // MARK: Starting and stopping
@@ -134,6 +153,9 @@ final class AppModel {
             workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.hid.reassertVendors() }
             },
+            workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.held.forgetAll() }
+            },
             // Keys can be blocked in some apps only.
             workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.updateBlocking() }
@@ -160,6 +182,7 @@ final class AppModel {
         let now = SystemEffects.sessionState()
         guard now != session else { return }
         session = now
+        held.forgetAll()
         isCapturing = false
         gestureTimer?.invalidate()
         gestures = GestureEngine()
@@ -175,6 +198,7 @@ final class AppModel {
     private func poll() {
         tick += 1
         refreshSession()
+        if IsSecureEventInputEnabled() { held.forgetAll() }
         refreshPermissions()
         // A separate check is only worth starting while the user is likely to be granting something.
         if showsOnboarding || isWaitingForGrant, tick % 2 == 0 { checkFreshPermissions() }
@@ -194,6 +218,7 @@ final class AppModel {
         if before.activeConfiguration != config.activeConfiguration || before.settings.paused != config.settings.paused {
             gestures = GestureEngine()
         }
+        if before.settings.paused != config.settings.paused { held.forgetAll() }
         devicesChanged()
     }
 
@@ -274,6 +299,7 @@ final class AppModel {
         }
         for id in lightingNow.keys where !hid.devices.contains(where: { $0.id == id }) { lightingNow[id] = nil }
         gestures.forget { key in !hid.devices.contains { $0.id == key.device } }
+        held.forget { id in !hid.devices.contains { $0.id == id } }
         updateBlocking()
         writeStatusSoon()
     }
@@ -287,6 +313,42 @@ final class AppModel {
     func keyLights(for item: DeviceItem) -> KeyLights? {
         guard let hardware = item.connected?.hardware, RazerProtocol.model(vendorID: hardware.vendorID, productID: hardware.productID) != nil else { return nil }
         return library.entry(for: hardware)?.file.lights
+    }
+
+    /// Devices of the same model share a drawing. Only twins need to be told apart.
+    private func serialKey(_ item: DeviceItem) -> String? {
+        if let saved = item.saved, saved.match.serial != nil { return "device:\(saved.id)" }
+        return entry(for: item).map { "drawing:\($0.file.maker) \($0.file.name)" }
+    }
+
+    func serial(of item: DeviceItem) -> String { serialKey(item).flatMap { serials[$0] } ?? "" }
+
+    func setSerial(_ text: String, for item: DeviceItem) {
+        guard let key = serialKey(item) else { return }
+        let text = SerialNumber.cleaned(text)
+        serials[key] = text.isEmpty ? nil : text
+    }
+
+    /// Why this control can't be used on the device's connection, or nil if it can.
+    func unavailable(_ control: DeviceDrawing.Control, on item: DeviceItem) -> String? {
+        guard let key = control.key, let hardware = item.connected?.hardware, let product = hardware.productID else { return nil }
+        return RazerProtocol.model(vendorID: hardware.vendorID, productID: product)?.unavailable(key, productID: product)
+    }
+
+    /// Why this control can't get an action, or nil if it can.
+    func reasonNotCustomizable(_ control: DeviceDrawing.Control, on item: DeviceItem) -> String? {
+        guard let key = control.key else { return "The app can't recognize this key, so it can't be customized." }
+        if key.isLightOnly { return "\(control.name) is used for the keyboard's own functions, so it can't be customized." }
+        return unavailable(control, on: item).map { $0 + "." }
+    }
+
+    func mappings(of control: DeviceDrawing.Control, on item: DeviceItem) -> [Mapping] { mappings(for: item.id).filter { $0.key == control.key } }
+
+    func setLayout(_ layout: String, for item: DeviceItem) {
+        edit { config in
+            guard let id = self.savedID(for: item, in: &config), let index = config.devices.firstIndex(where: { $0.id == id }) else { return }
+            config.devices[index].layout = layout
+        }
     }
 
     private func guessKind(_ saved: SavedDevice) -> DeviceKind {
@@ -345,6 +407,7 @@ final class AppModel {
 
     func forget(_ item: DeviceItem) {
         guard let id = item.saved?.id else { return }
+        setSerial("", for: item)
         edit { config in
             config.devices.removeAll { $0.id == id }
             for index in config.configurations.indices { config.configurations[index].mappings.removeAll { $0.device == id } }
@@ -377,6 +440,7 @@ final class AppModel {
                let mapping = options(for: key, on: device, savedDevice: saved?.id)[.press], session.allows(mapping.action) { perform(mapping) }
             return
         }
+        showHeld(key, on: device.id, phase)
         let itemID = saved?.id ?? "hw:\(device.id)"
         if phase != .up, activity[itemID].map({ Date.now.timeIntervalSince($0) > 0.15 }) ?? true { activity[itemID] = .now }
 
@@ -399,6 +463,23 @@ final class AppModel {
         if phase != .down { fired += gestures.release(id, at: now) }
         fired.forEach(perform)
         scheduleGestureTimer()
+    }
+
+    /// Moves the key on the drawing. Never while a password is being typed, or when nobody can see it.
+    private func showHeld(_ key: KeyID, on device: String, _ phase: KeyPhase) {
+        guard isWindowVisible, !IsSecureEventInputEnabled() else { return held.forgetAll() }
+        guard phase != .up else { return held.up(key, on: device) }
+        held.down(key, on: device)
+        guard phase == .tick else { return }
+        // A turn has no release.
+        let id = GestureKey(device: device, key: key)
+        turnEnds[id]?.cancel()
+        turnEnds[id] = Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            held.up(key, on: device)
+            turnEnds[id] = nil
+        }
     }
 
     private func options(for key: KeyID, on device: ConnectedDevice, savedDevice: String?) -> [Gesture: Mapping] {
@@ -597,9 +678,9 @@ final class AppModel {
 extension AppModel {
     func loadPreview(_ config: Config, devices: [DeviceItem], permissions: PermissionReading, activity: [String: Date] = [:],
                      problem: ConfigError? = nil, lastTrigger: Trigger? = nil, captured: CapturedKey? = nil, capturing: Bool = false,
-                     lightingNow: [String: LightingStatus] = [:]) {
+                     lightingNow: [String: LightingStatus] = [:], held: HeldControls = .init()) {
         self.config = config; self.devices = devices; self.permissions = permissions; self.activity = activity
         self.problem = problem; self.lastTrigger = lastTrigger
-        self.captured = captured; self.lightingNow = lightingNow; isCapturing = capturing; loginStatus = .enabled
+        self.captured = captured; self.lightingNow = lightingNow; self.held = held; isCapturing = capturing; loginStatus = .enabled
     }
 }

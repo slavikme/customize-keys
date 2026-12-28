@@ -46,6 +46,7 @@ Ask again when a legend can't be read or a control can't be named. Don't fill ga
 
    Decide between `legend` and `print` from the photo with the lights on: symbols in the light's color are legends, white or gray ones are print.
    Draw legends in their unlit gray, slightly darker than print. Everything outside a control is the body. Unknown names go in `data-name`.
+   If the light shines only through a key's symbols and not around it, add `data-light="symbols"` to its `<g>`.
 5. **Draw lettering as outlines**, never as `<text>`, so it looks the same on every Mac. Measure the left edge, right edge, baseline and
    capital height of each word or line, then:
 
@@ -58,6 +59,8 @@ Ask again when a legend can't be read or a control can't be named. Don't fill ga
    `<text>` is fine for Chinese, Japanese and Korean on a label: the Mac's own font draws those.
 6. **Draw the back**: the outline, feet, covers, screws, and the label with every line and mark. Copy the text exactly, including its spacing and
    punctuation, and read each number twice from an enlarged crop. The back has no controls.
+   Put the made-up serial number in one `<path data-serial="text">` and its square code in one `<path data-serial="code">`. The app replaces
+   them if the user types their own, which stays on their Mac.
    There are no gradients. Draw a soft shadow as about 8 strokes on one line, each narrower, at 5% opacity.
 7. **Fill in `device.json`.** Name the folder and `id` after the maker, name and model number, and the files after the exact part number:
    `RZ03-05270800-R3M1-front.svg` and `-back.svg`. Put the model number in `model`, and what the label says in the layout's `details`.

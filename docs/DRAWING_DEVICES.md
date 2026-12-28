@@ -50,7 +50,8 @@ repository, so that they are never committed by accident.
 
 Any editor that saves plain SVG works. The rules are in
 [Device drawings](CONFIG.md#device-drawings), and [the BlackWidow's folder](../Devices/razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527)
-is a complete example. On the label, draw a made-up serial number, such as `XX0000X00000000`, and a new square code that holds the same text.
+is a complete example. On the label, draw a made-up serial number, such as `XX0000X00000000`, and a new square code that holds the same text. Mark them with `data-serial`,
+so people can show their own instead.
 
 ## 3. Compare it with your photo
 

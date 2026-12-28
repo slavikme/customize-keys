@@ -84,7 +84,10 @@ To make one from photos, see [Drawing a device](DRAWING_DEVICES.md).
 | `lights` | Optional. Where each key's light is |
 
 In a drawing, each key is a `<g data-key="keyboard.a">`. Shapes in it have a `data-part`: `cap` for the key itself, `legend` for symbols the
-light shines through, or `print` for symbols that are only printed. Units are millimeters.
+light shines through, or `print` for symbols that are only printed. Units are millimeters. If the light doesn't also shine around a key, add `data-light="symbols"` to its `<g>`.
+
+On a drawing of the back, `data-serial="text"` marks the `<path>` of the made-up serial number, and `data-serial="code"` its square code. The app can
+then show the user's own there. That number is never in this file.
 
 If a drawing has several printed layouts, `"layout": "uk"` in an entry of `devices` chooses one by its `id`. Without it,
 the first is used. Exports leave it out, and imports ignore it.

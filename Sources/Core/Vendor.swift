@@ -54,6 +54,30 @@ public struct Lighting: Hashable, Sendable {
         return result
     }
 
+    /// How a key's light looks on screen: its color, dimmed with the brightness, but always brighter than an unlit one.
+    /// Nil if that isn't known: the lights are off, or the device shows an effect of its own.
+    public func screenColor(of key: KeyID?, now: CurrentLighting?) -> RGB? {
+        guard on, let color = key.flatMap({ keys[$0] }) ?? steadyColor(now: now) else { return nil }
+        let scale = 0.65 + 0.35 * Double(min(max(brightness, 0), 100)) / 100
+        func dim(_ channel: UInt8) -> UInt8 { UInt8((Double(channel) * scale).rounded()) }
+        return RGB(red: dim(color.red), green: dim(color.green), blue: dim(color.blue))
+    }
+
+    /// The color for all keys, as far as it is known. What the device reports wins over what was chosen.
+    public func steadyColor(now: CurrentLighting?) -> RGB? {
+        guard let now, !now.showsKeyColors else { return color }
+        return now.color
+    }
+
+    /// This lighting with a color for these keys. The others keep `base` if they had no known color.
+    /// A nil color returns the keys to the color for all keys.
+    public func painting(_ keys: Set<KeyID>, _ color: RGB?, base: RGB) -> Lighting {
+        var result = self
+        if color != nil { result.color = result.color ?? base }
+        for key in keys { result.keys[key] = color }
+        return result
+    }
+
     /// This lighting after the brightness was changed on the device itself. Dimming to nothing turns it off,
     /// and keeps the last brightness for when it is turned on again.
     public func following(level: UInt8) -> Lighting {

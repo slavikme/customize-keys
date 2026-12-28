@@ -26,7 +26,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/keys-dark.png">
-  <img src="docs/screenshots/keys-light.png" alt="The Keys screen: devices on the left, and the selected keyboard's customized keys on the right">
+  <img src="docs/screenshots/keys-light.png" alt="The Keys screen: devices at the top, and a drawing of the selected keyboard with its lights, where each key can be clicked">
 </picture>
 
 </div>
@@ -135,14 +135,16 @@ Quit the app, then move it to the Trash. To remove your setup too, delete `~/.co
 Is a special key missing on your keyboard? [Ask for your device](https://github.com/slavikme/customize-keys/issues/new?template=device_support.yml)
 or [add it yourself](docs/ADDING_DEVICES.md).
 
-The app can also show your keyboard as an accurate drawing, front and back. [Send good photos of it](docs/DRAWING_DEVICES.md), or let an
+The app can also show your keyboard as an accurate drawing, front and back. Click a key to choose what it does, or paint its color. [Send good photos of it](docs/DRAWING_DEVICES.md), or let an
 AI tool draw it from them.
 
 ## Privacy
 
-- Keys are matched in memory and forgotten. Keys you haven't customized are never logged or stored.
+- Keys are matched in memory and forgotten. They are never logged, saved or sent.
 - There is no network code, no analytics and no account.
 - While the Mac is locked, only media keys work.
+
+The [privacy policy](PRIVACY.md) lists everything the app saves on your Mac, and the few ways something you set up can use the internet.
 
 ## Contribute
 

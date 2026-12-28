@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import CoreImage
 import Testing
 @testable import KeysCore
 
@@ -509,5 +510,165 @@ struct ShippedDevicesTests {
         for _ in 0..<50 where changes == 0 { try await Task.sleep(for: .milliseconds(100)) }
         #expect(changes > 0)
         withExtendedLifetime(watcher) {}
+    }
+}
+
+struct ScreenStateTests {
+    private let a = KeyID("keyboard.a")!, w = KeyID("keyboard.w")!
+    private let red = Lighting.RGB(red: 255, green: 0, blue: 0), blue = Lighting.RGB(red: 0, green: 0, blue: 255)
+
+    @Test func heldKeysStayWithTheirDevice() {
+        var held = HeldControls()
+        held.down(a, on: "one"); held.down(w, on: "one"); held.down(a, on: "two")
+        held.up(a, on: "one")
+        #expect(held.keys(on: "one") == [w] && held.keys(on: "two") == [a] && held.keys(on: "three") == [])
+        held.forget(device: "one")
+        #expect(held.keys(on: "one") == [] && held.keys(on: "two") == [a])
+        held.forget { $0 == "two" }
+        #expect(held == HeldControls())
+        held.down(a, on: "one"); held.forgetAll()
+        #expect(held == HeldControls())
+    }
+
+    @Test func screenColorFollowsBrightness() {
+        func color(_ brightness: Int, on: Bool = true) -> String? { Lighting(on: on, color: red, brightness: brightness).screenColor(of: a, now: nil)?.text }
+        #expect(color(100) == "#FF0000" && color(50) == "#D20000")
+        #expect(color(0) == "#A60000", "Dim, but brighter than an unlit key")
+        #expect(color(100, on: false) == nil)
+    }
+
+    @Test func screenColorShowsWhatIsReallyLit() {
+        let effect = CurrentLighting(level: 255), steady = CurrentLighting(level: 255, color: blue), keys = CurrentLighting(level: 255, showsKeyColors: true)
+        #expect(Lighting().screenColor(of: a, now: effect) == nil && Lighting(color: red).screenColor(of: a, now: effect) == nil)
+        #expect(Lighting().screenColor(of: a, now: steady) == blue && Lighting(color: red).screenColor(of: nil, now: keys) == red)
+        #expect(Lighting(color: blue, keys: [w: red]).screenColor(of: w, now: keys) == red)
+    }
+
+    @Test func paintingKeepsOtherKeys() {
+        let painted = Lighting().painting([w], red, base: blue)
+        #expect(painted.color == blue && painted.keys == [w: red])
+        #expect(painted.painting([a], blue, base: red).keys == [w: red, a: blue], "The color for all keys can be a key's own too")
+        #expect(painted.painting([w], nil, base: red) == Lighting(color: blue))
+        #expect(Lighting().painting([w], nil, base: blue) == Lighting(), "Erasing nothing changes nothing")
+    }
+}
+
+struct PaintTests {
+    private let drawing = try! DeviceDrawing(svg: Data((#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">"#
+        + [("a", 0, 0), ("b", 20, 0), ("c", 40, 0), ("d", 5, 20), ("e", 40, 40)].map {
+            #"<g data-key="keyboard.\#($0.0)"><rect data-part="cap" x="\#($0.1)" y="\#($0.2)" width="18" height="18"/></g>"#
+        }.joined() + "</svg>").utf8))
+    private func keys(_ names: String) -> Set<KeyID> { Set(names.map { KeyID("keyboard.\($0)")! }) }
+
+    @Test func fastDragsSkipNothing() {
+        var stroke = PaintStroke()
+        stroke.move(to: CGPoint(x: 9, y: 9), in: drawing, lightable: keys("abcde"))
+        #expect(stroke.keys == keys("a"))
+        stroke.move(to: CGPoint(x: 49, y: 9), in: drawing, lightable: keys("abcde"))
+        #expect(stroke.keys == keys("abc"))
+    }
+
+    @Test func leavingTheDrawingKeepsTheStroke() {
+        var stroke = PaintStroke()
+        stroke.move(to: CGPoint(x: 9, y: 9), in: drawing, lightable: keys("abcde"))
+        stroke.move(to: CGPoint(x: -500, y: 9), in: drawing, lightable: keys("abcde"))
+        stroke.move(to: CGPoint(x: CGFloat.infinity, y: 9), in: drawing, lightable: keys("abcde"))
+        #expect(stroke.keys == keys("a"))
+    }
+
+    @Test func skipsKeysWithoutALight() {
+        var stroke = PaintStroke()
+        stroke.move(to: CGPoint(x: 9, y: 9), in: drawing, lightable: keys("ac"))
+        stroke.move(to: CGPoint(x: 49, y: 9), in: drawing, lightable: keys("ac"))
+        #expect(stroke.keys == keys("ac"))
+    }
+
+    @Test func arrowKeysFindTheNearestKey() {
+        func next(_ direction: DeviceDrawing.Direction, _ key: String) -> String? { drawing.control(direction, of: "keyboard.\(key)")?.name.lowercased() }
+        #expect(next(.right, "a") == "b" && next(.right, "b") == "c" && next(.left, "c") == "b" && next(.left, "a") == nil)
+        #expect(next(.down, "a") == "d" && next(.up, "d") == "a" && next(.down, "c") == "e" && next(.up, "a") == nil)
+        #expect(drawing.control(.up, of: "unknown") == nil)
+    }
+
+    @Test func arrowKeysReachEveryKeyOfTheBlackWidow() throws {
+        let folder = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "Devices")
+        let drawing = try #require(DeviceLibrary(folders: [folder]).entry(for: HardwareID(vendorID: 0x1532, productID: 0x02CC))?.drawing(nil))
+        var reached: Set<String> = ["keyboard.a"], open = ["keyboard.a"]
+        while let id = open.popLast() {
+            for direction in [DeviceDrawing.Direction.left, .right, .up, .down] {
+                if let next = drawing.control(direction, of: id)?.id, reached.insert(next).inserted { open.append(next) }
+            }
+        }
+        #expect(drawing.controls.map(\.id).filter { !reached.contains($0) } == [])
+        #expect(drawing.control(.right, of: "keyboard.a")?.id == "keyboard.s" && drawing.control(.down, of: "keyboard.space") == nil)
+    }
+
+    @Test func readsHowAControlLightsUp() throws {
+        func read(_ attributes: String) throws -> DeviceDrawing {
+            try DeviceDrawing(svg: Data(#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><g \#(attributes)><rect data-part="cap" width="5" height="5"/></g></svg>"#.utf8))
+        }
+        #expect(try read(#"data-key="razer.m1" data-light="symbols""#).controls[0].lightsOnlySymbols)
+        #expect(try !read(#"data-key="razer.m1""#).controls[0].lightsOnlySymbols)
+        #expect(throws: DrawingError.self) { try read(#"data-key="razer.m1" data-light="all""#) }
+    }
+}
+
+struct SerialNumberTests {
+    private var back: DeviceDrawing {
+        get throws {
+            let library = DeviceLibrary(folders: [URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "Devices")])
+            return try #require(library.entries.compactMap { $0.back(nil) }.first { $0.serialBounds != nil })
+        }
+    }
+
+    private func shape(_ mark: SerialNumber.Mark, in drawing: DeviceDrawing) throws -> CGPath { try #require(drawing.body.first { $0.serial == mark }).path }
+
+    /// What a phone would read from the code.
+    private func scan(_ path: CGPath) throws -> String? {
+        let box = path.boundingBoxOfPath, scale = 400 / box.width
+        let context = try #require(CGContext(data: nil, width: 500, height: 500, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 500, height: 500))
+        context.translateBy(x: 50, y: 450)
+        context.scaleBy(x: scale, y: -scale)
+        context.translateBy(x: -box.minX, y: -box.minY)
+        context.addPath(path)
+        context.setFillColor(gray: 0, alpha: 1)
+        context.fillPath()
+        let detector = try #require(CIDetector(ofType: CIDetectorTypeQRCode, context: nil))
+        return try detector.features(in: CIImage(cgImage: #require(context.makeImage()))).compactMap { ($0 as? CIQRCodeFeature)?.messageString }.first
+    }
+
+    @Test func takesThePlaceOfTheMadeUpOne() throws {
+        let back = try back, changed = back.showing(serial: "ab1234c56789012")
+        for mark in [SerialNumber.Mark.text, .code] {
+            let old = try shape(mark, in: back).boundingBoxOfPath, new = try shape(mark, in: changed).boundingBoxOfPath
+            #expect(abs(old.minX - new.minX) < 0.1 && abs(old.maxX - new.maxX) < 0.1 && abs(old.minY - new.minY) < 0.1 && abs(old.maxY - new.maxY) < 0.1, "\(mark): \(old) \(new)")
+        }
+        #expect(try scan(shape(.code, in: changed)) == "AB1234C56789012")
+        #expect(try scan(shape(.code, in: back)) == "XX0000X00000000")
+        #expect(changed.body.filter { $0.serial == nil } == back.body.filter { $0.serial == nil })
+    }
+
+    @Test(arguments: ["1", "ABC-123", "MWMWMWMWMWMWMWMWMWMWMWMW"]) func staysOnTheLabel(_ text: String) throws {
+        let back = try back, changed = back.showing(serial: text), place = try #require(back.serialBounds), new = try #require(changed.serialBounds)
+        #expect(place.insetBy(dx: -0.1, dy: -0.1).contains(new))
+        #expect(try scan(shape(.code, in: changed)) == text)
+    }
+
+    @Test func keepsOnlyWhatLabelsHave() throws {
+        #expect(SerialNumber.cleaned(" ab-12 é😀\n") == "AB-12")
+        #expect(SerialNumber.cleaned(String(repeating: "7", count: 99)).count == SerialNumber.longest)
+        let back = try back
+        #expect(back.showing(serial: "é ") == back)
+    }
+
+    @Test func markBelongsOnALabel() throws {
+        func problem(_ content: String) -> String? {
+            do { _ = try DeviceDrawing(svg: Data("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 9\">\(content)</svg>".utf8)); return nil } catch { return (error as? DrawingError)?.message }
+        }
+        #expect(problem(#"<path data-serial="text" d="M0 0H5V5Z"/>"#) == nil)
+        #expect(problem(#"<path data-serial="number" d="M0 0H5V5Z"/>"#)?.contains("data-serial") == true)
+        #expect(problem(#"<g data-key="keyboard.a"><path data-part="cap" data-serial="text" d="M0 0H5V5Z"/></g>"#)?.contains("data-serial") == true)
     }
 }

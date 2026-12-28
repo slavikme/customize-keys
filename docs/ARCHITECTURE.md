@@ -40,6 +40,8 @@ Separately, `KeyBlocker` stops the usual job of keys that ask for it.
 | Press, double press, hold | `Core/Gestures.swift` |
 | Reading devices | `App/Services/HIDService.swift` |
 | Device files and drawings | `Devices`, `Core/DeviceLibrary.swift` |
+| The clickable drawing, painting | `App/Views/InteractiveDrawing.swift`, `App/Views/LightingCard.swift` |
+| The serial number on a label | `Core/SerialNumber.swift` |
 | Razer | `Core/Vendor.swift`, `App/Services/RazerSupport.swift` |
 | Stopping a key's usual job | `App/Services/KeyBlocker.swift` |
 | Permissions | `Core/Permissions.swift`, `App/Services/PermissionService.swift` |
@@ -79,6 +81,10 @@ with `--probe-permissions` to get a current one.
 - **Colors for single keys need measured positions.** `KeyLights` names the key at each place in a model's grid of
   lights. It comes from `lights` in the model's `device.json`. Until a model has one, the app doesn't offer them, because
   a guessed layout would light the wrong keys. A device file alone never makes the app send anything.
+- **Held keys stay in memory.** `HeldControls` knows them only while the window can be seen, and forgets them when the Mac locks or sleeps, or
+  while a password field is active. The drawing has two layers, so a key press redraws only the keys that move.
+- **The user's serial number isn't in the config.** It is in the app's preferences, because people share and publish the config folder. It never
+  reaches an export, a backup or `status.json`, and `PrivacyTests` checks that.
 - **Blocked keys are written down** in `blocked-keys.json`, so a crash can't leave them dead.
 - **While the Mac is locked**, only media keys act and nothing is blocked. Presses still reach the app then,
   and a blocked letter could get in the way of a password.

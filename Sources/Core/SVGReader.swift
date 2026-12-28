@@ -10,7 +10,7 @@ final class SVGReader: NSObject, XMLParserDelegate {
     /// Every element that can be used, with every attribute it can have.
     private static let allowed: [String: Set<String>] = [
         "svg": ["xmlns", "viewBox", "id", "fill", "stroke", "stroke-width", "opacity", "font-size", "text-anchor"],
-        "g": look.union(["data-key", "data-also", "data-name", "font-size", "text-anchor"]),
+        "g": look.union(["data-key", "data-also", "data-name", "data-light", "font-size", "text-anchor"]),
         "title": ["id"],
         "rect": look.union(["data-part", "x", "y", "width", "height", "rx", "ry"]),
         "circle": look.union(["data-part", "cx", "cy", "r"]),
@@ -18,7 +18,7 @@ final class SVGReader: NSObject, XMLParserDelegate {
         "line": look.union(["data-part", "x1", "y1", "x2", "y2"]),
         "polyline": look.union(["data-part", "points"]),
         "polygon": look.union(["data-part", "points"]),
-        "path": look.union(["data-part", "d"]),
+        "path": look.union(["data-part", "data-serial", "d"]),
         "text": look.union(["data-part", "x", "y", "font-size", "text-anchor"]),
     ]
 
@@ -32,7 +32,7 @@ final class SVGReader: NSObject, XMLParserDelegate {
 
     private struct Element { let name: String, style: Style, line: Int, startsControl: Bool }
 
-    private struct OpenControl { let key: KeyID?, also: Set<KeyID>, name: String; var shapes: [DeviceDrawing.Shape] = [] }
+    private struct OpenControl { let key: KeyID?, also: Set<KeyID>, name: String, lightsOnlySymbols: Bool; var shapes: [DeviceDrawing.Shape] = [] }
 
     private struct Problem: Error { let message: String }
 
@@ -145,7 +145,7 @@ final class SVGReader: NSObject, XMLParserDelegate {
         }
         if element.startsControl, let open = control {
             control = nil
-            let finished = DeviceDrawing.Control(key: open.key, also: open.also, name: open.name, shapes: open.shapes)
+            let finished = DeviceDrawing.Control(key: open.key, also: open.also, name: open.name, shapes: open.shapes, lightsOnlySymbols: open.lightsOnlySymbols)
             guard finished.bounds.width > 0, finished.bounds.height > 0 else {
                 throw Problem(message: "“\(open.key?.description ?? open.name)” needs a shape with data-part=\"cap\", so it can be clicked")
             }
@@ -167,15 +167,18 @@ final class SVGReader: NSObject, XMLParserDelegate {
         let keyText = attributes.values["data-key"], nameText = attributes.values["data-name"]
         guard keyText != nil || nameText != nil else {
             if attributes.values["data-also"] != nil { throw Problem(message: "data-also needs data-key") }
+            if attributes.values["data-light"] != nil { throw Problem(message: "data-light needs data-key or data-name") }
             return false
         }
         guard control == nil else { throw Problem(message: "A control can't be inside another control") }
+        let light = attributes.values["data-light"]
+        guard light == nil || light == "symbols" else { throw Problem(message: "data-light can only be \"symbols\"") }
         guard let keyText else {
             let name = nameText!.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty else { throw Problem(message: "data-name is empty") }
             guard attributes.values["data-also"] == nil else { throw Problem(message: "data-also needs data-key") }
             guard usedNames.insert(name).inserted else { throw Problem(message: "“\(name)” is used twice") }
-            control = OpenControl(key: nil, also: [], name: name)
+            control = OpenControl(key: nil, also: [], name: name, lightsOnlySymbols: light != nil)
             return true
         }
         guard nameText == nil else { throw Problem(message: "Use data-key or data-name, not both") }
@@ -187,7 +190,7 @@ final class SVGReader: NSObject, XMLParserDelegate {
         }
         let main = try key(keyText)
         let also = try (attributes.values["data-also"] ?? "").split(whereSeparator: \.isWhitespace).map { try key(String($0)) }
-        control = OpenControl(key: main, also: Set(also), name: main.displayName)
+        control = OpenControl(key: main, also: Set(also), name: main.displayName, lightsOnlySymbols: light != nil)
         return true
     }
 
@@ -212,7 +215,13 @@ final class SVGReader: NSObject, XMLParserDelegate {
             return
         }
         let commands = try Self.commands(name, attributes).map { $0.applying(style.transform) }
-        try append(.init(part: part, commands: commands, text: nil, fill: name == "line" ? nil : style.fill, stroke: style.stroke, lineWidth: style.lineWidth, opacity: style.opacity))
+        var serial: SerialNumber.Mark?
+        if let mark = attributes.values["data-serial"] {
+            guard control == nil else { throw Problem(message: "data-serial can't be inside a control") }
+            serial = SerialNumber.Mark(rawValue: mark)
+            guard serial != nil else { throw Problem(message: "data-serial can only be \"text\" or \"code\"") }
+        }
+        try append(.init(part: part, commands: commands, text: nil, fill: name == "line" ? nil : style.fill, stroke: style.stroke, lineWidth: style.lineWidth, opacity: style.opacity, serial: serial))
     }
 
     private func append(_ shape: DeviceDrawing.Shape) throws {
@@ -474,7 +483,7 @@ private struct Scanner {
 }
 
 /// The `d` attribute of a path. Every kind of curve becomes a cubic one.
-private enum SVGPath {
+enum SVGPath {
     /// Nil if it isn't written correctly.
     static func commands(_ text: String) -> [DeviceDrawing.Command]? { try? read(text) }
 

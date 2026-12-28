@@ -35,4 +35,4 @@ documentation. The sandboxed version has been compiled but never run, so treat "
 3. Run and test the sandboxed version. Then turn capabilities back on one at a time, starting with
    shortcuts, and see what review accepts.
 4. Remove Razer's name from the store listing, or get permission to use it.
-5. Write a privacy label and policy. The honest answer is that the app collects nothing.
+5. Fill in the privacy label. The answer is that the app collects nothing, as the [privacy policy](../PRIVACY.md) says.

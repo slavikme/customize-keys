@@ -8,35 +8,37 @@ struct KeysPage: View {
     private var selected: DeviceItem? { model.devices.first { $0.id == model.selectedDeviceID } }
 
     var body: some View {
-        HStack(spacing: 0) {
-            deviceList.frame(width: 262)
-            Divider().padding(.vertical, 20)
+        VStack(alignment: .leading, spacing: 0) {
+            deviceStrip
             if let selected {
-                DeviceDetail(model: model, item: selected, edit: { editing = $0 }).id(selected.id)
+                // By the device itself, because saving it for the first time gives it another id.
+                DeviceDetail(model: model, item: selected, edit: { editing = $0 }).id(selected.connected?.id ?? selected.id)
             } else {
                 ContentUnavailableView("No input devices found", systemImage: "keyboard", description: Text("Connect a keyboard, mouse or keypad and it will appear here."))
             }
         }
         .sheet(item: $editing) { MappingEditor(model: model, draft: $0) }
+        .onChange(of: model.selectedDeviceID) { old, new in
+            // Not when the same device was only saved.
+            if !model.devices.contains(where: { $0.id == new && $0.connected != nil && "hw:\($0.connected!.id)" == old }) { model.selectedControls = []; model.isPainting = false }
+        }
     }
 
-    private var deviceList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Your devices").font(.system(.title3, design: .rounded, weight: .bold))
-            Text("Press any key or click. The device you used lights up.")
-                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 2).padding(.bottom, 14)
-            ScrollView {
-                VStack(spacing: 8) {
-                    ForEach(model.devices) { item in
-                        DeviceRow(item: item, count: model.mappings(for: item.id).count, lastUsed: model.activity[item.id], isSelected: item.id == model.selectedDeviceID) {
-                            model.selectedDeviceID = item.id
-                        }
+    private var deviceStrip: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(model.devices) { item in
+                    DeviceRow(item: item, count: model.mappings(for: item.id).count, lastUsed: model.activity[item.id], isSelected: item.id == model.selectedDeviceID) {
+                        model.selectedDeviceID = item.id
                     }
                 }
-                .padding(2)
             }
+            // Room for the glow.
+            .padding(.horizontal, 24).padding(.vertical, 10)
         }
-        .padding(.leading, 24).padding(.trailing, 14).padding(.vertical, 20)
+        .scrollIndicators(.never).fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 8)
+        .help("Press any key or click. The device you used lights up.")
     }
 }
 
@@ -59,18 +61,17 @@ private struct DeviceRow: View {
 
     private func row(glow: Double) -> some View {
         Button(action: select) {
-            HStack(spacing: 11) {
-                Image(systemName: item.kind.symbol).font(.system(size: 17)).frame(width: 34, height: 34)
+            HStack(spacing: 9) {
+                Image(systemName: item.kind.symbol).font(.system(size: 14)).frame(width: 28, height: 28)
                     .foregroundStyle(glow > 0.4 ? .white : .primary)
-                    .background { RoundedRectangle(cornerRadius: 9).fill(Color.primary.opacity(0.07)); RoundedRectangle(cornerRadius: 9).fill(Theme.warm).opacity(min(1, glow * 1.4)) }
+                    .background { RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.07)); RoundedRectangle(cornerRadius: 8).fill(Theme.warm).opacity(min(1, glow * 1.4)) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(item.name).fontWeight(.medium).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Text(item.name).fontWeight(.medium).lineLimit(1).frame(maxWidth: 190, alignment: .leading).fixedSize()
                     Text(item.connected == nil ? "Not connected" : count == 0 ? item.kind.label : "\(count) customized \(count == 1 ? "key" : "keys")")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Spacer(minLength: 0)
             }
-            .padding(9)
+            .padding(.leading, 7).padding(.trailing, 12).padding(.vertical, 6)
             .background(isSelected ? Theme.violet.opacity(0.14) : Theme.card, in: .rect(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(isSelected ? Theme.violet.opacity(0.5) : Theme.line))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.coral, lineWidth: 2).opacity(glow))
@@ -88,34 +89,145 @@ private struct DeviceDetail: View {
     let model: AppModel
     let item: DeviceItem
     let edit: (MappingDraft) -> Void
+    @State private var edits: LightingEdits
     @State private var confirmsForget = false
     @State private var showsInfo = false
+    @State private var paintColor = Color(red: 1, green: 0.45, blue: 0.36)
+    @State private var isErasing = false
+    @Environment(\.undoManager) private var undoManager
+
+    init(model: AppModel, item: DeviceItem, edit: @escaping (MappingDraft) -> Void) {
+        self.model = model; self.item = item; self.edit = edit
+        _edits = State(initialValue: LightingEdits(model: model, item: item))
+    }
+
+    private var entry: DeviceLibrary.Entry? { model.entry(for: item) }
 
     var body: some View {
-        let mappings = model.mappings(for: item.id)
-        VStack(alignment: .leading, spacing: 14) {
-            header
-            vendorNote
-            if item.connected?.vendorState != nil { LightingCard(model: model, item: item) }
-            if mappings.isEmpty { empty } else {
-                ScrollView {
-                    VStack(spacing: 8) {
-                        ForEach(mappings) { mapping in
-                            MappingRow(model: model, mapping: mapping) { edit(MappingDraft(mapping)) }
-                        }
-                    }
-                    .padding(.bottom, 20)
-                }
+        let entry = entry, drawing = entry?.drawing(item.saved?.layout)
+        VStack(alignment: .leading, spacing: 12) {
+            header(entry)
+            libraryProblems
+            vendorNote(showsDrawing: drawing != nil && !model.showsList)
+            if item.connected?.vendorState != nil { LightingCard(model: model, edits: edits) }
+            if let entry, let drawing {
+                toolbar(entry)
+                if model.showsList { list } else { picture(drawing) }
+            } else {
+                list
+                Link("Add a drawing of this device", destination: AppInfo.drawingGuide).font(.callout).padding(.bottom, 14)
             }
         }
-        .padding(.horizontal, 24).padding(.top, 20)
+        .padding(.horizontal, 24).padding(.top, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onDisappear { edits.finish() }
         .confirmationDialog("Forget “\(item.name)”?", isPresented: $confirmsForget) {
             Button("Forget device and its keys", role: .destructive) { model.forget(item) }
         } message: { Text("This removes its customized keys from every configuration.") }
     }
 
-    private var header: some View {
+    // MARK: Drawing
+
+    private func toolbar(_ entry: DeviceLibrary.Entry) -> some View {
+        HStack(spacing: 12) {
+            Picker("Show", selection: Bindable(model).showsList) { Text("Drawing").tag(false); Text("List").tag(true) }
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
+            if entry.file.layouts.count > 1 {
+                Picker("Key layout", selection: Binding(get: { entry.layout(item.saved?.layout)?.id ?? "" }, set: { model.setLayout($0, for: item) })) {
+                    ForEach(entry.file.layouts, id: \.id) { Text($0.name).tag($0.id) }
+                }
+                .fixedSize()
+            }
+            Spacer(minLength: 0)
+            if !model.showsList, !edits.lightable.isEmpty {
+                if model.isPainting {
+                    Text("Click or drag across keys").font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                    ColorPicker("Paint color", selection: $paintColor, supportsOpacity: false).labelsHidden().disabled(isErasing)
+                    Toggle(isOn: $isErasing) { Label("Eraser", systemImage: "eraser") }.toggleStyle(.button).help("Return keys to the color for all keys")
+                }
+                Toggle(isOn: Bindable(model).isPainting) { Label("Paint", systemImage: "paintbrush") }.toggleStyle(.button)
+                    .disabled(edits.shown?.on != true).help(edits.shown?.on == true ? "Color keys by clicking or dragging. ⌘Z undoes a stroke" : "Turn the lighting on to paint")
+            }
+        }
+        .frame(height: 26)
+    }
+
+    private func picture(_ drawing: DeviceDrawing) -> some View {
+        GeometryReader { place in
+            let shape = drawing.bounds.width / drawing.bounds.height
+            if place.size.width >= 950 {
+                HStack(alignment: .top, spacing: 20) {
+                    interactive(drawing).frame(width: min(place.size.width - 320, place.size.height * shape))
+                    details(drawing).frame(maxWidth: .infinity)
+                }
+            } else {
+                // Always leaves room for the details below.
+                let height = min(place.size.width / shape, max(place.size.height - 130, 120))
+                VStack(spacing: 10) {
+                    interactive(drawing).frame(width: height * shape, height: height).frame(maxWidth: .infinity)
+                    details(drawing)
+                }
+            }
+        }
+    }
+
+    private func details(_ drawing: DeviceDrawing) -> some View {
+        ScrollView {
+            ControlDetails(model: model, edits: edits, controls: drawing.controls.filter { model.selectedControls.contains($0.id) }, edit: edit).padding(.bottom, 16)
+        }
+    }
+
+    private func interactive(_ drawing: DeviceDrawing) -> some View {
+        let used = Set(model.mappings(for: item.id).filter(\.enabled).map(\.key)), device = item.connected?.id
+        let isPainting = model.isPainting && edits.shown?.on == true && !edits.lightable.isEmpty
+        let color = isErasing ? nil : Lighting.RGB(paintColor)
+        return InteractiveDrawing(
+            drawing: drawing, colors: edits.colors(of: drawing.controls),
+            customized: Set(drawing.controls.filter { $0.key.map(used.contains) == true }.map(\.id)),
+            unavailable: Set(drawing.controls.filter { model.unavailable($0, on: item) != nil }.map(\.id)),
+            held: { device.map { model.held.keys(on: $0) } ?? [] },
+            describe: describe, selection: Bindable(model).selectedControls,
+            open: { control in
+                if let key = control.key, model.reasonNotCustomizable(control, on: item) == nil { edit(MappingDraft(key: key, on: item)) }
+            },
+            paint: isPainting ? { keys, ended in
+                edits.preview(keys, color)
+                if ended { edits.finishStroke(undo: undoManager) }
+            } : nil,
+            lightable: edits.lightable)
+    }
+
+    private func describe(_ control: DeviceDrawing.Control) -> String {
+        let count = model.mappings(of: control, on: item).count
+        let actions = model.reasonNotCustomizable(control, on: item) ?? (count == 0 ? "No actions" : count == 1 ? "1 action" : "\(count) actions")
+        guard let key = control.key, edits.lightable.contains(key), let lighting = edits.shown, lighting.on else { return actions }
+        return "\(actions), \(lighting.keys[key].map { "own color \($0.text)" } ?? "color for all keys")"
+    }
+
+    /// Drawings of the user's own that can't be used, since nothing else would say why they are missing.
+    private var libraryProblems: some View {
+        ForEach(model.library.problems, id: \.folder) { problem in
+            note("exclamationmark.triangle.fill", .orange, "The drawing in “\(problem.folder)” can't be used: \(problem.message)")
+        }
+    }
+
+    // MARK: List
+
+    @ViewBuilder private var list: some View {
+        let mappings = model.mappings(for: item.id)
+        if mappings.isEmpty { empty } else {
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(mappings) { mapping in
+                        MappingRow(model: model, mapping: mapping) { edit(MappingDraft(mapping)) }
+                    }
+                }
+                .padding(.bottom, 20)
+            }
+        }
+    }
+
+    private func header(_ entry: DeviceLibrary.Entry?) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
@@ -126,10 +238,10 @@ private struct DeviceDetail: View {
                 }
                 if let detected = item.connected?.detectedName, detected != item.name { Text(detected).font(.callout).foregroundStyle(.secondary).lineLimit(1) }
             }
-            if let entry = model.entry(for: item) {
+            if let entry {
                 Button { showsInfo = true } label: { Image(systemName: "info.circle").frame(width: 16, height: 16) }
                     .controlSize(.large).help("About this \(item.kind.label.lowercased())").accessibilityLabel("About this \(item.kind.label.lowercased())")
-                    .sheet(isPresented: $showsInfo) { DeviceInfoSheet(entry: entry, item: item) }
+                    .sheet(isPresented: $showsInfo) { DeviceInfoSheet(model: model, entry: entry, item: item) }
             }
             if item.saved != nil {
                 Menu { Button("Forget this device…", role: .destructive) { confirmsForget = true } } label: { MoreIcon() }
@@ -140,10 +252,12 @@ private struct DeviceDetail: View {
         }
     }
 
-    @ViewBuilder private var vendorNote: some View {
+    @ViewBuilder private func vendorNote(showsDrawing: Bool) -> some View {
         switch item.connected?.vendorState {
-        case .active: note("checkmark.seal.fill", .green, item.connected?.turnsRoller == true ? "Special keys are unlocked, including M1 to M4, AI, Copilot and the roller."
-                : "Special keys are unlocked, including M1 to M4, AI and Copilot. Use the cable to customize turning the roller.")
+        case .active:
+            // The drawing shows this by itself.
+            if !showsDrawing { note("checkmark.seal.fill", .green, item.connected?.turnsRoller == true ? "Special keys are unlocked, including M1 to M4, AI, Copilot and the roller."
+                : "Special keys are unlocked, including M1 to M4, AI and Copilot. Use the cable to customize turning the roller.") }
             if item.connected?.rollerScrolls == true {
                 note("exclamationmark.triangle.fill", .orange, "macOS didn't let the app take over the roller, so turning it also scrolls. Quit any other keyboard software, then pause and resume \(AppInfo.name).")
             }
@@ -157,7 +271,7 @@ private struct DeviceDetail: View {
     }
 
     private func note(_ symbol: String, _ color: Color, _ text: String) -> some View {
-        Label { Text(text).foregroundStyle(.secondary) } icon: { Image(systemName: symbol).foregroundStyle(color) }.font(.callout)
+        Label { Text(text).foregroundStyle(.secondary) } icon: { Image(systemName: symbol).foregroundStyle(color) }.font(.callout).fixedSize(horizontal: false, vertical: true)
     }
 
     private var empty: some View {
@@ -171,122 +285,7 @@ private struct DeviceDetail: View {
     }
 }
 
-/// Shows what the keyboard's lights are really doing. Nothing is sent until the user changes something.
-private struct LightingCard: View {
-    let model: AppModel
-    let item: DeviceItem
-    /// Follows the controls at once. Saved a moment after the last change, since dragging makes many.
-    @State private var draft: Lighting?
-    @State private var saving: Task<Void, Never>?
-    @State private var isColoringKeys = false
-
-    private var status: LightingStatus {
-        item.connected.flatMap { model.lightingNow[$0.id] } ?? (item.connected?.vendorState == .failed ? .unreadable : .reading)
-    }
-    private var now: CurrentLighting? { if case .known(let now) = status { now } else { nil } }
-    private var shown: Lighting? { draft ?? Lighting.shown(chosen: item.saved?.lighting, now: now) }
-    /// What is really lit, unless the user is choosing a colour right now.
-    private var color: Lighting.RGB? { draft?.color ?? (now == nil || now?.showsKeyColors == true ? shown?.color : now?.color) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            main
-            if model.keyLights(for: item) != nil, let shown, shown.on {
-                HStack(spacing: 12) {
-                    Image(systemName: "keyboard").foregroundStyle(.secondary).frame(width: 18)
-                    Text(shown.keys.isEmpty ? "All keys have the same color" : shown.keys.count == 1 ? "1 key has its own color" : "\(shown.keys.count) keys have their own color").foregroundStyle(.secondary)
-                    Spacer(minLength: 8)
-                    Button("Key colors…") { isColoringKeys = true }
-                }
-            }
-        }
-        .card(padding: 11)
-        .sheet(isPresented: $isColoringKeys) {
-            if let lights = model.keyLights(for: item), let shown {
-                KeyColorsSheet(lights: lights, lighting: Lighting(on: shown.on, color: color, brightness: shown.brightness, keys: shown.keys)) { keys in
-                    // The other keys keep the colour they have now.
-                    change { $0.keys = keys; $0.color = $0.color ?? color ?? .white }
-                }
-            }
-        }
-        .onDisappear { if let draft { saving?.cancel(); model.setLighting(draft, for: item) } }
-    }
-
-    private var main: some View {
-        HStack(spacing: 12) {
-            Image(systemName: shown?.on == false ? "lightbulb.slash" : "lightbulb").foregroundStyle(.secondary).frame(width: 18)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Lighting").fontWeight(.semibold)
-                if let note { Text(note.text).font(.caption).foregroundStyle(note.isProblem ? .orange : .secondary).fixedSize(horizontal: false, vertical: true) }
-            }
-            Spacer(minLength: 8)
-            if let lighting = shown { controls(lighting) }
-            if status == .unreadable { Button("Try again") { model.refreshLighting() } }
-            if item.saved?.lighting != nil {
-                Menu { Button("Stop managing the lighting") { saving?.cancel(); draft = nil; model.setLighting(nil, for: item) } } label: { MoreIcon() }
-                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-            }
-        }
-    }
-
-    private var note: (text: String, isProblem: Bool)? {
-        if item.connected?.lightingFailed == true { return ("The keyboard didn't accept it. Unplug it and plug it in again.", true) }
-        switch status {
-        case .reading where model.permissions.inputMonitoring != .granted:
-            return ("Needs “\(PermissionService.settingsName(.inputMonitoring))” to read the brightness.", true)
-        case .reading: return ("Reading the brightness…", false)
-        case .unreadable: return (shown == nil ? "The brightness couldn't be read." : "The brightness couldn't be read. This is your last setting.", true)
-        case .known: return shown?.on == true && color == nil ? ("Keyboard's own effect", false) : nil
-        }
-    }
-
-    @ViewBuilder private func controls(_ lighting: Lighting) -> some View {
-        if lighting.on {
-            if let color {
-                ColorPicker("Color", selection: Binding(get: { Color(color) }, set: { color in change { $0.color = Lighting.RGB(color) } }), supportsOpacity: false)
-                    .labelsHidden().help("Color").accessibilityLabel("Lighting color")
-            } else {
-                Button("Set color") { change { $0.color = .white } }.fixedSize().help("Replace the effect with one steady color")
-            }
-            Image(systemName: "sun.max").foregroundStyle(.secondary).accessibilityHidden(true)
-            Slider(value: Binding(get: { Double(lighting.brightness) }, set: { value in change { $0.brightness = Int(value.rounded()) } }), in: 1...100)
-                .frame(width: 120).help("Brightness").accessibilityLabel("Brightness")
-            Text("\(lighting.brightness)%").monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
-        } else {
-            Text("Off").foregroundStyle(.secondary)
-        }
-        Toggle("Lighting", isOn: Binding(get: { lighting.on }, set: { on in change { $0.on = on } })).toggleStyle(.switch).controlSize(.small).labelsHidden()
-    }
-
-    private func change(_ body: (inout Lighting) -> Void) {
-        guard let shown else { return }
-        var lighting = shown
-        body(&lighting)
-        guard lighting != shown else { return }
-        draft = lighting
-        saving?.cancel()
-        saving = Task {
-            try? await Task.sleep(for: .milliseconds(400))
-            guard !Task.isCancelled else { return }
-            model.setLighting(lighting, for: item)
-            draft = nil
-        }
-    }
-}
-
-extension Color {
-    init(_ rgb: Lighting.RGB) { self.init(.sRGB, red: Double(rgb.red) / 255, green: Double(rgb.green) / 255, blue: Double(rgb.blue) / 255) }
-}
-
-extension Lighting.RGB {
-    init(_ color: Color) {
-        let color = NSColor(color).usingColorSpace(.sRGB) ?? .white
-        func byte(_ value: CGFloat) -> UInt8 { UInt8((min(max(value, 0), 1) * 255).rounded()) }
-        self.init(red: byte(color.redComponent), green: byte(color.greenComponent), blue: byte(color.blueComponent))
-    }
-}
-
-private struct MappingRow: View {
+struct MappingRow: View {
     let model: AppModel
     let mapping: Mapping
     let edit: () -> Void

@@ -13,6 +13,11 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 - Colors for its single keys, including Fn, wireless, Bluetooth and battery, which can't be customized otherwise. `Scripts/measure-key-lights.sh` finds where the lights of another model are.
 - Its Copilot key can be customized.
 - Its roller can be customized: turn up, turn down and press. Turning needs the cable.
+- The Keys screen shows the BlackWidow as a drawing with its real lights. Click a key to see what it does, add an action or change its
+  color. Hold ⌘ to pick several, or use Paint and drag across keys. ⌘Z undoes a stroke. Keys you hold down move on the drawing.
+  A list of customized keys is still there.
+- Your own serial number on the drawing's label, if you type it. It stays on your Mac and is never exported.
+- A [privacy policy](PRIVACY.md).
 - A picture of the BlackWidow from the front and the back, with its model, part and approval numbers. Turn it around, or click to zoom
   in on its label. Other devices can have one too: [Drawing a device](docs/DRAWING_DEVICES.md) says which photos to take.
 
@@ -25,6 +30,7 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ### Changed
 
+- Devices are in a row at the top of the Keys screen, which leaves more room for the keyboard.
 - The welcome guide shows what a connected BlackWidow can do, and explains the second permission better.
 - Import reviews also warn about special keys that have a usual job, such as the roller and media keys.
 
