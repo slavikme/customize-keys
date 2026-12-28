@@ -67,6 +67,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     func windowDidBecomeKey(_ notification: Notification) { model.refreshLighting() }
 
+    /// Typing goes to another window then, such as the color panel.
+    func windowDidResignKey(_ notification: Notification) { model.stopListening() }
+
     func applicationDidResignActive(_ notification: Notification) { model.stopListening() }
 
     func windowDidChangeOcclusionState(_ notification: Notification) { model.isWindowVisible = window?.occlusionState.contains(.visible) == true }

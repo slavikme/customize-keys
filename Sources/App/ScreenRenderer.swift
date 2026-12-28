@@ -17,15 +17,22 @@ enum ScreenRenderer {
         @objc func _hasActiveControls() -> Bool { true }
     }
 
-    static func render(to folder: URL, only: String?) {
+    /// Returns whether every screen was drawn and saved.
+    static func render(to folder: URL, only: String?) -> Bool {
+        var isComplete = true
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for (scheme, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] where only == nil || only == scheme {
             NSApp.appearance = NSAppearance(named: appearance)
-            for (name, size, view) in screens() { save(view, size: size, appearance: appearance, to: folder.appending(path: "\(name)-\(scheme).png")) }
+            for (name, size, view) in screens() {
+                if !save(view, size: size, appearance: appearance, to: folder.appending(path: "\(name)-\(scheme).png")) { print("\(name) wasn't saved"); isComplete = false }
+            }
         }
+        return isComplete && !isDrawingMissing
     }
 
-    private static func save(_ view: AnyView, size: CGSize?, appearance: NSAppearance.Name, to url: URL) {
+    private static var isDrawingMissing = false
+
+    private static func save(_ view: AnyView, size: CGSize?, appearance: NSAppearance.Name, to url: URL) -> Bool {
         let host = NSHostingView(rootView: view.environment(\.appearsActive, true))
         host.frame.size = size ?? host.fittingSize
         let window = FrontWindow(contentRect: host.frame, styleMask: size == nil ? [.borderless] : [.titled, .fullSizeContentView], backing: .buffered, defer: false)
@@ -35,9 +42,10 @@ enum ScreenRenderer {
         window.contentView = host
         // Let SwiftUI run its first updates.
         for _ in 0..<6 { RunLoop.main.run(until: .now + 0.05); host.layoutSubtreeIfNeeded() }
-        guard let image = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        guard let image = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return false }
         host.cacheDisplay(in: host.bounds, to: image)
-        try? image.representation(using: .png, properties: [:])?.write(to: url)
+        guard let data = image.representation(using: .png, properties: [:]) else { return false }
+        do { try data.write(to: url); return true } catch { return false }
     }
 
     /// A device of another shape than the BlackWidow.
@@ -121,6 +129,12 @@ enum ScreenRenderer {
             } else { problems.append("There is no field for the serial number") }
             window.close()
         }
+        // A letter keeps typing unless the user says otherwise. A key without a usual job doesn't matter.
+        if MappingDraft(key: KeyID("keyboard.a")!, on: devices[0]).blockOriginal || !MappingDraft(key: KeyID("razer.m2")!, on: devices[0]).blockOriginal { problems.append("A new action has the wrong start for the key's usual job") }
+        // Listening without seeing any keys would only make them dead.
+        let blind = sample(permissions: PermissionReading(inputMonitoring: .missing, control: .granted))
+        blind.startListening()
+        if blind.isListening { blind.stopListening(); problems.append("It listens without Input Monitoring") }
         // An action that can't be saved yet has to say why.
         for kind in KeyAction.Kind.allCases {
             let empty = ActionDraft(kind: kind)
@@ -183,7 +197,7 @@ enum ScreenRenderer {
         func info(_ shape: String? = nil, back: Bool = false, zoomed: Bool = false, serial: String? = nil, saved: String = "") -> AnyView {
             let model = sample()
             model.setSerial(saved, for: devices[0])
-            guard let entry = shape.map(madeUp) ?? model.entry(for: devices[0]) else { return AnyView(Text("The drawing is missing")) }
+            guard let entry = shape.map(madeUp) ?? model.entry(for: devices[0]) else { isDrawingMissing = true; return AnyView(Text("The drawing is missing")) }
             return AnyView(HStack(spacing: 0) {
                 Sidebar(model: model)
                 Divider()

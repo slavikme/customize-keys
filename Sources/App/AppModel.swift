@@ -203,8 +203,9 @@ final class AppModel {
 
     func stop() {
         guard !isPreview else { return }
-        hid.stop()
+        // First, because the keyboard may take a moment to answer.
         silencer.stop()
+        hid.stop()
         blocker?.apply([])
     }
 
@@ -242,6 +243,8 @@ final class AppModel {
     private func reloadLibrary() {
         library = DeviceLibrary(folders: deviceFolders)
         updateWarnings()
+        // Without a drawing there is nothing to pick on, and no button to stop.
+        if devices.first(where: { $0.id == selectedDeviceID }).flatMap(entry) == nil { stopListening(); showsInfo = false }
         hid.updateLighting()
         writeStatusSoon()
     }
@@ -437,7 +440,7 @@ final class AppModel {
             // With Fn, these change the brightness and shouldn't also reach macOS.
             let withFn = hid.isFnHeld(on: device.id) ? Set(RazerProtocol.brightnessKeys.keys) : []
             // Caps Lock changes before an event tap sees it.
-            let whileListening: Set<KeyID> = isListening ? [KeyID("keyboard.capsLock")!] : []
+            let whileListening: Set<KeyID> = isSilencing ? [KeyID("keyboard.capsLock")!] : []
             return (device: device, keys: (isActing ? own.union(withFn) : []).union(whileListening))
         }
         blocker?.apply(blocked)
@@ -448,14 +451,22 @@ final class AppModel {
 
     // MARK: Listening
 
+    /// Without this permission no key would be picked, and all of them would be dead.
+    var canListen: Bool { permissions.inputMonitoring == .granted }
+
     func startListening() {
-        guard !isListening, session == .active, !IsSecureEventInputEnabled() else { return }
+        guard !isListening, session == .active, canListen else { return }
+        guard !IsSecureEventInputEnabled() else {
+            failure = Failure(title: "Can't listen right now", message: "Another app is keeping key presses private, such as a password field or Terminal's Secure Keyboard Entry. Close it, then try again.")
+            return
+        }
         isPainting = false
         isListening = true
         listenedLast = .now
         hid.isListening = true
         gestureTimer?.invalidate()
         gestures = GestureEngine()
+        silencer.escape = { [weak self] in self?.escape(isDown: $0) }
         if permissions.control == .granted { silencer.start() }
         isSilencing = silencer.isOn
         updateBlocking()
@@ -467,22 +478,24 @@ final class AppModel {
         silencer.stop()
         isListening = false; isSilencing = false
         hid.isListening = false
-        escapeHold?.cancel()
+        escape(isDown: false)
         updateBlocking()
+    }
+
+    /// Holding Escape is a way out for people who don't use a pointer.
+    private func escape(isDown: Bool) {
+        guard isDown else { escapeHold?.cancel(); escapeHold = nil; return }
+        // Not again when the key repeats.
+        guard escapeHold == nil else { return }
+        escapeHold = Task {
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { stopListening() }
+        }
     }
 
     private func listened(_ key: KeyID, on device: ConnectedDevice, _ phase: KeyPhase) {
         listenedLast = .now
-        if key == KeyID("keyboard.escape") {
-            escapeHold?.cancel()
-            // A way out for people who don't use a pointer.
-            if phase == .down {
-                escapeHold = Task {
-                    try? await Task.sleep(for: .seconds(1))
-                    if !Task.isCancelled { stopListening() }
-                }
-            }
-        }
+        if key == KeyID("keyboard.escape") { escape(isDown: phase == .down) }
         guard phase != .up, let item = devices.first(where: { $0.id == selectedDeviceID }), item.connected?.id == device.id,
               let drawing = entry(for: item)?.drawing(item.saved?.layout) else { return }
         selectedControls = drawing.picked(selectedControls, pressing: key, held: held.keys(on: device.id))
@@ -614,6 +627,7 @@ final class AppModel {
                 if failure?.missing == permission { failure = nil }
                 onPermissionGranted(permission)
             case .revoked(let permission):
+                stopListening()
                 hid.refresh()
                 guard PermissionTracker.isNeeded(permission, by: config) else { continue }
                 notify("permission", title: "\(AppInfo.name) lost a permission",

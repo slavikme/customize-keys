@@ -17,6 +17,12 @@ struct MappingDraft: Identifiable {
 
     init() {}
 
+    mutating func use(_ key: KeyID, on device: String?) {
+        self.key = key; deviceID = device; name = key.displayName
+        // Typing letters is too useful to lose by default.
+        blockOriginal = !key.isTyping
+    }
+
     init(_ mapping: Mapping) {
         original = mapping; deviceID = mapping.device; key = mapping.key; name = mapping.name; gesture = mapping.gesture
         action = ActionDraft(mapping.action); summary = mapping.summary ?? ""; blockOriginal = mapping.blockOriginal; onlyInApps = mapping.onlyInApps
@@ -114,12 +120,8 @@ struct MappingEditor: View {
 
     private func accept(_ captured: CapturedKey) {
         guard draft.key == nil else { return }
-        draft.key = captured.key
-        draft.deviceID = captured.deviceID
-        draft.name = captured.key.displayName
+        draft.use(captured.key, on: captured.deviceID)
         if captured.key.isMomentary, draft.gesture == .hold { draft.gesture = .press }
-        // Typing letters is too useful to lose by default.
-        draft.blockOriginal = !captured.key.isTyping
         // Let the key come back up before it can press anything in this window.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: stopListening)
     }

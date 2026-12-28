@@ -23,7 +23,7 @@ struct KeysPage: View {
         .sheet(item: $editing) { MappingEditor(model: model, draft: $0) }
         // Its fields need the keys.
         .onChange(of: editing != nil) { if editing != nil { model.stopListening() } }
-        .onDisappear { model.stopListening(); model.showsInfo = false }
+        .onDisappear { model.stopListening(); model.showsInfo = false; model.isPainting = false }
         .onChange(of: model.selectedDeviceID) { old, new in
             // Not when the same device was only saved.
             if !model.devices.contains(where: { $0.id == new && $0.connected != nil && "hw:\($0.connected!.id)" == old }) { model.selectedControls = []; model.isPainting = false; model.showsInfo = false; model.stopListening() }
@@ -115,6 +115,7 @@ private struct DeviceDetail: View {
         .padding(.horizontal, 24).padding(.top, model.showsInfo && entry != nil ? 14 : 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onDisappear { edits.finish() }
+        .onChange(of: edits.shown?.on) { if edits.shown?.on == false { model.isPainting = false } }
         .confirmationDialog("Forget “\(item.name)”?", isPresented: $confirmsForget) {
             Button("Forget device and its keys", role: .destructive) { model.forget(item) }
         } message: { Text("This removes its customized keys from every configuration.") }
@@ -151,7 +152,8 @@ private struct DeviceDetail: View {
             Spacer(minLength: 0)
             if !model.showsList, item.connected != nil {
                 Toggle(isOn: Binding(get: { model.isListening }, set: { $0 ? model.startListening() : model.stopListening() })) { Label("Listen", systemImage: "ear") }
-                    .toggleStyle(.button).tint(model.isListening ? buttonColor : Theme.violet).help("Press keys on your keyboard to pick them here. Until you stop, they do nothing else")
+                    .toggleStyle(.button).tint(model.isListening ? buttonColor : Theme.violet)
+                    .disabled(!model.canListen).help(model.canListen ? "Press keys on your keyboard to pick them here. Until you stop, they do nothing else" : "The app can't see your keys until you allow Input Monitoring")
             }
             if !model.showsList, !edits.lightable.isEmpty {
                 if model.isPainting {
@@ -261,7 +263,7 @@ private struct DeviceDetail: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    CommitField(placeholder: item.connected?.detectedName ?? "Device name", value: item.name, hugsText: true) { model.rename(item, to: $0) }
+                    CommitField(placeholder: item.connected?.detectedName ?? "Device name", value: item.name, hugsText: true, started: model.stopListening) { model.rename(item, to: $0) }
                         .textFieldStyle(.plain).font(.system(.title2, design: .rounded, weight: .bold)).help("Click to give this device your own name")
                     Image(systemName: "pencil").foregroundStyle(.tertiary)
                     Spacer(minLength: 0)

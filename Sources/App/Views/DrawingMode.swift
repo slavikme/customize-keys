@@ -78,7 +78,7 @@ struct ModeFrame<Content: View>: View {
         HStack(spacing: 8) {
             Image(systemName: mode.symbol)
             Text(mode.name).fontWeight(.bold).fixedSize()
-            Text(mode.explanation).lineLimit(1).minimumScaleFactor(0.75)
+            Text(mode.explanation).lineLimit(2).minimumScaleFactor(0.75)
             Spacer(minLength: 8)
             Button(action: stop) {
                 Text("Stop").fontWeight(.semibold).padding(.horizontal, 10).padding(.vertical, 3).background(.white.opacity(0.22), in: .capsule).contentShape(.capsule)

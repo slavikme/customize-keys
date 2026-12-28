@@ -27,7 +27,7 @@ struct ControlDetails: View {
     private var hint: some View {
         HStack(spacing: 10) {
             Image(systemName: model.isListening ? "ear" : model.isPainting ? "paintbrush" : "cursorarrow.click").foregroundStyle(.secondary)
-            Text(model.isListening ? "Hold one key and press others to pick several." : model.isPainting ? "⌘Z undoes a stroke." : edits.lightable.isEmpty ? "Click a key to choose what it does." : "Click a key to choose what it does and its color. Hold ⌘ to pick several.")
+            Text(model.isListening ? "Hold one key and press others to pick several. Hold Esc to stop." : model.isPainting ? "⌘Z undoes a stroke." : edits.lightable.isEmpty ? "Click a key to choose what it does." : "Click a key to choose what it does and its color. Hold ⌘ to pick several.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 4)
@@ -77,5 +77,5 @@ struct ControlDetails: View {
 
 extension MappingDraft {
     /// A new action for a key that is already known.
-    init(key: KeyID, on item: DeviceItem) { self.key = key; deviceID = item.id; name = key.displayName }
+    init(key: KeyID, on item: DeviceItem) { use(key, on: item.id) }
 }

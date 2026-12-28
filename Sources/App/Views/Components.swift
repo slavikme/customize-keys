@@ -159,6 +159,7 @@ struct CommitField: View {
     let value: String
     /// Only as wide as its text, so something can sit right after it.
     var hugsText = false
+    var started: () -> Void = {}
     let commit: (String) -> Void
     @State private var text = ""
     @FocusState private var isFocused: Bool
@@ -174,7 +175,7 @@ struct CommitField: View {
             .focused($isFocused)
             .onAppear { text = value }
             .onChange(of: value) { text = value }
-            .onChange(of: isFocused) { if !isFocused { finish() } }
+            .onChange(of: isFocused) { if isFocused { started() } else { finish() } }
             .onSubmit { finish(); isFocused = false }
     }
 

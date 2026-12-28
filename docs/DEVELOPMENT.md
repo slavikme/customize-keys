@@ -68,7 +68,7 @@ The tests can't cover hardware or permissions. If you change those parts, check 
 - [ ] For its drawing: every key can be clicked and moves when pressed, ⌘ picks several, painting by dragging works and ⌘Z undoes it, and
       nothing moves while a password field is active.
 - [ ] For Listen: pressed keys are picked and do nothing else, including media keys, F11, ⌘Tab and Caps Lock. Everything works again after Listen is
-      clicked, Esc is held, another app is clicked, the Mac is locked, and the app is force quit.
+      clicked, Esc is held, another app is clicked, the Mac is locked, and the app is force quit. After a force quit, Caps Lock needs the app to be opened again.
 - [ ] For a device's **ⓘ** page: resize the window from small to wide and short. The details move to the right, and back.
 - [ ] For the serial number: it shows on the label, is still there after a restart, and isn't in `~/.config/customize-keys`.
 
