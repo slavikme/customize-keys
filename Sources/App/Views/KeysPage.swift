@@ -170,7 +170,7 @@ private struct DeviceDetail: View {
         GeometryReader { place in
             // Always keeps room for a mode's label, so that turning one on doesn't resize the drawing.
             let shape = drawing.bounds.width / drawing.bounds.height, height = place.size.height - ModeFrame<EmptyView>.labelHeight
-            let below = min(place.size.width, max(height - 100, 120) * shape), beside = min(place.size.width - 320, height * shape)
+            let below = min(place.size.width, max(height - 100, 120) * shape), beside = min(place.size.width - 320, (height - ModeFrame<EmptyView>.gap - 14) * shape)
             if place.size.width >= 950, beside > below {
                 HStack(alignment: .top, spacing: 20) {
                     framed(drawing, width: beside)

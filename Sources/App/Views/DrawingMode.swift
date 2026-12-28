@@ -60,7 +60,8 @@ struct ModeFrame<Content: View>: View {
 
     /// The height the label adds above the drawing.
     static var labelHeight: CGFloat { 40 }
-    private let gap: CGFloat = 7
+    /// How far the box reaches past the drawing on the other sides.
+    static var gap: CGFloat { 7 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -68,7 +69,7 @@ struct ModeFrame<Content: View>: View {
             content
         }
         .background {
-            if let mode { RoundedRectangle(cornerRadius: 14).fill(mode.color).padding([.horizontal, .bottom], -gap) }
+            if let mode { RoundedRectangle(cornerRadius: 14).fill(mode.color).padding([.horizontal, .bottom], -Self.gap) }
         }
         .onChange(of: mode) { AccessibilityNotification.Announcement(mode.map { "\($0.name). \($0.explanation)" } ?? "Stopped").post() }
     }
