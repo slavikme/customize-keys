@@ -40,6 +40,8 @@ If nothing happens, the device probably needs a command to switch those keys on.
 
 In your pull request, say which connections you tested (cable, dongle, Bluetooth) and on which macOS version.
 
+To show the keyboard as a drawing too, see [Drawing a device](DRAWING_DEVICES.md).
+
 ## Another brand
 
 Razer is the only vendor module so far, and `HIDService` uses it directly. A second one is the moment to put

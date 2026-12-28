@@ -135,6 +135,9 @@ Quit the app, then move it to the Trash. To remove your setup too, delete `~/.co
 Is a special key missing on your keyboard? [Ask for your device](https://github.com/slavikme/customize-keys/issues/new?template=device_support.yml)
 or [add it yourself](docs/ADDING_DEVICES.md).
 
+The app can also show your keyboard as an accurate drawing, front and back. [Send good photos of it](docs/DRAWING_DEVICES.md), or let an
+AI tool draw it from them.
+
 ## Privacy
 
 - Keys are matched in memory and forgotten. Keys you haven't customized are never logged or stored.
@@ -150,6 +153,7 @@ Ideas, bug reports, device support and code are all welcome. Start with [CONTRIB
 | [Development](docs/DEVELOPMENT.md) | Building, testing, debugging and releasing |
 | [Architecture](docs/ARCHITECTURE.md) | How it works, and why it's built that way |
 | [Adding devices](docs/ADDING_DEVICES.md) | Unlocking special keys on more hardware |
+| [Drawing a device](docs/DRAWING_DEVICES.md) | Photos to take, and turning them into a drawing |
 | [App Store notes](docs/APP_STORE.md) | What a sandboxed version would lose |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 

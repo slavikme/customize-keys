@@ -68,6 +68,11 @@ enum ScreenRenderer {
             Mapping(id: "next", device: "shared", key: KeyID("razer.next")!, name: "Next Track", action: .media(.next)),
         ])], devices: [SavedDevice(id: "shared", name: "Studio keyboard", match: DeviceMatch(product: "Desk keyboard"))])
 
+        func info(back: Bool = false, zoomed: Bool = false) -> AnyView {
+            guard let entry = sample().entry(for: devices[0]) else { return AnyView(Text("The BlackWidow's drawing is missing")) }
+            return AnyView(DeviceInfoSheet(entry: entry, item: devices[0], showsBack: back, isZoomed: zoomed))
+        }
+
         return [
             ("01-onboarding-welcome", window, onboarding(.welcome)), ("02-onboarding-input-monitoring", window, onboarding(.inputMonitoring)),
             ("03-onboarding-control", window, onboarding(.control, .init(inputMonitoring: .granted, control: .partial))),
@@ -98,6 +103,7 @@ enum ScreenRenderer {
             ("18-menu-bar-problems", nil, AnyView(MenuBarView(model: sample(permissions: .init(inputMonitoring: .missing, control: .needsRelaunch))) { _ in })),
             ("19-permission-helper", nil, AnyView(PermissionHelper(permission: .control) {})), ("20-toast", nil, AnyView(Toast(text: "Work", symbol: "square.stack.3d.up.fill"))),
             ("21-menu-bar-icon", nil, AnyView(HStack(spacing: 20) { ForEach([false, true], id: \.self) { Image(nsImage: AppDelegate.statusImage(hasIssue: $0)) } }.padding().background(Theme.page).scaleEffect(1))),
+            ("22-device-front", nil, info()), ("22b-device-back", nil, info(back: true)), ("22c-device-back-zoomed", nil, info(back: true, zoomed: true)),
         ]
     }
 

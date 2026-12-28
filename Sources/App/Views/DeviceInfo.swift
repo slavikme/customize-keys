@@ -1,0 +1,134 @@
+import KeysCore
+import SwiftUI
+
+/// What a device looks like from both sides, and what its label says.
+struct DeviceInfoSheet: View {
+    let entry: DeviceLibrary.Entry
+    let item: DeviceItem
+    @State var showsBack = false
+    @State var isZoomed = false
+    @State private var focus = Self.usualFocus
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let zoom: CGFloat = 3.4
+    /// Where many keyboards have their label, for zooming without a pointer.
+    private static let usualFocus = UnitPoint(x: 0.5, y: 0.01)
+
+    private var layout: String? { item.saved?.layout }
+    private var kind: String { item.kind.label.lowercased() }
+    private var back: DeviceDrawing? { entry.back(layout) }
+
+    private var facts: [DeviceFile.Detail] {
+        let file = entry.file
+        var facts = [DeviceFile.Detail(name: "Type", value: file.kind.label), .init(name: "Maker", value: file.maker)]
+        if let model = file.model { facts.append(.init(name: "Model number", value: model)) }
+        if let version = entry.layout(layout) { facts.append(.init(name: "Key layout", value: version.name)); facts += version.details }
+        if let device = item.connected {
+            if let transport = device.transport { facts.append(.init(name: "Connected by", value: transport)) }
+            if let vendor = device.hardware.vendorID, let product = device.hardware.productID { facts.append(.init(name: "USB ID", value: String(format: "%04X:%04X", vendor, product))) }
+        }
+        return facts
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                PageHeader(title: "\(entry.file.maker) \(entry.file.name)", subtitle: item.name == entry.file.name ? "About this \(kind)" : "About “\(item.name)”") {
+                    HStack {
+                        Button { zoom(at: nil) } label: { Label(isZoomed ? "Zoom out" : "Zoom in", systemImage: isZoomed ? "minus.magnifyingglass" : "plus.magnifyingglass") }
+                        if back != nil { Button(action: turn) { Label("Turn around", systemImage: "arrow.trianglehead.2.clockwise.rotate.90") } }
+                    }
+                    .controlSize(.large).fixedSize()
+                }
+                picture
+                facts(facts)
+            }
+            .padding(24)
+            Divider()
+            HStack {
+                if back != nil { Text("The serial number on the drawing is made up.").font(.callout).foregroundStyle(.secondary) }
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).controlSize(.large)
+            }
+            .padding(16)
+        }
+        .frame(width: 900)
+        .background(Theme.page)
+        .tint(Theme.violet)
+    }
+
+    @ViewBuilder private var picture: some View {
+        if let front = entry.drawing(layout) {
+            GeometryReader { place in
+                TwoSides(angle: showsBack ? 180 : 0, front: front, back: back ?? front, zoom: isZoomed ? Self.zoom : 1, focus: focus)
+                    .contentShape(.rect)
+                    .onContinuousHover { if isZoomed, case .active(let point) = $0 { focus = Self.unit(point, in: place.size) } }
+                    .onTapGesture { zoom(at: Self.unit($0, in: place.size)) }
+            }
+            .aspectRatio(front.bounds.width / front.bounds.height, contentMode: .fit)
+            .clipShape(.rect(cornerRadius: 9))
+            .help(isZoomed ? "Move the pointer to look around. Click to zoom out" : "Click to zoom in")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(showsBack ? "Drawing of the back" : "Drawing of the front")
+        }
+    }
+
+    private func facts(_ facts: [DeviceFile.Detail]) -> some View {
+        ScrollView {
+            HStack(alignment: .top, spacing: 28) {
+                column(facts.prefix((facts.count + 1) / 2))
+                column(facts.dropFirst((facts.count + 1) / 2))
+            }
+            .padding(14)
+        }
+        .frame(height: 230)
+        .background(Theme.card, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line))
+    }
+
+    private func column(_ facts: ArraySlice<DeviceFile.Detail>) -> some View {
+        Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 7) {
+            ForEach(facts.indices, id: \.self) { index in
+                GridRow {
+                    Text(facts[index].name).foregroundStyle(.secondary).frame(width: 130, alignment: .leading)
+                    Text(facts[index].value).textSelection(.enabled).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(.callout)
+    }
+
+    private func turn() {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.7)) { showsBack.toggle(); isZoomed = false }
+    }
+
+    private func zoom(at point: UnitPoint?) {
+        if !isZoomed { focus = point ?? Self.usualFocus }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { isZoomed.toggle() }
+    }
+
+    private static func unit(_ point: CGPoint, in size: CGSize) -> UnitPoint {
+        UnitPoint(x: min(max(point.x / max(size.width, 1), 0), 1), y: min(max(point.y / max(size.height, 1), 0), 1))
+    }
+}
+
+/// Turns like the real thing in your hands: the back appears once the front faces away.
+private struct TwoSides: View, @MainActor Animatable {
+    var angle: Double
+    let front: DeviceDrawing, back: DeviceDrawing
+    var zoom: CGFloat
+    let focus: UnitPoint
+
+    var animatableData: AnimatablePair<Double, CGFloat> {
+        get { AnimatablePair(angle, zoom) }
+        set { angle = newValue.first; zoom = newValue.second }
+    }
+
+    var body: some View {
+        let facesAway = angle > 90
+        DeviceDrawingView(drawing: facesAway ? back : front, zoom: zoom, focus: focus).equatable()
+            .rotation3DEffect(.degrees(facesAway ? angle - 180 : angle), axis: (x: 0, y: 1, z: 0), perspective: 0.35)
+    }
+}

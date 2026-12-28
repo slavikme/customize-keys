@@ -31,6 +31,7 @@ explains how the pieces fit.
 
 - Issues labelled [`good first issue`](https://github.com/slavikme/customize-keys/labels/good%20first%20issue).
 - Another [Razer keyboard, or another brand](docs/ADDING_DEVICES.md).
+- A [drawing of your device](docs/DRAWING_DEVICES.md), made from photos.
 - A new kind of action. The steps are in [Development](docs/DEVELOPMENT.md#add-an-action).
 
 ## What a change needs

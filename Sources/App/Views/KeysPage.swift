@@ -89,6 +89,7 @@ private struct DeviceDetail: View {
     let item: DeviceItem
     let edit: (MappingDraft) -> Void
     @State private var confirmsForget = false
+    @State private var showsInfo = false
 
     var body: some View {
         let mappings = model.mappings(for: item.id)
@@ -124,6 +125,11 @@ private struct DeviceDetail: View {
                     Spacer(minLength: 0)
                 }
                 if let detected = item.connected?.detectedName, detected != item.name { Text(detected).font(.callout).foregroundStyle(.secondary).lineLimit(1) }
+            }
+            if let entry = model.entry(for: item) {
+                Button { showsInfo = true } label: { Image(systemName: "info.circle").frame(width: 16, height: 16) }
+                    .controlSize(.large).help("About this \(item.kind.label.lowercased())").accessibilityLabel("About this \(item.kind.label.lowercased())")
+                    .sheet(isPresented: $showsInfo) { DeviceInfoSheet(entry: entry, item: item) }
             }
             if item.saved != nil {
                 Menu { Button("Forget this device…", role: .destructive) { confirmsForget = true } } label: { MoreIcon() }

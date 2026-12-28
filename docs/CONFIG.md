@@ -70,6 +70,22 @@ The app can show a device as a drawing if it has a file for it. To add your own,
 `~/.config/customize-keys/devices/`, with a `device.json` and one SVG for each layout. It replaces a shipped device with
 the same `id` or USB IDs. If a file can't be used, the shipped one stays.
 
+To make one from photos, see [Drawing a device](DRAWING_DEVICES.md).
+
+| Field in `device.json` | Meaning |
+|---|---|
+| `format` | Always `1` |
+| `id`, `name`, `maker`, `kind` | What the device is. An `id` has only `a` to `z`, `0` to `9` and `-` |
+| `model` | Optional. The model number printed on it |
+| `match` | The USB IDs to recognize it by |
+| `layouts` | One entry for each printed version, with an `id`, a `name` and the `file` to draw it from |
+| `back` in a layout | Optional. A drawing of the back, with the same `viewBox` size and no keys |
+| `details` in a layout | Optional. What its label says, as a list of `name` and `value`. Leave out the serial number |
+| `lights` | Optional. Where each key's light is |
+
+In a drawing, each key is a `<g data-key="keyboard.a">`. Shapes in it have a `data-part`: `cap` for the key itself, `legend` for symbols the
+light shines through, or `print` for symbols that are only printed. Units are millimeters.
+
 If a drawing has several printed layouts, `"layout": "uk"` in an entry of `devices` chooses one by its `id`. Without it,
 the first is used. Exports leave it out, and imports ignore it.
 

@@ -61,9 +61,10 @@ than Razer Synapse, and other people should be able to add their own devices, he
 
 ```
 Devices/
-  razer-blackwidow-v4-lp-hyperspeed/
+  razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527/
     device.json
-    layout.svg
+    RZ03-05270800-R3M1-front.svg
+    RZ03-05270800-R3M1-back.svg
 ```
 
 These ship inside the app. The same folder form also works in `~/.config/customize-keys/devices/`, is reloaded when
@@ -74,18 +75,22 @@ it changes, and wins over a shipped device with the same `id`.
 ```json
 {
   "format": 1,
-  "id": "razer-blackwidow-v4-lp-hyperspeed",
+  "id": "razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527",
   "name": "BlackWidow V4 Low-Profile HyperSpeed",
   "maker": "Razer",
+  "model": "RZ03-0527",
   "kind": "keyboard",
   "match": [{ "vendorID": "0x1532", "productIDs": ["0x02CC", "0x02C9"] }],
-  "layouts": [{ "id": "us", "name": "US", "file": "layout.svg" }],
+  "layouts": [{ "id": "us", "name": "US", "file": "RZ03-05270800-R3M1-front.svg", "back": "RZ03-05270800-R3M1-back.svg",
+                "details": [{ "name": "Part number", "value": "RZ03-05270800-R3M1" }] }],
   "lights": ["keyboard.escape - keyboard.f1 ...", "..."]
 }
 ```
 
 - `layouts` is a list because one USB ID can be sold with different printed layouts. The first is the default. If there
   are several, the user can switch, and the choice is saved with the device in `config.json` as `layout`. **(call)**
+- `back` is an optional drawing of the other side, and `details` is what the label on that version says. The owner asked for both. The
+  serial number is never stored, and the drawing shows a made-up one. An “About this keyboard” window turns the drawing around and zooms.
 - `lights` is optional and uses the `KeyLights` text form, one string per row. It replaces `keyLights` in Swift.
 - **A device file never unlocks commands.** Lighting is offered only if the model is also in `RazerProtocol.models`.
   Everywhere else `lights` is ignored.
@@ -201,7 +206,9 @@ If only the cable is fast enough, the effect is offered only by cable.
 - **Steps:** correct for perspective, find the size from standard 19.05 mm key spacing where it applies, draw, name every key,
   check, render, compare the render with the photo, fix, repeat.
 - **It asks and never guesses** about controls it can't see or name. It leaves `lights` out, since a photo can't show them.
-- Photos are not committed, because they may contain personal details.
+- Photos are not committed, because they may contain personal details. The only exception is the owner's own set in `docs/device-photos`, as
+  examples for the guide, with the serial number and its square code covered.
+- Done: the skill, `docs/DRAWING_DEVICES.md`, and `Scripts/render-device.sh`, which draws a folder and compares it with a photo.
 - `Scripts/check-devices.sh` checks every folder: the allowed SVG subset, valid and unique key names, shapes inside the
   `viewBox`, IDs in the right form, and no two shipped devices claiming the same USB ID. It also renders each layout to a PNG.
   `Scripts/check.sh` runs it, so CI does too.

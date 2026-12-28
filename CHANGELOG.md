@@ -13,6 +13,8 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 - Colors for its single keys, including Fn, wireless, Bluetooth and battery, which can't be customized otherwise. `Scripts/measure-key-lights.sh` finds where the lights of another model are.
 - Its Copilot key can be customized.
 - Its roller can be customized: turn up, turn down and press. Turning needs the cable.
+- A picture of the BlackWidow from the front and the back, with its model, part and approval numbers. Turn it around, or click to zoom
+  in on its label. Other devices can have one too: [Drawing a device](docs/DRAWING_DEVICES.md) says which photos to take.
 
 ### Fixed
 

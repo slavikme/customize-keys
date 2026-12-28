@@ -239,11 +239,20 @@ struct DeviceFileTests {
         (#""keyboard","#, #""toaster","#, "kind"),
         (#"["keyboard.escape - keyboard.f1"]"#, #"["keyboard.escape - keyboard.f1", "-"]"#, "lights"), (#"["keyboard.escape - keyboard.f1"]"#, #"["keyboard.nope"]"#, "lights"),
         (#""maker": "Razer","#, "", "maker"),
+        (#""file": "layout.svg""#, #""file": "layout.svg", "back": "../x.svg""#, "layouts[0].back"), (#""file": "layout.svg""#, #""file": "layout.svg", "back": "layout.svg""#, "layouts"),
+        (#""file": "layout.svg""#, #""file": "layout.svg", "details": [{ "name": "Rating" }]"#, "layouts[0].details[0].value"),
         (#""lights""#, #""light""#, "light"), (#""file": "layout.svg""#, #""file": "layout.svg", "size": 1"#, "layouts[0].size"),
     ])
     func refuses(_ old: String, _ new: String, _ path: String) {
         #expect(deviceExample.contains(old))
         #expect(problem(deviceExample.replacingOccurrences(of: old, with: new))?.path == path)
+    }
+
+    @Test func readsTheBackAndTheLabel() throws {
+        let file = try DeviceFile.read(deviceExample.replacingOccurrences(of: #""file": "layout.svg""#, with: #""file": "layout.svg", "back": "back.svg", "details": [{ "name": "Rating", "value": "5V" }]"#)
+            .replacingOccurrences(of: #""maker": "Razer","#, with: #""maker": "Razer", "model": "RZ03-0527","#))
+        #expect(file.model == "RZ03-0527" && file.layouts == [.init(id: "us", name: "US", file: "layout.svg", back: "back.svg", details: [.init(name: "Rating", value: "5V")])])
+        #expect(try DeviceFile.read(deviceExample).model == nil)
     }
 
     /// Each layout is a file to read, so a short list can't be made to cost a lot.
@@ -341,6 +350,20 @@ final class DeviceLibraryTests {
         #expect(key(nil) == KeyID("keyboard.a") && key("gone") == KeyID("keyboard.a"))
     }
 
+    @Test func theBackHasNoKeysAndTheSameSize() throws {
+        func problem(_ back: String) throws -> String? {
+            let folder = try add("a", to: own), file = folder.appending(path: "device.json")
+            try String(contentsOf: file, encoding: .utf8).replacingOccurrences(of: #""file": "0.svg""#, with: #""file": "0.svg", "back": "back.svg""#).write(to: file, atomically: true, encoding: .utf8)
+            try back.write(to: folder.appending(path: "back.svg"), atomically: true, encoding: .utf8)
+            return DeviceLibrary(folders: [own]).problems.first?.message
+        }
+        let start = try #require(drawing.firstRange(of: "<g")), empty = String(drawing[..<start.lowerBound]) + "</svg>"
+        #expect(try problem(empty) == nil)
+        #expect(DeviceLibrary(folders: [own]).entries.first?.back("gone") != nil)
+        #expect(try problem(drawing)?.contains("controls") == true)
+        #expect(try problem(#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 2"/>"#)?.contains("viewBox") == true)
+    }
+
     @Test func findsByEitherProductID() throws {
         try add("a", to: shipped)
         let library = DeviceLibrary(folders: [shipped])
@@ -406,6 +429,15 @@ struct ShippedDevicesTests {
         let letters = "abcdefghijklmnopqrstuvwxyz0123456789".map { "keyboard.\($0)" }
         let expected = (RazerProtocol.keys + RazerProtocol.lightOnlyKeys).map { "razer.\($0.id)" } + letters + (1...12).map { "keyboard.f\($0)" }
         #expect(expected.filter { !drawn.contains($0) } == [])
+    }
+
+    /// The serial number belongs to one person's keyboard, so the drawing has a made-up one.
+    @Test func blackWidowHasABackAndItsLabel() throws {
+        let entry = try #require(library.entry(for: HardwareID(vendorID: 0x1532, productID: 0x02CC)))
+        let layout = try #require(entry.layout(nil)), back = try #require(entry.back(nil))
+        #expect(entry.file.model == "RZ03-0527" && layout.details.contains(.init(name: "Part number", value: "RZ03-05270800-R3M1")))
+        #expect(!layout.details.contains { $0.name.localizedCaseInsensitiveContains("serial") })
+        #expect(back.controls.isEmpty && back.body.count > 50 && back.bounds == entry.drawing(nil)?.bounds)
     }
 
     @Test func lightsAreDrawn() {

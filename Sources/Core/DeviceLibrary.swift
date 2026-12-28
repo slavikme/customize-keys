@@ -6,9 +6,13 @@ public struct DeviceLibrary: Sendable {
         public let file: DeviceFile
         /// By layout id. Every layout in `file` has one.
         public let drawings: [String: DeviceDrawing]
+        /// The other side, for the layouts that have one.
+        public let backs: [String: DeviceDrawing]
 
         /// The first layout if this one is nil or no longer exists.
-        public func drawing(_ layout: String?) -> DeviceDrawing? { layout.flatMap { drawings[$0] } ?? file.layouts.first.flatMap { drawings[$0.id] } }
+        public func layout(_ id: String?) -> DeviceFile.Layout? { file.layouts.first { $0.id == id } ?? file.layouts.first }
+        public func drawing(_ layout: String?) -> DeviceDrawing? { self.layout(layout).flatMap { drawings[$0.id] } }
+        public func back(_ layout: String?) -> DeviceDrawing? { self.layout(layout).flatMap { backs[$0.id] } }
     }
 
     /// Why one folder was left out.
@@ -74,16 +78,23 @@ public struct DeviceLibrary: Sendable {
         }
         let file: DeviceFile
         do { file = try DeviceFile.read(text) } catch { throw ConfigError(path: "device.json", message: error.localizedDescription) }
-        var drawings: [String: DeviceDrawing] = [:]
-        for layout in file.layouts {
-            let drawing: DeviceDrawing
-            do { drawing = try DeviceDrawing(svg: try contents(layout.file, in: folder)) } catch let error as DrawingError {
-                throw ConfigError(path: layout.file, message: error.localizedDescription)
+        func draw(_ name: String) throws -> DeviceDrawing {
+            do { return try DeviceDrawing(svg: try contents(name, in: folder)) } catch let error as DrawingError {
+                throw ConfigError(path: name, message: error.localizedDescription)
             }
+        }
+        var drawings: [String: DeviceDrawing] = [:], backs: [String: DeviceDrawing] = [:]
+        for layout in file.layouts {
+            let drawing = try draw(layout.file)
             guard !drawing.controls.isEmpty else { throw ConfigError(path: layout.file, message: "has no controls. Each needs a <g> with data-key") }
             drawings[layout.id] = drawing
+            guard let name = layout.back else { continue }
+            let back = try draw(name)
+            guard back.controls.isEmpty else { throw ConfigError(path: name, message: "can't have controls, because it shows the back") }
+            guard back.bounds.size == drawing.bounds.size else { throw ConfigError(path: name, message: "should have the same viewBox size as \(layout.file)") }
+            backs[layout.id] = back
         }
-        return Entry(file: file, drawings: drawings)
+        return Entry(file: file, drawings: drawings, backs: backs)
     }
 
     private static func contents(_ name: String, in folder: URL) throws -> Data {

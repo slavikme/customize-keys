@@ -40,7 +40,7 @@
 
 | File | Responsibility |
 |---|---|
-| `Devices/razer-blackwidow-v4-lp-hyperspeed/{device.json,layout.svg}` | The first device |
+| `Devices/razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527/{device.json,layout.svg}` | The first device |
 | `Sources/Core/DeviceDrawing.swift` | Drawing values, and finding a control at a point |
 | `Sources/Core/SVGReader.swift` | Strict SVG subset to `DeviceDrawing` |
 | `Sources/Core/DeviceFile.swift` | `device.json` |
@@ -195,7 +195,7 @@ public struct DeviceLibrary: Sendable {
 
 ### Task 4: Draw the BlackWidow
 
-**Files:** Create `Devices/razer-blackwidow-v4-lp-hyperspeed/device.json` and `layout.svg`. Modify `project.yml`, `Sources/Core/Vendor.swift`, `Sources/App/AppModel.swift`, `Sources/App/Services/HIDService.swift`, `Sources/App/Services/RazerSupport.swift`, `docs/ADDING_DEVICES.md`. Test `Tests/LayoutTests.swift`
+**Files:** Create `Devices/razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527/device.json` and `layout.svg`. Modify `project.yml`, `Sources/Core/Vendor.swift`, `Sources/App/AppModel.swift`, `Sources/App/Services/HIDService.swift`, `Sources/App/Services/RazerSupport.swift`, `docs/ADDING_DEVICES.md`. Test `Tests/LayoutTests.swift`
 
 **Interfaces**
 - Consumes: `DeviceLibrary`, `DeviceFile.lights`.

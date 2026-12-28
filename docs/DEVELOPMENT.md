@@ -23,7 +23,8 @@ Run `xcodegen generate` again after adding, moving or deleting files. The script
 
 | Script | What it does |
 |---|---|
-| `Scripts/check.sh` | Builds, runs the tests, and draws every screen into `build/screenshots` |
+| `Scripts/check.sh` | Builds, runs the tests, and draws every screen into `build/screenshots` and every device into `build/devices` |
+| `Scripts/render-device.sh` | Draws one device folder, or [compares it with a photo](DRAWING_DEVICES.md#3-compare-it-with-your-photo) |
 | `Scripts/install.sh` | Builds a release and copies it to `~/Applications`. Quit the app first |
 | `Scripts/screenshots.sh` | Copies the README's screens from `build/screenshots` into `docs/screenshots` |
 | `Scripts/measure-key-lights.sh` | Finds out which light belongs to which key on a Razer keyboard, by asking you. Quit the app first. `--dry-run` needs no keyboard |

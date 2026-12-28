@@ -8,15 +8,31 @@ public struct DeviceFile: Equatable, Sendable {
         public let id: String, name: String
         /// Next to `device.json`.
         public let file: String
+        /// A drawing of the other side, if there is one.
+        public let back: String?
+        /// What the label on this version says, in the order to show it.
+        public let details: [Detail]
+
+        init(id: String, name: String, file: String, back: String? = nil, details: [Detail] = []) {
+            self.id = id; self.name = name; self.file = file; self.back = back; self.details = details
+        }
+    }
+
+    public struct Detail: Equatable, Sendable {
+        public let name: String, value: String
+        public init(name: String, value: String) { self.name = name; self.value = value }
     }
 
     public static let currentFormat = 1
     /// Each one is a file to read and keep in memory.
     static let maximumLayouts = 20
+    static let maximumDetails = 50
     /// Far more than any keyboard has. Row and column numbers must fit in the commands sent to it.
     static let maximumLights = (rows: 16, columns: 32)
 
     public let id: String, name: String, maker: String
+    /// The model number printed on it.
+    public let model: String?
     public let kind: DeviceKind
     public let match: [DeviceMatch]
     /// The first is used unless the user chooses another. Never empty.
@@ -38,7 +54,7 @@ public struct DeviceFile: Equatable, Sendable {
         let format = try root.whole("format", in: 1...Double(Int32.max))
         guard format == Self.currentFormat else { throw root.fail("format", "this file was made for a newer version of the app (format \(format))") }
         id = try Self.id(root)
-        name = try root.required("name"); maker = try root.required("maker")
+        name = try root.required("name"); maker = try root.required("maker"); model = try root.string("model")
         kind = try root.choice("kind", DeviceKind.self)
 
         match = try root.list("match") { value, path in
@@ -53,16 +69,27 @@ public struct DeviceFile: Equatable, Sendable {
 
         layouts = try root.list("layouts") { value, path in
             let reader = try Self.reader(value, path)
-            let result = Layout(id: try Self.id(reader), name: try reader.required("name"), file: try reader.required("file"))
+            let details: [Detail] = reader.value("details") == nil ? [] : try reader.list("details") { value, path in
+                let reader = try Self.reader(value, path)
+                let detail = Detail(name: try reader.required("name"), value: try reader.required("value"))
+                try Self.finish(reader)
+                return detail
+            }
+            guard details.count <= Self.maximumDetails else { throw reader.fail("details", "can't have more than \(Self.maximumDetails) entries") }
+            let result = Layout(id: try Self.id(reader), name: try reader.required("name"), file: try reader.required("file"), back: try reader.string("back"), details: details)
             // Only a plain name, so a file from someone else can't point outside its own folder.
-            guard result.file.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9 ._-]*\.svg/) != nil else { throw reader.fail("file", "should be the name of an .svg file next to device.json") }
+            for (field, file) in [("file", result.file), ("back", result.back)] {
+                guard let file else { continue }
+                guard file.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9 ._-]*\.svg/) != nil else { throw reader.fail(field, "should be the name of an .svg file next to device.json") }
+            }
             try Self.finish(reader)
             return result
         }
         guard !layouts.isEmpty else { throw root.fail("layouts", "needs at least one entry") }
         guard layouts.count <= Self.maximumLayouts else { throw root.fail("layouts", "can't have more than \(Self.maximumLayouts) entries") }
         guard Set(layouts.map(\.id)).count == layouts.count else { throw root.fail("layouts", "two entries have the same id") }
-        guard Set(layouts.map { $0.file.lowercased() }).count == layouts.count else { throw root.fail("layouts", "two entries have the same file") }
+        let files = layouts.flatMap { [$0.file, $0.back].compactMap { $0?.lowercased() } }
+        guard Set(files).count == files.count else { throw root.fail("layouts", "two entries have the same file") }
 
         if root.value("lights") == nil { lights = nil } else {
             let rows = try root.strings("lights")
