@@ -68,7 +68,7 @@ struct OnboardingView: View {
             title(isInput ? "Let it notice your keys" : "Let it press keys for you")
             Text(isInput
                  ? "macOS asks before any app can see key presses. Only the keys you customize are used. Everything else is ignored: never saved, never sent."
-                 : "Needed only if you want a key to press a shortcut, type text or click, or to replace an extra mouse button. macOS describes this as full control of your Mac, because it is a broad permission.")
+                 : "For keys that press a shortcut, type, click or replace an extra mouse button, and for seeing macOS's volume bar when a key changes the volume. You can skip it and allow it later. macOS describes this as full control of your Mac, because it is a broad permission.")
                 .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
             VStack(alignment: .leading, spacing: 12) {
                 row(1, "Choose Allow below. System Settings opens at “\(PermissionService.settingsName(permission))”.")
@@ -101,6 +101,9 @@ struct OnboardingView: View {
         }
     }
 
+    /// A connected keyboard whose special keys and lights the app can use.
+    private var special: DeviceItem? { model.devices.first { [.active, .starting].contains($0.connected?.vendorState) } }
+
     private var finish: some View {
         VStack(spacing: 18) {
             Keycap(symbol: "checkmark", size: 84, isLit: true)
@@ -109,6 +112,17 @@ struct OnboardingView: View {
                 Text("Keys can't work until you allow Input Monitoring. You can do that at any time in Settings.").foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             VStack(alignment: .leading, spacing: 14) {
+                if let special {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Image(systemName: "keyboard").foregroundStyle(Theme.violet)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(special.name)
+                            Text("Customize M1 to M4, AI, Copilot and \(special.connected?.turnsRoller == true ? "the roller" : "pressing the roller"), and choose the lighting.")
+                                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Divider()
+                }
                 LoginToggle(model: model)
                 Divider()
                 SettingRow(title: "Notifications", hint: "Hear about it if a key stops working.") {
@@ -123,6 +137,7 @@ struct OnboardingView: View {
             Button("Start customizing") {
                 model.edit { $0.settings.onboardingCompleted = true }
                 model.showsOnboarding = false
+                if let special { model.page = .keys; model.selectedDeviceID = special.id }
             }
             .buttonStyle(.borderedProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
         }

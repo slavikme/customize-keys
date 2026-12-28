@@ -23,6 +23,7 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ### Changed
 
+- The welcome guide shows what a connected BlackWidow can do, and explains the second permission better.
 - Import reviews also warn about special keys that have a usual job, such as the roller and media keys.
 
 ## [1.0.1] - 2026-12-24

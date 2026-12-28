@@ -16,6 +16,12 @@ struct ConnectedDevice: Identifiable, Equatable {
     var rollerScrolls = false
 
     var detectedName: String { hardware.product ?? kind.label }
+
+    /// Turning the roller reaches the app only through some connections, such as the cable.
+    var turnsRoller: Bool {
+        guard let product = hardware.productID, let model = RazerProtocol.model(vendorID: hardware.vendorID, productID: product) else { return false }
+        return model.rollerProductIDs.contains(product)
+    }
 }
 
 /// Whether a vendor module has unlocked a device's special keys.
