@@ -82,6 +82,13 @@ enum ScreenRenderer {
         drag(["keyboard.a", "keyboard.f"], in: painting)
         check("Painting A to F", result.strokes.last?.ended == true && result.strokes.last?.keys == Set(["a", "s", "d", "f"].compactMap { KeyID("keyboard.\($0)") }) && result.strokes.count(where: \.ended) == 1)
         painting.close()
+        // An action that can't be saved yet has to say why.
+        for kind in KeyAction.Kind.allCases {
+            let empty = ActionDraft(kind: kind)
+            var sequence = ActionDraft(kind: .sequence)
+            sequence.steps = [ActionDraft(kind: .nothing), empty]
+            for draft in [empty, sequence] where (draft.built == nil) != (draft.missing != nil) || draft.missing?.contains("Something") == true { problems.append("\(kind): nothing says what is missing") }
+        }
         problems.forEach { print($0) }
         return problems.isEmpty
     }
@@ -122,6 +129,9 @@ enum ScreenRenderer {
         func editor(_ draft: MappingDraft, permissions: PermissionReading = ready, capturing: Bool = false) -> AnyView { AnyView(MappingEditor(model: sample(permissions: permissions), draft: draft)) }
         var choosing = MappingDraft()
         choosing.key = KeyID("razer.m3"); choosing.deviceID = "razer"; choosing.name = "M3"
+        var unfinished = choosing, unfinishedStep = choosing
+        unfinished.action.kind = .openApp; unfinished.onlyInApps = ["com.apple.Safari"]
+        unfinishedStep.action.kind = .sequence; unfinishedStep.action.steps = [ActionDraft(.openApp(app: "com.apple.Safari", hideIfActive: false)), ActionDraft(kind: .openURL)]
         let mappings = config.configurations[0].mappings
         let shared = ImportCandidate(configurations: [Configuration(id: "shared", name: "Editing", mappings: [
             Mapping(id: "m1", device: "shared", key: KeyID("razer.m1")!, name: "Export", action: .runCommand("~/bin/export-video --quality high")),
@@ -156,6 +166,7 @@ enum ScreenRenderer {
             ("07-keys-problems", window, main { $0.loadPreview(config, devices: devices, permissions: .init(inputMonitoring: .granted, control: .missing),
                 problem: ConfigError(path: "configurations[0].mappings[2].action.type", message: "“opnApp” is not one of: openApp, openFile, openURL")) }),
             ("08-add-key-listening", nil, editor(MappingDraft())), ("09-add-key-choose-action", nil, editor(choosing)),
+            ("09b-add-key-no-app", nil, editor(unfinished)), ("09c-add-key-unfinished-step", nil, editor(unfinishedStep)),
             ("10-edit-sequence", nil, editor(MappingDraft(mappings[3]))), ("11-edit-shortcut-needs-permission", nil, editor(MappingDraft(mappings[1]), permissions: .init(inputMonitoring: .granted))),
             ("12-edit-mouse-button", nil, editor(MappingDraft(mappings[5]))),
             ("13-configurations", window, main(.configurations)),

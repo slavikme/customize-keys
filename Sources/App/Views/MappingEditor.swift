@@ -160,7 +160,7 @@ struct MappingEditor: View {
             LabeledContent("Description") {
                 TextField("Description", text: $draft.summary, prompt: Text(action.map(model.summary) ?? "Written for you from the action")).textFieldStyle(.roundedBorder).labelsHidden()
             }
-            LabeledContent("Works in") { AppList(apps: $draft.onlyInApps) }
+            LabeledContent("Works while using") { AppList(apps: $draft.onlyInApps) }
             Divider()
             originalEffect
         }
@@ -208,6 +208,8 @@ struct MappingEditor: View {
     private var footer: some View {
         HStack {
             if let conflict { Label(conflict, systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+            // Says why Save is off.
+            else if draft.key != nil, let missing = draft.action.missing { Label(missing, systemImage: "arrow.up.circle").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             Spacer()
             Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
             Button("Save") { save() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).disabled(draft.key == nil || action == nil || conflict != nil)

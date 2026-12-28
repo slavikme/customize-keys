@@ -67,6 +67,27 @@ struct ActionDraft: Identifiable, Equatable {
         case .nothing: return .nothing
         }
     }
+
+    /// What is still needed, or nil when the action is finished.
+    var missing: String? {
+        guard built == nil else { return nil }
+        switch kind {
+        case nil: return "Choose what it should do."
+        case .openApp: return "Choose the app to open."
+        case .openFile: return "Choose the file or folder to open."
+        case .openURL: return url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Write the address to open." : "That address doesn't work. Try one like example.com."
+        case .pressKeys: return "Record or write the shortcut to press."
+        case .typeText: return "Write the text to type."
+        case .runCommand: return "Write the command to run."
+        case .runShortcut: return "Choose the shortcut to run."
+        case .runAppleScript: return "Write the script to run."
+        case .showMessage: return "Write the message to show."
+        case .sequence:
+            guard let index = steps.firstIndex(where: { $0.missing != nil }) else { return "Add at least one step." }
+            return "Step \(index + 1): \(steps[index].missing!)"
+        case .tapModifier, .click, .media, .system, .switchConfiguration, .wait, .nothing: return "Something is missing."
+        }
+    }
 }
 
 struct ActionGrid: View {
@@ -108,7 +129,9 @@ struct ActionFields: View {
         case .openApp:
             HStack {
                 if !draft.app.isEmpty { AppIcon(app: draft.app, size: 24); Text(AppModel.appName(draft.app)) }
-                Button(draft.app.isEmpty ? "Choose an app…" : "Change…") { isPickingApp = true }
+                Group {
+                    if draft.app.isEmpty { Button("Choose an app…") { isPickingApp = true }.buttonStyle(.borderedProminent) } else { Button("Change…") { isPickingApp = true } }
+                }
                     .popover(isPresented: $isPickingApp) {
                         AppPicker { url in
                             draft.app = Bundle(url: url)?.bundleIdentifier ?? url.path
