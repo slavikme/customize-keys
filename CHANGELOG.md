@@ -5,6 +5,12 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-28
+
+### Fixed
+
+- Choosing Button 6 for "Click the mouse" showed a line instead of its name.
+
 ## [1.1.1] - 2026-12-28
 
 ### Added
@@ -87,7 +93,8 @@ The first public release.
 - A welcome guide for permissions, and a warning if one is taken away.
 - M1 to M4 and AI on the Razer BlackWidow V4 Low-Profile HyperSpeed.
 
-[Unreleased]: https://github.com/slavikme/customize-keys/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/slavikme/customize-keys/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/slavikme/customize-keys/releases/tag/v1.1.2
 [1.1.1]: https://github.com/slavikme/customize-keys/releases/tag/v1.1.1
 [1.1.0]: https://github.com/slavikme/customize-keys/releases/tag/v1.1.0
 [1.0.1]: https://github.com/slavikme/customize-keys/releases/tag/v1.0.1
