@@ -734,11 +734,17 @@ struct StrangersFilesTests {
         #expect(ReviewItem.revealed("❤️") == "❤️")
     }
 
-    @Test func readsManyNamesQuickly() throws {
-        let text = "{" + (0..<50_000).map { "\"n\($0)\":0" }.joined(separator: ",") + "}"
-        let start = ContinuousClock.now
-        _ = try JSONValue.parse(text)
-        #expect(ContinuousClock.now - start < .seconds(3))
+    /// Eight times the names take about eight times as long, on any Mac. Comparing each name with all others took 48 times as long.
+    @Test func timeGrowsEvenlyWithNames() throws {
+        func time(_ count: Int) throws -> Double {
+            let text = "{" + (0..<count).map { "\"n\($0)\":0" }.joined(separator: ",") + "}"
+            // Of this thread only, so other tests don't count.
+            let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+            _ = try JSONValue.parse(text)
+            return Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start)
+        }
+        let few = try time(4_000), many = try time(32_000)
+        #expect(many / few < 24)
     }
 }
 
