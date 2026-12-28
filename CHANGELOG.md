@@ -20,7 +20,7 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
   several, and hold Esc to stop.
 - While listening, painting or erasing, the drawing is on a colored box with a label that says what happens. Each has its own color.
 - When Save is off while adding a key, the window says what is still missing.
-- Your own serial number on the drawing's label, if you type it. It stays on your Mac and is never exported.
+- Your own serial number on the drawing's label, and first among the keyboard's details, if you type it. It stays on your Mac and is never exported.
 - A [privacy policy](PRIVACY.md).
 - A picture of the BlackWidow from the front and the back, with its model, part and approval numbers. Turn it around, or click to zoom
   in on its label. Other devices can have one too: [Drawing a device](docs/DRAWING_DEVICES.md) says which photos to take.

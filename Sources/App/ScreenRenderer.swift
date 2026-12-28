@@ -140,8 +140,9 @@ enum ScreenRenderer {
             Mapping(id: "next", device: "shared", key: KeyID("razer.next")!, name: "Next Track", action: .media(.next)),
         ])], devices: [SavedDevice(id: "shared", name: "Studio keyboard", match: DeviceMatch(product: "Desk keyboard"))])
 
-        func info(back: Bool = false, zoomed: Bool = false, serial: String? = nil) -> AnyView {
+        func info(back: Bool = false, zoomed: Bool = false, serial: String? = nil, saved: String = "") -> AnyView {
             let model = sample()
+            model.setSerial(saved, for: devices[0])
             guard let entry = model.entry(for: devices[0]) else { return AnyView(Text("The BlackWidow's drawing is missing")) }
             return AnyView(DeviceInfoSheet(model: model, entry: entry, item: devices[0], showsBack: back, isZoomed: zoomed, draft: serial))
         }
@@ -177,6 +178,7 @@ enum ScreenRenderer {
             ("19-permission-helper", nil, AnyView(PermissionHelper(permission: .control) {})), ("20-toast", nil, AnyView(Toast(text: "Work", symbol: "square.stack.3d.up.fill"))),
             ("21-menu-bar-icon", nil, AnyView(HStack(spacing: 20) { ForEach([false, true], id: \.self) { Image(nsImage: AppDelegate.statusImage(hasIssue: $0)) } }.padding().background(Theme.page).scaleEffect(1))),
             ("22-device-front", nil, info()), ("22b-device-back", nil, info(back: true)), ("22c-device-back-zoomed", nil, info(back: true, zoomed: true)), ("22d-device-serial", nil, info(back: true, zoomed: true, serial: "AB1234C56789012")),
+            ("22e-device-serial-saved", nil, info(back: true, saved: "AB1234C56789012")),
             ("23-drawing-small", CGSize(width: 900, height: 600), drawing(["razer.m2"])),
             ("23b-drawing-wide", CGSize(width: 1500, height: 800), drawing(["razer.m2"], colors: sampleColors)),
             ("23c-drawing-lights-off", window, drawing([], on: false)), ("23d-drawing-dongle", window, drawing(["razer.rollerUp"], product: 0x02C9)),

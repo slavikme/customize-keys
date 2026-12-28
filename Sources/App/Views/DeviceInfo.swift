@@ -52,14 +52,9 @@ struct DeviceInfoSheet: View {
             .padding(24)
             Divider()
             HStack {
-                if entry.back(layout)?.serialBounds != nil { serialNumber }
                 Spacer()
-                if draft != nil {
-                    Button("Cancel") { draft = nil }.keyboardShortcut(.cancelAction).controlSize(.large)
-                    Button("Save", action: saveSerial).keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).controlSize(.large)
-                } else {
-                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).controlSize(.large)
-                }
+                // While typing, Return saves the serial number.
+                Button("Done") { dismiss() }.keyboardShortcut(draft == nil ? .defaultAction : nil).buttonStyle(.borderedProminent).controlSize(.large).disabled(draft != nil)
             }
             .padding(16)
         }
@@ -70,15 +65,36 @@ struct DeviceInfoSheet: View {
 
     // MARK: Serial number
 
-    @ViewBuilder private var serialNumber: some View {
-        if draft != nil {
-            TextField("Serial number", text: Binding(get: { draft ?? "" }, set: { draft = SerialNumber.cleaned($0) }))
-                .textFieldStyle(.roundedBorder).font(.body.monospaced()).frame(width: 230).focused($isTyping)
-            Text("Stays on this Mac. Leave empty for a made-up one.").font(.callout).foregroundStyle(.secondary)
-        } else {
-            Text(serial.isEmpty ? "The serial number on the drawing is made up." : "Your serial number is kept only on this Mac.").font(.callout).foregroundStyle(.secondary)
-            Button(serial.isEmpty ? "Use your own" : "Change", action: typeSerial).buttonStyle(.link).font(.callout)
+    private var serialNumber: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "barcode").font(.title2).foregroundStyle(serial.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.violet)).frame(width: 30)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Serial number").font(.callout).foregroundStyle(.secondary)
+                if draft != nil {
+                    TextField("Serial number", text: Binding(get: { draft ?? "" }, set: { draft = SerialNumber.cleaned($0) }), prompt: Text("As on the label"))
+                        .textFieldStyle(.roundedBorder).font(.title3.monospaced()).frame(width: 260).focused($isTyping)
+                } else if serial.isEmpty {
+                    Text("Not added yet").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                } else {
+                    HStack(spacing: 12) {
+                        Text(serial).font(.title2.monospaced().weight(.bold)).textSelection(.enabled)
+                        Button("Change", action: typeSerial)
+                    }
+                }
+            }
+            Spacer(minLength: 12)
+            Label(draft != nil ? "Stays only on this Mac. Leave it empty to remove it." : serial.isEmpty ? "The drawing shows a made-up one. Add yours to see it on the label. It stays only on this Mac."
+                  : "Kept only on this Mac.", systemImage: "lock.fill")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 330, alignment: .trailing)
+            if draft != nil {
+                Button("Cancel") { draft = nil }.keyboardShortcut(.cancelAction)
+                Button("Save", action: saveSerial).keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+            } else if serial.isEmpty {
+                Button("Add yours", action: typeSerial).buttonStyle(.borderedProminent)
+            }
         }
+        .frame(height: 50).padding(.horizontal, 14).padding(.vertical, 10)
+        .background(Theme.violet.opacity(serial.isEmpty && draft == nil ? 0.04 : 0.10))
     }
 
     /// Shows the label up close, so the number can be seen on it while typing.
@@ -113,15 +129,19 @@ struct DeviceInfoSheet: View {
     }
 
     private func facts(_ facts: [DeviceFile.Detail]) -> some View {
-        ScrollView {
-            HStack(alignment: .top, spacing: 28) {
-                column(facts.prefix((facts.count + 1) / 2))
-                column(facts.dropFirst((facts.count + 1) / 2))
+        VStack(spacing: 0) {
+            if entry.back(layout)?.serialBounds != nil { serialNumber; Divider() }
+            ScrollView {
+                HStack(alignment: .top, spacing: 28) {
+                    column(facts.prefix((facts.count + 1) / 2))
+                    column(facts.dropFirst((facts.count + 1) / 2))
+                }
+                .padding(14)
             }
-            .padding(14)
+            .frame(height: 200)
         }
-        .frame(height: 230)
-        .background(Theme.card, in: .rect(cornerRadius: 12))
+        .background(Theme.card)
+        .clipShape(.rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line))
     }
 
