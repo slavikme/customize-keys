@@ -82,6 +82,9 @@ final class HIDService {
     /// Fn was pressed or released on a device whose Fn functions the app has to do.
     var onFn: () -> Void = {}
 
+    /// While the user picks keys by pressing them, Fn with F11 or F12 doesn't change the brightness.
+    var isListening = false
+
     func isFnHeld(on device: String) -> Bool { vendors[device]?.isFnHeld ?? false }
 
     func refreshLighting() { for vendor in vendors.values { vendor.refreshLighting() } }
@@ -310,7 +313,7 @@ final class HIDService {
             // Seeing a media key arrive the normal way means the device has fallen back to normal mode.
             if device.vendorState == .active, page == KeyID.consumerPage, RazerProtocol.normalModeUsages.contains(usage), number != 0 { vendors[device.id]?.reassert() }
             let key = KeyID.usage(page: page, usage: usage)
-            if isFnHeld(on: device.id), let step = RazerProtocol.brightnessChange(for: key) {
+            if !isListening, isFnHeld(on: device.id), let step = RazerProtocol.brightnessChange(for: key) {
                 if number != 0 { vendors[device.id]?.changeBrightness(by: step) }
                 return
             }
@@ -330,7 +333,9 @@ final class HIDService {
                 switch event {
                 case .down(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .down)
                 case .up(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .up)
-                case .fn: onFn()
+                case .fn(let isDown):
+                    onFn()
+                    onKey(device, .vendor(module: RazerProtocol.moduleID, key: "fn"), isDown ? .down : .up)
                 }
             }
             return

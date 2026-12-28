@@ -67,6 +67,8 @@ The tests can't cover hardware or permissions. If you change those parts, check 
       unplugging the keyboard, and sleep.
 - [ ] For its drawing: every key can be clicked and moves when pressed, ⌘ picks several, painting by dragging works and ⌘Z undoes it, and
       nothing moves while a password field is active.
+- [ ] For Listen: pressed keys are picked and do nothing else, including media keys, F11, ⌘Tab and Caps Lock. Everything works again after Listen is
+      clicked, Esc is held, another app is clicked, the Mac is locked, and the app is force quit.
 - [ ] For the serial number: it shows on the label, is still there after a restart, and isn't in `~/.config/customize-keys`.
 
 ### Screens

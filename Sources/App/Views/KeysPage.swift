@@ -18,9 +18,12 @@ struct KeysPage: View {
             }
         }
         .sheet(item: $editing) { MappingEditor(model: model, draft: $0) }
+        // Its fields need the keys.
+        .onChange(of: editing != nil) { if editing != nil { model.stopListening() } }
+        .onDisappear { model.stopListening() }
         .onChange(of: model.selectedDeviceID) { old, new in
             // Not when the same device was only saved.
-            if !model.devices.contains(where: { $0.id == new && $0.connected != nil && "hw:\($0.connected!.id)" == old }) { model.selectedControls = []; model.isPainting = false }
+            if !model.devices.contains(where: { $0.id == new && $0.connected != nil && "hw:\($0.connected!.id)" == old }) { model.selectedControls = []; model.isPainting = false; model.stopListening() }
         }
     }
 
@@ -130,7 +133,7 @@ private struct DeviceDetail: View {
 
     private func toolbar(_ entry: DeviceLibrary.Entry) -> some View {
         HStack(spacing: 12) {
-            Picker("Show", selection: Bindable(model).showsList) { Text("Drawing").tag(false); Text("List").tag(true) }
+            Picker("Show", selection: Binding(get: { model.showsList }, set: { model.stopListening(); model.showsList = $0 })) { Text("Drawing").tag(false); Text("List").tag(true) }
                 .pickerStyle(.segmented).labelsHidden().fixedSize()
             if entry.file.layouts.count > 1 {
                 Picker("Key layout", selection: Binding(get: { entry.layout(item.saved?.layout)?.id ?? "" }, set: { model.setLayout($0, for: item) })) {
@@ -139,6 +142,14 @@ private struct DeviceDetail: View {
                 .fixedSize()
             }
             Spacer(minLength: 0)
+            if !model.showsList, item.connected != nil {
+                if model.isListening {
+                    Text(model.isSilencing ? "Hold Esc to stop" : "Keys still do their usual job, until you let the app control the Mac")
+                        .font(.callout).foregroundStyle(model.isSilencing ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange)).lineLimit(1)
+                }
+                Toggle(isOn: Binding(get: { model.isListening }, set: { $0 ? model.startListening() : model.stopListening() })) { Label("Listen", systemImage: "ear") }
+                    .toggleStyle(.button).help("Press keys on your keyboard to pick them here. Until you stop, they do nothing else")
+            }
             if !model.showsList, !edits.lightable.isEmpty {
                 if model.isPainting {
                     Text("Click or drag across keys").font(.callout).foregroundStyle(.secondary).lineLimit(1)
@@ -186,7 +197,7 @@ private struct DeviceDetail: View {
             customized: Set(drawing.controls.filter { $0.key.map(used.contains) == true }.map(\.id)),
             unavailable: Set(drawing.controls.filter { model.unavailable($0, on: item) != nil }.map(\.id)),
             held: { device.map { model.held.keys(on: $0) } ?? [] },
-            describe: describe, selection: Bindable(model).selectedControls,
+            isListening: model.isListening, describe: describe, selection: Bindable(model).selectedControls,
             open: { control in
                 if let key = control.key, model.reasonNotCustomizable(control, on: item) == nil { edit(MappingDraft(key: key, on: item)) }
             },

@@ -42,6 +42,7 @@ Separately, `KeyBlocker` stops the usual job of keys that ask for it.
 | Device files and drawings | `Devices`, `Core/DeviceLibrary.swift` |
 | The clickable drawing, painting | `App/Views/InteractiveDrawing.swift`, `App/Views/LightingCard.swift` |
 | The serial number on a label | `Core/SerialNumber.swift` |
+| Picking keys by pressing them | `Core/Listening.swift`, `App/Services/KeySilencer.swift` |
 | Razer | `Core/Vendor.swift`, `App/Services/RazerSupport.swift` |
 | Stopping a key's usual job | `App/Services/KeyBlocker.swift` |
 | Permissions | `Core/Permissions.swift`, `App/Services/PermissionService.swift` |
@@ -83,6 +84,8 @@ with `--probe-permissions` to get a current one.
   a guessed layout would light the wrong keys. A device file alone never makes the app send anything.
 - **Held keys stay in memory.** `HeldControls` knows them only while the window can be seen, and forgets them when the Mac locks or sleeps, or
   while a password field is active. The drawing has two layers, so a key press redraws only the keys that move.
+- **Listening uses an event tap, not blocked keys.** Blocking every key would leave the keyboard dead if the app crashed, even at the login screen.
+  macOS removes a tap when the app quits and turns it off when the app hangs. Only Caps Lock is blocked, because it changes before a tap sees it.
 - **The user's serial number isn't in the config.** It is in the app's preferences, because people share and publish the config folder. It never
   reaches an export, a backup or `status.json`, and `PrivacyTests` checks that.
 - **Blocked keys are written down** in `blocked-keys.json`, so a crash can't leave them dead.

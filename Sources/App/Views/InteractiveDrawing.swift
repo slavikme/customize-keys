@@ -7,6 +7,8 @@ struct InteractiveDrawing: View {
     /// By control id.
     let colors: [String: Lighting.RGB], customized: Set<String>, unavailable: Set<String>
     let held: () -> Set<KeyID>
+    /// Whether the app picks keys as they are pressed, so arrows and Return don't have their job here.
+    var isListening = false
     /// What a screen reader says after a control's name.
     let describe: (DeviceDrawing.Control) -> String
     @Binding var selection: Set<String>
@@ -72,6 +74,7 @@ struct InteractiveDrawing: View {
 
     private func pressed(_ press: KeyPress) -> KeyPress.Result {
         guard !press.modifiers.contains(.command), press.key != .tab else { return .ignored }
+        guard !isListening else { return .handled }
         let direction: DeviceDrawing.Direction? = switch press.key {
         case .leftArrow: .left
         case .rightArrow: .right

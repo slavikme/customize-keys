@@ -40,6 +40,52 @@ enum ScreenRenderer {
         try? image.representation(using: .png, properties: [:])?.write(to: url)
     }
 
+    /// Clicks and drags on a drawing with real events, in a window nobody sees. Prints what went wrong, and returns whether all went well.
+    static func tryDrawing() -> Bool {
+        final class Result { var selection: Set<String> = [], strokes: [(keys: Set<KeyID>, ended: Bool)] = [] }
+        let model = sample(), result = Result()
+        guard let drawing = model.entry(for: devices[0])?.drawing(nil) else { print("The drawing is missing"); return false }
+        let size = CGSize(width: 1000, height: 1000 * drawing.bounds.height / drawing.bounds.width), lightable = Set(drawing.controls.compactMap(\.key))
+        var problems: [String] = []
+        func check(_ name: String, _ isRight: Bool) { if !isRight { problems.append("\(name): \(result.selection.sorted()) \(result.strokes)") } }
+        func open(painting: Bool) -> NSWindow {
+            let view = InteractiveDrawing(drawing: drawing, colors: [:], customized: [], unavailable: [], held: { [] }, describe: { _ in "" },
+                                          selection: Binding(get: { result.selection }, set: { result.selection = $0 }), open: { _ in },
+                                          paint: painting ? { result.strokes.append(($0, $1)) } : nil, lightable: lightable)
+            let window = FrontWindow(contentRect: CGRect(origin: CGPoint(x: -9000, y: -9000), size: size), styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = NSHostingView(rootView: view)
+            window.orderBack(nil)
+            RunLoop.main.run(until: .now + 0.3)
+            return window
+        }
+        func drag(_ ids: [String], in window: NSWindow) {
+            let points = ids.map { id in
+                let place = drawing.controls.first { $0.id == id }!.bounds, scale = size.width / drawing.bounds.width
+                return CGPoint(x: (place.midX - drawing.bounds.minX) * scale, y: size.height - (place.midY - drawing.bounds.minY) * scale)
+            }
+            func send(_ type: NSEvent.EventType, _ point: CGPoint) {
+                window.sendEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                    context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!)
+                RunLoop.main.run(until: .now + 0.05)
+            }
+            send(.leftMouseDown, points[0])
+            points.dropFirst().forEach { send(.leftMouseDragged, $0) }
+            send(.leftMouseUp, points.last!)
+        }
+        let picking = open(painting: false)
+        drag(["keyboard.w"], in: picking); check("Clicking W", result.selection == ["keyboard.w"])
+        drag(["razer.m2"], in: picking); check("Clicking M2", result.selection == ["razer.m2"])
+        drag(["keyboard.w", "keyboard.e"], in: picking); check("Letting go on another key", result.selection == ["razer.m2"])
+        picking.close()
+        let painting = open(painting: true)
+        drag(["keyboard.a", "keyboard.f"], in: painting)
+        check("Painting A to F", result.strokes.last?.ended == true && result.strokes.last?.keys == Set(["a", "s", "d", "f"].compactMap { KeyID("keyboard.\($0)") }) && result.strokes.count(where: \.ended) == 1)
+        painting.close()
+        problems.forEach { print($0) }
+        return problems.isEmpty
+    }
+
     private static func screens() -> [(String, CGSize?, AnyView)] {
         let window = CGSize(width: 1020, height: 700)
         func main(_ page: Page = .keys, _ change: (AppModel) -> Void = { _ in }) -> AnyView {
@@ -53,7 +99,7 @@ enum ScreenRenderer {
                 model.loadPreview(config, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": status])
             }
         }
-        func drawing(_ selected: Set<String>, colors: [KeyID: Lighting.RGB] = [:], held: [String] = [], on: Bool = true, product: Int = 0x02CC, painting: Bool = false) -> AnyView {
+        func drawing(_ selected: Set<String>, colors: [KeyID: Lighting.RGB] = [:], held: [String] = [], on: Bool = true, product: Int = 0x02CC, painting: Bool = false, listening: Bool = false) -> AnyView {
             main { model in
                 var changed = config, items = devices, down = HeldControls()
                 changed.devices[0].lighting?.keys = colors; changed.devices[0].lighting?.on = on
@@ -65,7 +111,7 @@ enum ScreenRenderer {
                 }
                 for key in held { down.down(KeyID(key)!, on: "razer") }
                 let now = CurrentLighting(level: on ? 204 : 0, color: colors.isEmpty ? changed.devices[0].lighting?.color : nil, showsKeyColors: !colors.isEmpty)
-                model.loadPreview(changed, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": .known(now)], held: down)
+                model.loadPreview(changed, devices: items, permissions: .init(inputMonitoring: .granted, control: .granted), lightingNow: ["razer": .known(now)], held: down, listening: listening)
                 model.selectedControls = selected; model.isPainting = painting
             }
         }
@@ -124,6 +170,7 @@ enum ScreenRenderer {
             ("23b-drawing-wide", CGSize(width: 1500, height: 800), drawing(["razer.m2"], colors: sampleColors)),
             ("23c-drawing-lights-off", window, drawing([], on: false)), ("23d-drawing-dongle", window, drawing(["razer.rollerUp"], product: 0x02C9)),
             ("23e-drawing-fn", window, drawing(["razer.fn"])), ("23f-drawing-several", window, drawing(["keyboard.a", "keyboard.s", "keyboard.d"], colors: sampleColors)),
+            ("23h-drawing-listening", window, drawing([], listening: true)), ("23i-drawing-listened", window, drawing(["keyboard.w"], held: ["keyboard.w"], listening: true)),
             ("23g-drawing-paint", window, drawing([], colors: sampleColors, painting: true)),
         ]
     }

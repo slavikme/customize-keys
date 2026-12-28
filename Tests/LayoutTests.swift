@@ -672,3 +672,30 @@ struct SerialNumberTests {
         #expect(problem(#"<g data-key="keyboard.a"><path data-part="cap" data-serial="text" d="M0 0H5V5Z"/></g>"#)?.contains("data-serial") == true)
     }
 }
+
+struct ListeningTests {
+    private let drawing = try! DeviceDrawing(svg: Data("""
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 10"><g data-key="keyboard.a"><rect data-part="cap" width="9" height="9"/></g>
+    <g data-key="keyboard.b"><rect data-part="cap" x="10" width="9" height="9"/></g>
+    <g data-key="razer.m1" data-also="keyboard.f20"><rect data-part="cap" x="20" width="9" height="9"/></g></svg>
+    """.utf8))
+    private func key(_ text: String) -> KeyID { KeyID(text)! }
+
+    @Test func pressPicksOneKey() {
+        #expect(drawing.picked(["keyboard.a"], pressing: key("keyboard.b"), held: [key("keyboard.b")]) == ["keyboard.b"])
+        #expect(drawing.picked([], pressing: key("keyboard.f20"), held: []) == ["razer.m1"], "Another name for the same control")
+        #expect(drawing.picked(["keyboard.a"], pressing: key("keyboard.z"), held: [key("keyboard.z")]) == ["keyboard.a"], "Not on the drawing")
+    }
+
+    @Test func heldKeysPickSeveral() {
+        let both: Set<KeyID> = [key("keyboard.a"), key("keyboard.b")]
+        #expect(drawing.picked(["keyboard.a"], pressing: key("keyboard.b"), held: both) == ["keyboard.a", "keyboard.b"])
+        #expect(drawing.picked(["razer.m1"], pressing: key("keyboard.a"), held: [key("keyboard.a"), key("keyboard.z")]) == ["keyboard.a"], "A held key that isn't drawn doesn't count")
+    }
+
+    @Test func keysHeldBeforeListeningAreReleased() {
+        var keys = SilencedKeys(downBefore: [1, 56])
+        let swallowed = [keys.swallows(1, .down), keys.swallows(1, .up), keys.swallows(1, .up), keys.swallows(56, .modifier), keys.swallows(56, .modifier), keys.swallows(9, .up)]
+        #expect(swallowed == [true, false, true, false, true, true])
+    }
+}

@@ -15,6 +15,8 @@ To find the keys you customized, macOS has to let the app see every key you pres
 - Keys are never saved, logged or sent.
 - While the window is open, the drawing of your keyboard shows the keys you are holding down. That is in memory only. It stops when the
   window is closed or covered, when the Mac is locked, and while a password field is active.
+- With **Listen** on, the app keeps keys from the rest of your Mac while you pick keys by pressing them. They are treated the same way: used at once, and
+  forgotten. It stops when you switch to another app, lock the Mac, close the window or don't press anything for two minutes.
 - While the Mac is locked, only media keys work.
 
 ## Your serial number

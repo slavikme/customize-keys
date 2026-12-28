@@ -16,6 +16,8 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 - The Keys screen shows the BlackWidow as a drawing with its real lights. Click a key to see what it does, add an action or change its
   color. Hold ⌘ to pick several, or use Paint and drag across keys. ⌘Z undoes a stroke. Keys you hold down move on the drawing.
   A list of customized keys is still there.
+- Listen: press keys on the keyboard to pick them on the drawing. They do nothing else until you stop. Hold one and press others to pick
+  several, and hold Esc to stop.
 - Your own serial number on the drawing's label, if you type it. It stays on your Mac and is never exported.
 - A [privacy policy](PRIVACY.md).
 - A picture of the BlackWidow from the front and the back, with its model, part and approval numbers. Turn it around, or click to zoom

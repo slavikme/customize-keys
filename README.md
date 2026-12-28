@@ -135,7 +135,7 @@ Quit the app, then move it to the Trash. To remove your setup too, delete `~/.co
 Is a special key missing on your keyboard? [Ask for your device](https://github.com/slavikme/customize-keys/issues/new?template=device_support.yml)
 or [add it yourself](docs/ADDING_DEVICES.md).
 
-The app can also show your keyboard as an accurate drawing, front and back. Click a key to choose what it does, or paint its color. [Send good photos of it](docs/DRAWING_DEVICES.md), or let an
+The app can also show your keyboard as an accurate drawing, front and back. Click a key to choose what it does, or paint its color. You can also choose Listen and press the key on your keyboard. [Send good photos of it](docs/DRAWING_DEVICES.md), or let an
 AI tool draw it from them.
 
 ## Privacy

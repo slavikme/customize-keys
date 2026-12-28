@@ -63,11 +63,15 @@ final class AppModel {
     var selectedDeviceID: String?
     /// What is picked on the device's drawing, by control id.
     var selectedControls: Set<String> = []
-    var isPainting = false
+    var isPainting = false { didSet { if isPainting { stopListening() } } }
     /// Whether customized keys are listed instead of drawn.
     var showsList = false { didSet { if !isPreview { UserDefaults.standard.set(showsList, forKey: Self.showsListKey) } } }
     /// Set by the app delegate.
-    var isWindowVisible = false { didSet { if !isWindowVisible { held.forgetAll() } } }
+    var isWindowVisible = false { didSet { if !isWindowVisible { held.forgetAll(); stopListening() } } }
+    /// While on, pressing keys only picks them on the drawing.
+    private(set) var isListening = false
+    /// Whether keys really do nothing else meanwhile. False without permission to control the Mac.
+    private(set) var isSilencing = false
     var showsOnboarding = false
     var pendingImport: PendingImport?
 
@@ -86,6 +90,9 @@ final class AppModel {
     @ObservationIgnored private let hid = HIDService()
     @ObservationIgnored private let effects = SystemEffects()
     @ObservationIgnored private var blocker: KeyBlocker?
+    @ObservationIgnored private let silencer = KeySilencer()
+    @ObservationIgnored private var escapeHold: Task<Void, Never>?
+    @ObservationIgnored private var listenedLast = Date.distantPast
     @ObservationIgnored private let mouseBlocker = MouseButtonBlocker()
     @ObservationIgnored private lazy var runner = ActionRunner(effects: effects, session: { SystemEffects.sessionState() }) { CGPreflightPostEventAccess() }
     @ObservationIgnored private var gestures = GestureEngine<GestureKey, Mapping>()
@@ -154,7 +161,7 @@ final class AppModel {
                 MainActor.assumeIsolated { self?.hid.reassertVendors() }
             },
             workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.held.forgetAll() }
+                MainActor.assumeIsolated { self?.held.forgetAll(); self?.stopListening() }
             },
             // Keys can be blocked in some apps only.
             workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
@@ -183,6 +190,7 @@ final class AppModel {
         guard now != session else { return }
         session = now
         held.forgetAll()
+        stopListening()
         isCapturing = false
         gestureTimer?.invalidate()
         gestures = GestureEngine()
@@ -192,13 +200,16 @@ final class AppModel {
     func stop() {
         guard !isPreview else { return }
         hid.stop()
+        silencer.stop()
         blocker?.apply([])
     }
 
     private func poll() {
         tick += 1
         refreshSession()
-        if IsSecureEventInputEnabled() { held.forgetAll() }
+        // Forgotten, or the keyboard is gone.
+        if isListening, Date.now.timeIntervalSince(listenedLast) > 120 || devices.first(where: { $0.id == selectedDeviceID })?.connected == nil { stopListening() }
+        if IsSecureEventInputEnabled() { held.forgetAll(); stopListening() }
         refreshPermissions()
         // A separate check is only worth starting while the user is likely to be granting something.
         if showsOnboarding || isWaitingForGrant, tick % 2 == 0 { checkFreshPermissions() }
@@ -421,7 +432,9 @@ final class AppModel {
             let own = config.device(for: device.hardware).map { active.blockedKeys(device: $0.id, frontApp: front) } ?? []
             // With Fn, these change the brightness and shouldn't also reach macOS.
             let withFn = hid.isFnHeld(on: device.id) ? Set(RazerProtocol.brightnessKeys.keys) : []
-            return (device: device, keys: isActing ? own.union(withFn) : [])
+            // Caps Lock changes before an event tap sees it.
+            let whileListening: Set<KeyID> = isListening ? [KeyID("keyboard.capsLock")!] : []
+            return (device: device, keys: (isActing ? own.union(withFn) : []).union(whileListening))
         }
         blocker?.apply(blocked)
         mouseBlocker.setButtons(Set(blocked.flatMap(\.keys).compactMap(\.blockableMouseButton)))
@@ -429,7 +442,49 @@ final class AppModel {
 
     // MARK: Keys
 
-    func startCapture() { captured = nil; isCapturing = true }
+    // MARK: Listening
+
+    func startListening() {
+        guard !isListening, session == .active, !IsSecureEventInputEnabled() else { return }
+        isPainting = false
+        isListening = true
+        listenedLast = .now
+        hid.isListening = true
+        gestureTimer?.invalidate()
+        gestures = GestureEngine()
+        if permissions.control == .granted { silencer.start() }
+        isSilencing = silencer.isOn
+        updateBlocking()
+    }
+
+    /// Gives all keys back. Safe to call at any time.
+    func stopListening() {
+        guard isListening else { return }
+        silencer.stop()
+        isListening = false; isSilencing = false
+        hid.isListening = false
+        escapeHold?.cancel()
+        updateBlocking()
+    }
+
+    private func listened(_ key: KeyID, on device: ConnectedDevice, _ phase: KeyPhase) {
+        listenedLast = .now
+        if key == KeyID("keyboard.escape") {
+            escapeHold?.cancel()
+            // A way out for people who don't use a pointer.
+            if phase == .down {
+                escapeHold = Task {
+                    try? await Task.sleep(for: .seconds(1))
+                    if !Task.isCancelled { stopListening() }
+                }
+            }
+        }
+        guard phase != .up, let item = devices.first(where: { $0.id == selectedDeviceID }), item.connected?.id == device.id,
+              let drawing = entry(for: item)?.drawing(item.saved?.layout) else { return }
+        selectedControls = drawing.picked(selectedControls, pressing: key, held: held.keys(on: device.id))
+    }
+
+    func startCapture() { stopListening(); captured = nil; isCapturing = true }
     func stopCapture() { isCapturing = false }
 
     private func received(_ device: ConnectedDevice, _ key: KeyID, _ phase: KeyPhase) {
@@ -444,9 +499,10 @@ final class AppModel {
         let itemID = saved?.id ?? "hw:\(device.id)"
         if phase != .up, activity[itemID].map({ Date.now.timeIntervalSince($0) > 0.15 }) ?? true { activity[itemID] = .now }
 
+        if isListening { return listened(key, on: device, phase) }
         if isCapturing {
             // The left button is how the user reaches Cancel.
-            if phase != .up, key != .usage(page: KeyID.buttonPage, usage: 1) {
+            if phase != .up, key != .usage(page: KeyID.buttonPage, usage: 1), !key.isLightOnly {
                 isCapturing = false
                 captured = CapturedKey(deviceID: itemID, key: key)
             }
@@ -678,9 +734,9 @@ final class AppModel {
 extension AppModel {
     func loadPreview(_ config: Config, devices: [DeviceItem], permissions: PermissionReading, activity: [String: Date] = [:],
                      problem: ConfigError? = nil, lastTrigger: Trigger? = nil, captured: CapturedKey? = nil, capturing: Bool = false,
-                     lightingNow: [String: LightingStatus] = [:], held: HeldControls = .init()) {
+                     lightingNow: [String: LightingStatus] = [:], held: HeldControls = .init(), listening: Bool = false) {
         self.config = config; self.devices = devices; self.permissions = permissions; self.activity = activity
         self.problem = problem; self.lastTrigger = lastTrigger
-        self.captured = captured; self.lightingNow = lightingNow; self.held = held; isCapturing = capturing; loginStatus = .enabled
+        self.captured = captured; self.lightingNow = lightingNow; self.held = held; isListening = listening; isSilencing = listening; isCapturing = capturing; loginStatus = .enabled
     }
 }

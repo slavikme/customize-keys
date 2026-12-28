@@ -67,6 +67,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     func windowDidBecomeKey(_ notification: Notification) { model.refreshLighting() }
 
+    func applicationDidResignActive(_ notification: Notification) { model.stopListening() }
+
     func windowDidChangeOcclusionState(_ notification: Notification) { model.isWindowVisible = window?.occlusionState.contains(.visible) == true }
 
     func windowWillClose(_ notification: Notification) { model.isWindowVisible = false; NSApp.setActivationPolicy(.accessory) }

@@ -24,8 +24,8 @@ struct PrivacyTests {
     @Test func writesNothingToALog() throws {
         for (name, text) in try sources() {
             for word in ["NSLog(", "os_log(", "Logger(", "debugPrint(", "import OSLog"] { #expect(!text.contains(word), "\(name) uses \(word)") }
-            // The permission check answers the copy of the app that started it.
-            if name != "PermissionService.swift" { #expect(!text.contains(" print("), "\(name) prints") }
+            // The permission check answers the copy of the app that started it. The renderer is only in debug builds.
+            if !["PermissionService.swift", "ScreenRenderer.swift"].contains(name) { #expect(!text.contains(" print("), "\(name) prints") }
         }
     }
 

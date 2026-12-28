@@ -14,14 +14,17 @@ draw() { "$app/Contents/MacOS/$(basename "$app" .app)" --render-screens "$PWD/bu
 yes "" | Scripts/measure-key-lights.sh --dry-run > build/measure.log 2>&1 & measure=$!
 (for device in Devices/*/; do Scripts/render-device.sh "$device" || exit 1; done) > build/devices.log 2>&1 & devices=$!
 draw light & light=$!
+"$app/Contents/MacOS/$(basename "$app" .app)" --try-drawing > build/clicks.log 2>&1 & clicks=$!
 draw dark & dark=$!
 wait $light; drawn=$?
 wait $dark || drawn=$?
+wait $clicks; clicked=$?
 wait $tests; passed=$?
 wait $measure; measured=$?
 wait $devices; pictured=$?
 [ $pictured = 0 ] || tail -5 build/devices.log
+[ $clicked = 0 ] || tail -5 build/clicks.log
 [ $measured = 0 ] || tail -5 build/measure.log
 grep -E "✘|Test run with" build/test.log
-echo "tests: $passed, screens: $drawn, measuring: $measured, devices: $pictured"
-[ $passed = 0 ] && [ $drawn = 0 ] && [ $measured = 0 ] && [ $pictured = 0 ]
+echo "tests: $passed, screens: $drawn, clicks: $clicked, measuring: $measured, devices: $pictured"
+[ $passed = 0 ] && [ $drawn = 0 ] && [ $clicked = 0 ] && [ $measured = 0 ] && [ $pictured = 0 ]

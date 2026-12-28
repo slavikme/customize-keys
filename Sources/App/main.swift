@@ -12,6 +12,9 @@ if let index = CommandLine.arguments.firstIndex(of: "--render-screens"), Command
     exit(0)
 }
 #endif
+#if DEBUG
+if CommandLine.arguments.contains("--try-drawing") { exit(ScreenRenderer.tryDrawing() ? 0 : 1) }
+#endif
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()
