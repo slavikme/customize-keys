@@ -104,7 +104,10 @@ it changes, and wins over a shipped device with the same `id`.
   strokes, opacity, and `translate`, `rotate`, `scale` and `matrix`.
 - Refused, with a clear message: scripts, styles, images, links, `use`, `foreignObject`, event attributes, doctypes and
   entities, anything unknown, files over 1 MB or with more than 5,000 shapes.
-- No maker's logo or artwork on the body. Symbols on keys, such as Windows and Bluetooth, are redrawn as simple shapes.
+- The BlackWidow's drawing includes the maker's marks on its body, because its owner asked for an exact picture of the
+  keyboard. They only show what is printed on the device. All marks and symbols are redrawn, never copied from the maker's files.
+- Lines are drawn as SVG does by default: flat ends and pointed corners. Letters on keys are outlines, so they don't depend on
+  the fonts a Mac has.
 - Keys with a light but a fixed job, such as `razer.fn`, have a `data-key`. They can be colored but not customized.
 
 The reader lives in `Sources/Core`, uses Foundation's `XMLParser` with external entities off, and returns plain shapes, so

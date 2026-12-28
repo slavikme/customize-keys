@@ -22,7 +22,7 @@
 - Never log, save or send key presses. Held keys live in memory only.
 - A device file never unlocks commands: lighting only for models in `RazerProtocol.models`.
 - Old config files must keep working. Config changes also update `Schema/config.schema.json`, `Schema/AI-GUIDE.md` and `docs/CONFIG.md`.
-- No brand logos or maker artwork in layouts.
+- Redraw marks and symbols that are printed on a device; never copy the maker's files.
 - Interface text: short sentences, everyday words. Check light and dark.
 - Commits use the repository's configured author and end with the attribution line the session specifies. Nothing is pushed, installed or released without the owner's yes.
 - Full check: `Scripts/check.sh`. Expected last line: `tests: 0, screens: 0, measuring: 0`.
