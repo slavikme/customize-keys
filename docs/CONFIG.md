@@ -99,9 +99,9 @@ Mac wakes. If you change the brightness on the keyboard itself, the app saves th
 and imports ignore it.
 
 `keys` works only for models whose key positions have been measured. `status.json` lists the keys that can have a
-color as `lightableKeys`, and the app ignores any others. No model has been measured yet. The keyboard saves the color
-for all keys, but probably not those for single keys, so they may last only until it is unplugged or sleeps without
-the app running.
+color as `lightableKeys`, and the app ignores any others. So far only the BlackWidow V4 Low-Profile HyperSpeed has been
+measured. The keyboard saves the color for all keys, but probably not those for single keys, so they may last only
+until it is unplugged or sleeps without the app running.
 
 ## Mapping fields
 
@@ -127,7 +127,7 @@ the app running.
 | `button.` | `1` left, `2` right, `3` middle, `4` and up for extra buttons, and controller buttons |
 | `wheel.` | `up`, `down`, `left`, `right` |
 | `hat.` | `0` (up) clockwise to `7`, for a D-pad |
-| `razer.` | `m1` to `m4`, `ai`, `previous`, `playPause`, `next`, `rollerUp`, `rollerDown`, `rollerPress` |
+| `razer.` | `m1` to `m4`, `ai`, `copilot`, `previous`, `playPause`, `next`, `rollerUp`, `rollerDown`, `rollerPress` |
 | `usage:` | `usage:0x0C/0x00CD`: any HID control, by usage page and usage |
 | `report:` | `report:04:2000`: a raw report from a device with its own protocol |
 

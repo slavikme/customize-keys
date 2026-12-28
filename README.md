@@ -130,7 +130,7 @@ Quit the app, then move it to the Trash. To remove your setup too, delete `~/.co
 | Keyboards, keypads, media keys | Any key macOS can see |
 | Mice | Extra buttons and the wheel. Left, right and wheel always keep their usual job |
 | Game controllers, pedals, knobs | Buttons, D-pads, analog triggers and dials |
-| Razer BlackWidow V4 Low-Profile HyperSpeed | Also M1 to M4, AI, the roller and lighting, by cable or dongle but not Bluetooth. Turning the roller needs the cable |
+| Razer BlackWidow V4 Low-Profile HyperSpeed | Also M1 to M4, AI, Copilot, the roller and lighting, by cable or dongle but not Bluetooth. Turning the roller needs the cable |
 
 Is a special key missing on your keyboard? [Ask for your device](https://github.com/slavikme/customize-keys/issues/new?template=device_support.yml)
 or [add it yourself](docs/ADDING_DEVICES.md).

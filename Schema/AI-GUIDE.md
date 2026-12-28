@@ -45,7 +45,7 @@ Only write `config.json`. The app owns `status.json`, `config.schema.json`, this
   Leave it out unless the user asks.
 - One key can have several mappings if they differ in `gesture` or `onlyInApps`.
 - Keys: `keyboard.a`, `keyboard.f13`, `keyboard.leftOption`, `keyboard.keypad5`, `media.playPause`,
-  `button.4`, `wheel.up`, `hat.0`, `razer.m1` to `razer.m4`, `razer.ai`, `razer.rollerUp`,
+  `button.4`, `wheel.up`, `hat.0`, `razer.m1` to `razer.m4`, `razer.ai`, `razer.copilot`, `razer.rollerUp`,
   `razer.rollerDown`, `razer.rollerPress`. Any other HID control is
   `usage:0x0C/0x00CD` (usage page, then usage).
 - Lighting belongs to a device, not a configuration: `"lighting": { "on": true, "color": "#FF8800", "brightness": 80 }`

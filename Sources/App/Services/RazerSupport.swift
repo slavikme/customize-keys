@@ -14,6 +14,7 @@ final class RazerSupport {
     private let model: RazerProtocol.Model
     private let link: Link
     private var decoder = RazerProtocol.Decoder()
+    private(set) var isFnHeld = false
     private var wanted = false
     private var lastReassert = Date.distantPast
     private var lighting: Lighting?
@@ -82,11 +83,22 @@ final class RazerSupport {
         self.model = model; link = Link(device); self.onChange = onChange; self.onLighting = onLighting; self.onBrightness = onBrightness
     }
 
-    func decode(_ report: [UInt8]) -> [RazerProtocol.Decoder.Event] { state == .active ? decoder.decode(report) : [] }
+    func decode(_ report: [UInt8]) -> [RazerProtocol.Decoder.Event] {
+        guard state == .active else { return [] }
+        let events = decoder.decode(report)
+        for case .fn(let isDown) in events { isFnHeld = isDown }
+        return events
+    }
+
+    private func forgetHeldKeys() {
+        decoder = RazerProtocol.Decoder()
+        isFnHeld = false
+    }
 
     func setActive(_ active: Bool) {
         guard active != wanted else { return }
         wanted = active
+        forgetHeldKeys()
         if active { activate(attempt: 1, delay: 0.5) } else {
             state = .off
             let link = link, packet = RazerProtocol.deviceModePacket(driver: false, transactionID: model.transactionID)
@@ -97,6 +109,7 @@ final class RazerSupport {
     /// The keyboard needs a moment after connecting, and sometimes misses the first command.
     private func activate(attempt: Int, delay: TimeInterval) {
         state = .starting
+        forgetHeldKeys()
         let link = link, packet = RazerProtocol.deviceModePacket(driver: true, transactionID: model.transactionID)
         link.queue.asyncAfter(deadline: .now() + delay) {
             let worked = link.send(packet)
@@ -159,6 +172,18 @@ final class RazerSupport {
         }
     }
 
+    /// Does what the keyboard's own brightness keys do in normal mode.
+    func changeBrightness(by step: Int) {
+        guard case .known(let now) = lightingStatus, !isSyncing else { return }
+        let level = Lighting.level(now.level, changedBy: step), link = link
+        guard level != now.level else { return }
+        ignoresBrightnessUntil = .now + 1
+        lightingStatus = .known(CurrentLighting(level: level, color: now.color, showsKeyColors: now.showsKeyColors))
+        let packet = RazerProtocol.brightnessPacket(level: level, transactionID: model.transactionID)
+        link.queue.async { _ = link.send(packet) }
+        onBrightness(level)
+    }
+
     /// Follows the keyboard's own brightness controls.
     func readBrightness(_ report: [UInt8]) {
         guard let level = RazerProtocol.reportedBrightness(report), Date.now > ignoresBrightnessUntil else { return }
@@ -166,7 +191,7 @@ final class RazerSupport {
         onBrightness(level)
     }
 
-    func disconnected() { wanted = false; state = .off; lighting = nil; lightingJob?.cancel(); lightingGeneration += 1 }
+    func disconnected() { wanted = false; state = .off; forgetHeldKeys(); lighting = nil; lightingJob?.cancel(); lightingGeneration += 1 }
 
     func deactivateAndWait() {
         guard wanted else { return }

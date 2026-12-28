@@ -134,16 +134,10 @@ private struct DeviceDetail: View {
         }
     }
 
-    private var turnsRoller: Bool {
-        guard let hardware = item.connected?.hardware, let product = hardware.productID,
-              let model = RazerProtocol.model(vendorID: hardware.vendorID, productID: product) else { return false }
-        return model.rollerProductIDs.contains(product)
-    }
-
     @ViewBuilder private var vendorNote: some View {
         switch item.connected?.vendorState {
-        case .active: note("checkmark.seal.fill", .green, turnsRoller ? "Special keys are unlocked, including M1 to M4, AI and the roller."
-                : "Special keys are unlocked, including M1 to M4 and AI. Use the cable to customize turning the roller.")
+        case .active: note("checkmark.seal.fill", .green, item.connected?.turnsRoller == true ? "Special keys are unlocked, including M1 to M4, AI, Copilot and the roller."
+                : "Special keys are unlocked, including M1 to M4, AI and Copilot. Use the cable to customize turning the roller.")
             if item.connected?.rollerScrolls == true {
                 note("exclamationmark.triangle.fill", .orange, "macOS didn't let the app take over the roller, so turning it also scrolls. Quit any other keyboard software, then pause and resume \(AppInfo.name).")
             }

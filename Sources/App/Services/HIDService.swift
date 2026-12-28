@@ -16,6 +16,12 @@ struct ConnectedDevice: Identifiable, Equatable {
     var rollerScrolls = false
 
     var detectedName: String { hardware.product ?? kind.label }
+
+    /// Turning the roller reaches the app only through some connections, such as the cable.
+    var turnsRoller: Bool {
+        guard let product = hardware.productID, let model = RazerProtocol.model(vendorID: hardware.vendorID, productID: product) else { return false }
+        return model.rollerProductIDs.contains(product)
+    }
 }
 
 /// Whether a vendor module has unlocked a device's special keys.
@@ -69,6 +75,11 @@ final class HIDService {
     var lighting: (HardwareID) -> Lighting? = { _ in nil }
 
     func updateLighting() { for device in devices { vendors[device.id]?.setLighting(lighting(device.hardware)) } }
+
+    /// Fn was pressed or released on a device whose Fn functions the app has to do.
+    var onFn: () -> Void = {}
+
+    func isFnHeld(on device: String) -> Bool { vendors[device]?.isFnHeld ?? false }
 
     func refreshLighting() { for vendor in vendors.values { vendor.refreshLighting() } }
 
@@ -296,6 +307,10 @@ final class HIDService {
             // Seeing a media key arrive the normal way means the device has fallen back to normal mode.
             if device.vendorState == .active, page == KeyID.consumerPage, RazerProtocol.normalModeUsages.contains(usage), number != 0 { vendors[device.id]?.reassert() }
             let key = KeyID.usage(page: page, usage: usage)
+            if isFnHeld(on: device.id), let step = RazerProtocol.brightnessChange(for: key) {
+                if number != 0 { vendors[device.id]?.changeBrightness(by: step) }
+                return
+            }
             if IOHIDElementIsRelative(element) {
                 if number != 0 { onKey(device, key, .tick) }
             } else {
@@ -312,6 +327,7 @@ final class HIDService {
                 switch event {
                 case .down(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .down)
                 case .up(let key): onKey(device, .vendor(module: RazerProtocol.moduleID, key: key.id), .up)
+                case .fn: onFn()
                 }
             }
             return
