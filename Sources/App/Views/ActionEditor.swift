@@ -163,10 +163,17 @@ struct ActionFields: View {
             if !isStep { hint("The text is stored in your config file as you typed it, so don't use this for passwords.") }
         case .click:
             HStack {
-                Picker("Button", selection: $draft.button) { ForEach(MouseButton.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) } }
+                Picker("Button", selection: $draft.button) {
+                    ForEach(MouseButton.allCases, id: \.self) { button in
+                        // The buttons most mice have are on their own at the top.
+                        if button.number == 5 { Divider() }
+                        Text(button.label).tag(button)
+                    }
+                }
                 Picker("Count", selection: $draft.count) { Text("Click").tag(1); Text("Double-click").tag(2) }.labelsHidden()
             }
             .fixedSize()
+            if !isStep, draft.button.number > 2 { hint("What this button does depends on the app you're in. Some apps ignore it.") }
         case .media: Picker("Do", selection: $draft.media) { ForEach(MediaCommand.allCases, id: \.self) { Text($0.label).tag($0) } }.fixedSize()
         case .system: Picker("Do", selection: $draft.system) { ForEach(SystemCommand.allCases, id: \.self) { Text($0.label).tag($0) } }.fixedSize()
         case .runCommand:

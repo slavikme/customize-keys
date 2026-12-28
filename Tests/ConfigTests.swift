@@ -82,11 +82,21 @@ struct ConfigReadingTests {
         #expect(try Config.readImport(config.text()).devices[0].lighting == nil)
     }
 
+    @Test func namesEveryMouseButton() {
+        #expect(MouseButton.allCases.map(\.number) == Array(0..<32))
+        #expect(MouseButton.allCases.allSatisfy { MouseButton(rawValue: $0.rawValue) == $0 })
+        #expect(["left", "right", "middle", "back", "forward", "button6", "button32"].map { MouseButton(rawValue: $0)?.number } == [0, 1, 2, 3, 4, 5, 31])
+        #expect(["", "button0", "button4", "button33"].allSatisfy { MouseButton(rawValue: $0) == nil })
+        #expect(KeyAction.click(.left, count: 1).summary() == "Click the left button")
+        #expect(KeyAction.click(.back, count: 2).summary() == "Double-click the back button")
+        #expect(KeyAction.click(.allCases[31], count: 1).summary() == "Click button 32")
+    }
+
     @Test func everyActionRoundTrips() throws {
         let actions: [KeyAction] = [
             .openApp(app: "com.apple.Safari", hideIfActive: true), .openFile(path: "~/a \"b\"\\c.txt"), .openURL("https://example.com/ü"),
             .pressKeys(KeyCombo("ctrl+option+f13")!), .tapModifier(.rightOption, times: 2), .typeText("héllo\n\t🎹"),
-            .click(.middle, count: 2), .media(.brightnessUp), .system(.lockScreen), .runCommand("a && b | c"), .runShortcut("X"),
+            .click(.middle, count: 2), .click(.back, count: 1), .click(.allCases[31], count: 1), .media(.brightnessUp), .system(.lockScreen), .runCommand("a && b | c"), .runShortcut("X"),
             .runAppleScript("beep"), .switchConfiguration("next"), .showMessage("hi"), .wait(seconds: 0.25), .nothing,
         ]
         #expect(Set(actions.map(\.kind)).union([.sequence]) == Set(KeyAction.Kind.allCases))
@@ -146,7 +156,7 @@ struct ConfigReadingTests {
         let text = try String(contentsOf: root.appending(path: "Schema/config.schema.json"), encoding: .utf8)
         _ = try JSONValue.parse(text)
         let words = KeyAction.Kind.allCases.map(\.rawValue) + MediaCommand.allCases.map(\.rawValue) + SystemCommand.allCases.map(\.rawValue)
-            + ModifierKey.allCases.map(\.rawValue) + Gesture.allCases.map(\.rawValue) + ["layout"]
+            + ModifierKey.allCases.map(\.rawValue) + Gesture.allCases.map(\.rawValue) + MouseButton.allCases.map(\.rawValue) + ["layout"]
         for word in words { #expect(text.contains("\"\(word)\""), "schema is missing \(word)") }
     }
 }
