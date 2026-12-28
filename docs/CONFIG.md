@@ -170,7 +170,7 @@ The easiest way to find a key's name is to add it in the app, then look in the f
 | `pressKeys` * | `keys`, such as `cmd+shift+4` |
 | `tapModifier` * | `modifier`, `times` (default 2) |
 | `typeText` * | `text` |
-| `click` * | `button`, `count` |
+| `click` * | `button`: `left`, `right`, `middle`, `back`, `forward`, or `button6` to `button32`; `count` 1 or 2 |
 | `media` | `command`: `playPause`, `next`, `previous`, `volumeUp`, `volumeDown`, `mute`, `brightnessUp` *, `brightnessDown` * |
 | `system` | `command`: `lockScreen`, `sleepDisplay`, `sleepMac`, `screenSaver`, `missionControl`, `showDesktop`, `screenshot`, `toggleDarkMode` |
 | `runCommand` | `command`, run by zsh |

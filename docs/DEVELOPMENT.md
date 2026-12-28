@@ -114,8 +114,9 @@ For maintainers:
 4. Merge to `main` and wait for CI to pass.
 5. Build the disk image, signed and notarized, then open it and check the window:
    ```sh
-   SIGN_IDENTITY="Developer ID Application" NOTARY_PROFILE=notary Scripts/dmg.sh
+   SIGN_IDENTITY=<hash of your Developer ID Application> NOTARY_PROFILE=notary Scripts/dmg.sh
    ```
+   `security find-identity -v -p codesigning` lists the hash. The certificate's name doesn't work, because Xcode then also asks for a team.
 6. Push a tag, then make the release with that version's notes from `CHANGELOG.md`:
    ```sh
    git tag v1.2.3 && git push origin v1.2.3

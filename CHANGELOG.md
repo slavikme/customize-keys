@@ -5,6 +5,12 @@ Versions follow [Semantic Versioning](https://semver.org), and this file follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-28
+
+### Added
+
+- "Click the mouse" can click all 32 buttons macOS knows, not only left, right and middle. Back and Forward have their own names.
+
 ## [1.1.0] - 2026-12-28
 
 See your keyboard in the app, click its keys, and choose its lights. The drawing, lighting and roller are for the Razer BlackWidow V4
@@ -81,7 +87,8 @@ The first public release.
 - A welcome guide for permissions, and a warning if one is taken away.
 - M1 to M4 and AI on the Razer BlackWidow V4 Low-Profile HyperSpeed.
 
-[Unreleased]: https://github.com/slavikme/customize-keys/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/slavikme/customize-keys/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/slavikme/customize-keys/releases/tag/v1.1.1
 [1.1.0]: https://github.com/slavikme/customize-keys/releases/tag/v1.1.0
 [1.0.1]: https://github.com/slavikme/customize-keys/releases/tag/v1.0.1
 [1.0.0]: https://github.com/slavikme/customize-keys/releases/tag/v1.0.0

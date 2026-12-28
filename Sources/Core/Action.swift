@@ -34,8 +34,34 @@ public enum SystemCommand: String, CaseIterable, Sendable {
     }
 }
 
-public enum MouseButton: String, CaseIterable, Sendable {
-    case left, right, middle
+/// One of the 32 mouse buttons macOS knows.
+public struct MouseButton: RawRepresentable, CaseIterable, Hashable, Sendable {
+    /// The number in macOS's events, which start at 0. A mouse's own button 4 is number 3.
+    public let number: Int
+
+    private static let names = ["left", "right", "middle", "back", "forward"]
+    public static let allCases = (0..<32).map(MouseButton.init(number:))
+    public static let left = MouseButton(number: 0), right = MouseButton(number: 1), middle = MouseButton(number: 2)
+    public static let back = MouseButton(number: 3), forward = MouseButton(number: 4)
+
+    private init(number: Int) { self.number = number }
+
+    public init?(rawValue: String) {
+        guard let match = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+        self = match
+    }
+
+    /// As written in the config: a name, or `button6` and up.
+    public var rawValue: String { number < Self.names.count ? Self.names[number] : "button\(number + 1)" }
+
+    public var label: String {
+        switch self {
+        case .back, .forward: "\(rawValue.capitalized) (button \(number + 1))"
+        default: number < Self.names.count ? rawValue.capitalized : "Button \(number + 1)"
+        }
+    }
+
+    fileprivate var phrase: String { number < Self.names.count ? "the \(rawValue) button" : "button \(number + 1)" }
 }
 
 /// Everything a key can do.
@@ -144,7 +170,7 @@ extension KeyAction {
         case .pressKeys(let combo): "Press \(combo.symbols)"
         case .tapModifier(let key, let times): "\(times == 1 ? "Tap" : times == 2 ? "Double-tap" : "Tap \(times) times:") \(key.label)"
         case .typeText(let text): "Type “\(Self.short(text))”"
-        case .click(let button, let count): count == 2 ? "Double-click the \(button.rawValue) button" : "Click the \(button.rawValue) button"
+        case .click(let button, let count): "\(count == 2 ? "Double-click" : "Click") \(button.phrase)"
         case .media(let command): command.label
         case .system(let command): command.label
         case .runCommand(let command): "Run \(Self.short(command))"

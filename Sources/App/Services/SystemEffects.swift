@@ -111,11 +111,12 @@ final class SystemEffects: ActionEffects {
     }
 
     func click(_ button: MouseButton, count: Int) async throws {
-        let (down, up, number): (CGEventType, CGEventType, CGMouseButton) = switch button {
-        case .left: (.leftMouseDown, .leftMouseUp, .left)
-        case .right: (.rightMouseDown, .rightMouseUp, .right)
-        case .middle: (.otherMouseDown, .otherMouseUp, .center)
+        let (down, up): (CGEventType, CGEventType) = switch button {
+        case .left: (.leftMouseDown, .leftMouseUp)
+        case .right: (.rightMouseDown, .rightMouseUp)
+        default: (.otherMouseDown, .otherMouseUp)
         }
+        guard let number = CGMouseButton(rawValue: UInt32(button.number)) else { throw ActionFailure("macOS doesn't have this mouse button") }
         let position = CGEvent(source: nil)?.location ?? .zero
         for click in 1...count {
             for type in [down, up] {
