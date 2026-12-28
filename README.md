@@ -36,6 +36,34 @@ straight away. It's free, open source, and never sends or saves what you type.
 
 ## What it does
 
+### See your keyboard, and click its keys
+
+The app can draw your keyboard as it really looks. Click a key to choose what it does. Or choose Listen and press the
+key itself: until you stop, keys only get picked and do nothing else.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drawing-listened-dark.png">
+  <img src="docs/screenshots/drawing-listened-light.png" alt="Listen is on, and W was picked on the drawing by pressing it">
+</picture>
+
+### Paint your lights
+
+Pick a color and drag across keys. You can also set the brightness and one color for all keys, or turn the lights off.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drawing-paint-dark.png">
+  <img src="docs/screenshots/drawing-paint-light.png" alt="Painting single keys on the drawing by dragging across them">
+</picture>
+
+### Turn it around
+
+See the back, and zoom in to read the label. Its details are listed next to it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/device-back-dark.png">
+  <img src="docs/screenshots/device-back-light.png" alt="The back of the keyboard with its label, and the label's details as text">
+</picture>
+
 ### Pick a key, then pick an action
 
 Open an app, file or website. Press a shortcut, type text or click. Control media and volume. Lock or
@@ -135,8 +163,8 @@ Quit the app, then move it to the Trash. To remove your setup too, delete `~/.co
 Is a special key missing on your keyboard? [Ask for your device](https://github.com/slavikme/customize-keys/issues/new?template=device_support.yml)
 or [add it yourself](docs/ADDING_DEVICES.md).
 
-The app can also show your keyboard as an accurate drawing, front and back. Click a key to choose what it does, or paint its color. You can also choose Listen and press the key on your keyboard. [Send good photos of it](docs/DRAWING_DEVICES.md), or let an
-AI tool draw it from them.
+The drawing and the lighting are for the BlackWidow so far. To get a drawing of your own device,
+[send good photos of it](docs/DRAWING_DEVICES.md), or let an AI tool draw it from them.
 
 ## Privacy
 

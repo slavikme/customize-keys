@@ -185,7 +185,7 @@ enum ScreenRenderer {
             model.setSerial(saved, for: devices[0])
             guard let entry = shape.map(madeUp) ?? model.entry(for: devices[0]) else { return AnyView(Text("The drawing is missing")) }
             return AnyView(HStack(spacing: 0) {
-                Color.primary.opacity(0.035).frame(width: 196)
+                Sidebar(model: model)
                 Divider()
                 DeviceInfoPage(model: model, entry: entry, item: devices[0], showsBack: back, isZoomed: zoomed, draft: serial).padding(.horizontal, 24).padding(.top, 28)
             }
