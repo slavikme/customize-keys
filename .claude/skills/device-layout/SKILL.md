@@ -11,19 +11,22 @@ The owner compares it with the real thing, so "roughly right" gets sent back. Me
 Read first: `docs/DRAWING_DEVICES.md` (what people were asked for), "Device drawings" in `docs/CONFIG.md` (the format), and
 `Devices/razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527` (a complete example).
 
-## Privacy, before anything else
+## Always fake the serial number
 
-- **If a serial number, square code or barcode is readable in a photo, stop using that photo.** Tell the owner, and ask for a copy with a
-  solid shape over it. Point to "Cover the serial number first" in the guide. If they decide to go on, never repeat the number.
-- Never write the real serial number anywhere: not in the SVG, `device.json`, a comment, a commit, or a file name.
-  Draw a made-up one of the same length, such as `XX0000X00000000`. Draw a new square code that holds that same made-up text. Never trace
-  the real code, because it can be read back.
-- Keep photos, crops and comparison pictures outside the repository or in `build/`. Never commit them.
+People send photos with their real serial number in view. That is fine: don't ask them to cover it. Keeping it out of the result is your job.
+
+- **Draw a made-up serial number** in the same place, style and length, with letters as `X` and digits as `0`, such as `XX0000X00000000`.
+- **Draw a new square code or barcode** that holds that same made-up text. Never trace the real one, because it can be read back.
+- Never write the real number anywhere: not in the SVG, `device.json`, a script, a comment, a commit, a file name or your replies.
+- Keep photos, crops and comparison pictures outside the repository or in `build/`, and out of commits and pull requests. For a pull request, use
+  pictures of the drawing alone.
+- Before you commit, zoom in on the label you drew, and search the files for the real number.
 
 ## Ask, don't guess
 
 Ask for what is missing before you draw: the whole front from straight above, close-ups of every area, the lights on in one strong color,
 the whole back, and the label. Also ask for the printed version (US, UK...), the USB IDs, and symbols to leave out.
+If a photo is distorted or lacks detail, ask for another one taken from farther away with the phone's optical zoom.
 Ask again when a legend can't be read or a control can't be named. Don't fill gaps from memory of similar keyboards, or from the maker's pictures.
 
 ## Steps
@@ -69,7 +72,7 @@ Ask again when a legend can't be read or a control can't be named. Don't fill ga
    Then enlarge matching crops of both and list every difference: position, size, stroke thickness, letter shapes, spacing, color, missing marks.
    Fix the list and compare again, until a crop of a few keys shows nothing left to fix. Expect at least three rounds.
 9. **Check.** Run `Scripts/check.sh`. Add a test for the new device to `ShippedDevicesTests`, and a line to the changelog.
-   Search what you are about to commit for the real serial number.
+   Check that the serial number and square code are the made-up ones.
 10. **Show the owner** the comparison: photo, lit and unlit front, back, and the label up close. Say which parts were measured from blurry
     photos. They decide when it matches.
 

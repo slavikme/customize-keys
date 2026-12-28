@@ -17,34 +17,22 @@ Send as many as you can, as detailed as you can. These are the ones used for the
 | <img src="device-photos/3-close-up-right.jpg" width="420" alt="A close-up of the navigation keys and keypad, lit in orange, with small white symbols that aren't lit"> | **The lights on, in one strong color.** It shows which symbols light up and which are only printed. |
 | <img src="device-photos/4-roller-and-buttons.jpg" width="420" alt="A close-up of a roller, four round buttons and the corner of the keyboard"> | **Everything that isn't an ordinary key:** rollers, round buttons, indicator lights and corners. |
 | <img src="device-photos/5-printed-marks.jpg" width="420" alt="A close-up of the maker's name under the keys"> | **Names and marks** printed or engraved on the body. |
-| <img src="device-photos/6-back.jpg" width="420" alt="The whole back from straight above, with the serial number covered"> | **The whole back, from straight above,** with the feet folded in. |
-| <img src="device-photos/7-label.jpg" width="420" alt="The label, sharp enough to read its smallest line, with the serial number and square code covered"> | **The label, filling the frame.** Its smallest line should be easy to read. |
+| <img src="device-photos/6-back.jpg" width="420" alt="The whole back from straight above"> | **The whole back, from straight above,** with the feet folded in. |
+| <img src="device-photos/7-label.jpg" width="420" alt="The label, sharp enough to read its smallest line"> | **The label, filling the frame.** Its smallest line should be easy to read. |
 
 For sharp, useful photos:
 
-- Hold the phone flat above the device. Step back and zoom in 2×, because a close phone bends the edges.
+- **Step back and use your phone's optical zoom.** This is the best tip for a good shot. From a distance the perspective isn't distorted, so
+  keys at the edges keep their true shape, and the zoom lens shows more detail. Choose a real lens, such as 2×, 3× or 5×: digital
+  zoom only enlarges the picture.
+- Hold the phone flat, straight above the middle of what you photograph.
 - Use soft daylight. No flash, no reflections, and no shadow of the phone.
 - Clean the keys and tap the screen to focus. Take each photo twice.
 - Send the original files. Chat apps shrink photos.
 - Say which printed version you have, such as US or UK, and which printed symbols to leave out, if any.
 
-### Cover the serial number first
-
-> [!IMPORTANT]
-> A serial number identifies your own device. Makers use it for warranty and support, so keep it private.
-
-Before you give a photo to anyone, including an AI tool:
-
-1. Cover the **serial number** and any **square code or barcode** beside it, which usually holds the same number. Do this in
-   **every** photo that shows the label, also where it looks too small to read.
-2. Use a **solid shape**. Blur and pixels can sometimes be undone. In Preview, choose **Tools › Annotate › Rectangle** and give it a
-   solid fill. Tape on the label before you take the photo works too.
-3. Export a **new copy**, and send only that one.
-4. Look for other private things: notes on the desk, screens, reflections and papers. Remove the location too: in Preview,
-   **Tools › Show Inspector**, then the GPS tab.
-
-The model, part number and approval numbers are the same for everyone with your version, so leave those readable. The drawing
-gets a made-up serial number, such as `XX0000X00000000`.
+You don't need to edit the photos. The drawing always gets a made-up serial number and square code, and your photos aren't
+added to the repository. In the examples above, the owner's own number is covered only because those photos are published here.
 
 ## 2. Make the drawing
 
@@ -62,7 +50,7 @@ repository, so that they are never committed by accident.
 
 Any editor that saves plain SVG works. The rules are in
 [Device drawings](CONFIG.md#device-drawings), and [the BlackWidow's folder](../Devices/razer-blackwidow-v4-low-profile-hyperspeed-rz03-0527)
-is a complete example.
+is a complete example. On the label, draw a made-up serial number, such as `XX0000X00000000`, and a new square code that holds the same text.
 
 ## 3. Compare it with your photo
 
@@ -75,7 +63,7 @@ photo: give the pixel positions of the device's corners, from the top left and c
 Without `--photo` it only draws both sides.
 
 Look at every key, not only the overall picture. Check the shape of the letters, the space between them, which symbols are lit,
-and every digit on the label.
+and every digit on the label except the made-up serial number.
 
 ## 4. Try it in the app
 
@@ -84,7 +72,7 @@ device on the Keys page and click the **ⓘ** button.
 
 ## 5. Share it
 
-Put the folder in `Devices`, run `Scripts/check.sh` and open a pull request. Attach the picture from step 3, after
-checking that the serial number is covered in it. Don't add your photos to the repository.
+Put the folder in `Devices`, run `Scripts/check.sh` and open a pull request. Attach the pictures of
+the drawing that `Scripts/render-device.sh Devices/your-device` makes. Your photos stay with you.
 
 Names and logos on a device belong to their owners. Redraw them only as they appear on it, and never copy the maker's files.
