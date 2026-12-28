@@ -402,4 +402,60 @@ struct ShippedDevicesTests {
         let expected = RazerProtocol.keys.map { "razer.\($0.id)" } + letters + (1...12).map { "keyboard.f\($0)" } + ["name:Fn"]
         #expect(expected.filter { !drawn.contains($0) } == [])
     }
+
+    @Test func lightsAreDrawn() {
+        for entry in library.entries {
+            for (layout, drawing) in entry.drawings {
+                let drawn = Set(drawing.controls.compactMap(\.key))
+                #expect((entry.file.lights?.positions.keys.filter { !drawn.contains($0) } ?? []) == [], "\(entry.file.id), \(layout)")
+            }
+        }
+    }
+
+    /// Places the owner of one confirmed by eye.
+    @Test func blackWidowLightsAreWhereTheyWereSeen() throws {
+        let lights = try #require(library.entry(for: HardwareID(vendorID: 0x1532, productID: 0x02CC))?.file.lights)
+        #expect(lights.rows.count == 7 && lights.columns == 22)
+        for (key, row, column) in [("razer.m1", 0, 2), ("razer.next", 0, 17), ("keyboard.escape", 1, 1), ("keyboard.f8", 1, 9), ("keyboard.f9", 1, 11), ("keyboard.f12", 1, 14), ("keyboard.equals", 2, 12), ("keyboard.delete", 2, 14), ("razer.ai", 1, 20), ("keyboard.r", 3, 4), ("keyboard.capsLock", 4, 0),
+                                   ("keyboard.a", 4, 2), ("keyboard.space", 6, 6), ("razer.copilot", 6, 12), ("keyboard.left", 6, 14), ("keyboard.keypad0", 6, 18), ("keyboard.keypadPeriod", 6, 20)] {
+            #expect(lights.positions[KeyID(key)!] == .init(row: row, column: column), "\(key)")
+        }
+        for key in "abcdefghijklmnopqrstuvwxyz0123456789" { #expect(lights.positions[KeyID("keyboard.\(key)")!] != nil) }
+        #expect(KeyLights(lights.text) == lights)
+    }
+
+    @Test func rollerNeedsTheCable() throws {
+        let model = try #require(RazerProtocol.model(vendorID: 0x1532, productID: 0x02C9))
+        for key in ["razer.rollerUp", "razer.rollerDown"] {
+            #expect(model.unavailable(KeyID(key)!, productID: 0x02C9) == "Turning the roller needs the cable")
+            #expect(model.unavailable(KeyID(key)!, productID: 0x02CC) == nil)
+        }
+        for product in model.productIDs { #expect(model.unavailable(KeyID("razer.m1")!, productID: product) == nil && model.unavailable(KeyID("razer.rollerPress")!, productID: product) == nil) }
+    }
+
+    @Test func refusesTooManyLights() throws {
+        let start = #"{"format": 1, "id": "x", "name": "X", "maker": "X", "kind": "keyboard", "match": [{"vendorID": 1, "productIDs": [1]}], "layouts": [{"id": "us", "name": "US", "file": "a.svg"}], "lights": ["#
+        func read(_ rows: [String]) throws -> DeviceFile { try DeviceFile.read(start + rows.map { "\"\($0)\"" }.joined(separator: ",") + "]}") }
+        let widest = Array(repeating: "-", count: 32).joined(separator: " ")
+        #expect(try read(Array(repeating: widest, count: 16)).lights?.columns == 32)
+        for rows in [Array(repeating: "-", count: 17), [widest + " -"]] {
+            #expect { try read(rows) } throws: { ($0 as? ConfigError)?.path == "lights" }
+        }
+    }
+
+    /// The folder for the user's own devices usually doesn't exist when the app starts.
+    @MainActor @Test func noticesAFolderMadeLater() async throws {
+        let parent = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString), folder = parent.appending(path: "devices")
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: parent) }
+        var changes = 0
+        let watcher = DeviceLibrary.watch([folder]) { changes += 1 }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(changes == 0)
+        try FileManager.default.createDirectory(at: folder.appending(path: "mine"), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: folder.appending(path: "mine/device.json"))
+        for _ in 0..<50 where changes == 0 { try await Task.sleep(for: .milliseconds(100)) }
+        #expect(changes > 0)
+        withExtendedLifetime(watcher) {}
+    }
 }

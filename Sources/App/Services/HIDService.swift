@@ -74,7 +74,10 @@ final class HIDService {
     /// The lighting the user chose for a device, or nil to leave it alone.
     var lighting: (HardwareID) -> Lighting? = { _ in nil }
 
-    func updateLighting() { for device in devices { vendors[device.id]?.setLighting(lighting(device.hardware)) } }
+    /// Where a device's lights are, if that is known.
+    var keyLights: (HardwareID) -> KeyLights? = { _ in nil }
+
+    func updateLighting() { for device in devices { vendors[device.id]?.setLighting(lighting(device.hardware), lights: keyLights(device.hardware)) } }
 
     /// Fn was pressed or released on a device whose Fn functions the app has to do.
     var onFn: () -> Void = {}
@@ -177,7 +180,7 @@ final class HIDService {
         guard IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted else { return .off }
         if !control.isOpen { open(control, supported: true) }
         vendor.setActive(vendorsEnabled)
-        vendor.setLighting(lighting(members[0].info.hardware))
+        vendor.setLighting(lighting(members[0].info.hardware), lights: keyLights(members[0].info.hardware))
         return vendor.state
     }
 

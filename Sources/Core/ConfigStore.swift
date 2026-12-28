@@ -148,7 +148,7 @@ public final class ConfigStore {
 
 /// Reports changes to files in some folders, however an editor saves them.
 @MainActor
-private final class FolderWatcher {
+public final class FolderWatcher {
     private nonisolated(unsafe) var stream: FSEventStreamRef?
     @MainActor private final class Box { let action: @MainActor () -> Void; init(_ action: @escaping @MainActor () -> Void) { self.action = action } }
 

@@ -185,7 +185,7 @@ private struct LightingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             main
-            if item.keyLights != nil, let shown, shown.on {
+            if model.keyLights(for: item) != nil, let shown, shown.on {
                 HStack(spacing: 12) {
                     Image(systemName: "keyboard").foregroundStyle(.secondary).frame(width: 18)
                     Text(shown.keys.isEmpty ? "All keys have the same color" : shown.keys.count == 1 ? "1 key has its own color" : "\(shown.keys.count) keys have their own color").foregroundStyle(.secondary)
@@ -196,7 +196,7 @@ private struct LightingCard: View {
         }
         .card(padding: 11)
         .sheet(isPresented: $isColoringKeys) {
-            if let lights = item.keyLights, let shown {
+            if let lights = model.keyLights(for: item), let shown {
                 KeyColorsSheet(lights: lights, lighting: Lighting(on: shown.on, color: color, brightness: shown.brightness, keys: shown.keys)) { keys in
                     // The other keys keep the colour they have now.
                     change { $0.keys = keys; $0.color = $0.color ?? color ?? .white }

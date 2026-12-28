@@ -11,11 +11,6 @@ struct DeviceItem: Identifiable, Equatable {
     var kind: DeviceKind
     var connected: ConnectedDevice?
     var saved: SavedDevice?
-
-    /// Where its keys' lights are, if single keys can be coloured.
-    var keyLights: KeyLights? {
-        connected.flatMap { RazerProtocol.model(vendorID: $0.hardware.vendorID, productID: $0.hardware.productID)?.keyLights }
-    }
 }
 
 struct Trigger: Equatable {
@@ -46,6 +41,8 @@ final class AppModel {
     private(set) var config = Config()
     private(set) var problem: ConfigError?
     private(set) var warnings: [String] = []
+    /// Devices with a drawing: those shipped with the app, then the user's own.
+    private(set) var library: DeviceLibrary
     private(set) var devices: [DeviceItem] = []
     private(set) var permissions = PermissionReading()
     private(set) var loginStatus = SMAppService.Status.notRegistered
@@ -84,6 +81,8 @@ final class AppModel {
     @ObservationIgnored private var running: Set<String> = []
     @ObservationIgnored private var brightnessTask: Task<Void, Never>?
     @ObservationIgnored private var statusTask: Task<Void, Never>?
+    @ObservationIgnored private let deviceFolders: [URL]
+    @ObservationIgnored private var libraryWatcher: FolderWatcher?
     @ObservationIgnored private var lastNotified: [String: Date] = [:]
     @ObservationIgnored private var observers: [Any] = []
     @ObservationIgnored private var session = SessionState.active
@@ -97,6 +96,8 @@ final class AppModel {
 
     init(folder: URL = AppInfo.configFolder, isPreview: Bool = false) {
         store = ConfigStore(folder: folder)
+        deviceFolders = [Bundle.main.url(forResource: "Devices", withExtension: nil), folder.appending(path: "devices")].compactMap(\.self)
+        library = DeviceLibrary(folders: deviceFolders)
         self.isPreview = isPreview
     }
 
@@ -113,10 +114,12 @@ final class AppModel {
         effects.onMessage = { [weak self] in self?.showToast($0, $1) }
         hid.onDevicesChanged = { [weak self] in self?.devicesChanged() }
         hid.lighting = { [weak self] in self?.config.device(for: $0)?.lighting }
+        hid.keyLights = { [weak self] in self?.library.entry(for: $0)?.file.lights }
         hid.onLighting = { [weak self] in self?.lightingNow[$0] = $1; self?.writeStatusSoon() }
         hid.onBrightness = { [weak self] in self?.brightnessChanged(on: $0, level: $1) }
         hid.onFn = { [weak self] in self?.updateBlocking() }
         hid.onKey = { [weak self] in self?.received($0, $1, $2) }
+        libraryWatcher = DeviceLibrary.watch(deviceFolders) { [weak self] in self?.reloadLibrary() }
         configChanged()
         hid.start()
         refreshPermissions()
@@ -185,13 +188,22 @@ final class AppModel {
         config = store.config
         if problem != store.problem, let new = store.problem { notify("config", title: "Your config file has a mistake", body: new.localizedDescription) }
         problem = store.problem
-        warnings = store.warnings
+        updateWarnings()
         hid.vendorsEnabled = !config.settings.paused
         hid.updateLighting()
         if before.activeConfiguration != config.activeConfiguration || before.settings.paused != config.settings.paused {
             gestures = GestureEngine()
         }
         devicesChanged()
+    }
+
+    private func updateWarnings() { warnings = store.warnings + library.problems.map { "Device “\($0.folder)”: \($0.message)" } }
+
+    private func reloadLibrary() {
+        library = DeviceLibrary(folders: deviceFolders)
+        updateWarnings()
+        hid.updateLighting()
+        writeStatusSoon()
     }
 
     /// Makes a change and saves it. Returns whether that worked.
@@ -264,6 +276,17 @@ final class AppModel {
         gestures.forget { key in !hid.devices.contains { $0.id == key.device } }
         updateBlocking()
         writeStatusSoon()
+    }
+
+    /// The device's drawing and details, if there are any.
+    func entry(for item: DeviceItem) -> DeviceLibrary.Entry? {
+        item.connected.flatMap { library.entry(for: $0.hardware) } ?? item.saved.flatMap { library.entry(for: $0.match) }
+    }
+
+    /// Where its keys' lights are, if single keys can be coloured. A device file alone isn't enough: the app must know the model too.
+    func keyLights(for item: DeviceItem) -> KeyLights? {
+        guard let hardware = item.connected?.hardware, RazerProtocol.model(vendorID: hardware.vendorID, productID: hardware.productID) != nil else { return nil }
+        return library.entry(for: hardware)?.file.lights
     }
 
     private func guessKind(_ saved: SavedDevice) -> DeviceKind {
@@ -552,7 +575,7 @@ final class AppModel {
                 ])),
                 ("specialKeys", item.connected?.vendorState == nil ? nil : .array(RazerProtocol.keys.map { .string("\(RazerProtocol.moduleID).\($0.id)") })),
                 ("supportsLighting", item.connected?.vendorState == nil ? nil : .bool(true)),
-                ("lightableKeys", item.keyLights.map { .array($0.positions.keys.map(\.description).sorted().map(JSONValue.string)) }),
+                ("lightableKeys", keyLights(for: item).map { .array($0.positions.keys.map(\.description).sorted().map(JSONValue.string)) }),
                 ("lightingNow", lightingJSON(item)),
             ])
         }

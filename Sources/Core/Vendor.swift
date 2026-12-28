@@ -128,21 +128,16 @@ public enum RazerProtocol {
         /// Connections on which the interface that scrolls belongs to the roller alone. A dongle may also carry
         /// a mouse, which must never be taken over.
         public let rollerProductIDs: Set<Int>
-        /// Where each key's light is, as measured on this model with `Scripts/measure-key-lights.sh`. Nil until then,
-        /// and the app doesn't offer colours for single keys.
-        public var keyLights: KeyLights?
+
+        /// Why a key can't be used on this connection, or nil if it can.
+        public func unavailable(_ key: KeyID, productID: Int) -> String? {
+            guard case .vendor(RazerProtocol.moduleID, let id) = key, [rollerUp.id, rollerDown.id].contains(id), !rollerProductIDs.contains(productID) else { return nil }
+            return "Turning the roller needs the cable"
+        }
     }
 
     public static let models = [
-        Model(name: "BlackWidow V4 Low-Profile HyperSpeed", productIDs: [0x02CC, 0x02C9], transactionID: 0x1F, rollerProductIDs: [0x02CC], keyLights: KeyLights("""
-            -           -           razer.m1   razer.m2 razer.m3 razer.m4 -     -  -  -     -           -           -             -            -      razer.previous razer.playPause razer.next -       -           -            -
-            -           escape      f1         f2       f3       f4       f5    f6 f7 f8    -           f9          f10           f11          f12    printScreen    scrollLock      pause      -       -           razer.ai     -
-            grave       1           2          3        4        5        6     7  8  9     0           minus       equals        -            delete insert         home            pageUp     numLock keypadSlash keypadStar   keypadMinus
-            tab         q           w          e        r        t        y     u  i  o     p           leftBracket rightBracket  backslash    -      forwardDelete  end             pageDown   keypad7 keypad8     keypad9      keypadPlus
-            capsLock    -           a          s        d        f        g     h  j  k     l           semicolon   quote         -            return -              -               -          keypad4 keypad5     keypad6      -
-            leftShift   -           z          x        c        v        b     n  m  comma period      slash       -             rightShift   -      -              up              -          keypad1 keypad2     keypad3      keypadEnter
-            leftControl leftCommand leftOption -        -        -        space -  -  -     rightOption -           razer.copilot rightControl left   down           right           -          keypad0 -           keypadPeriod -
-            """)),
+        Model(name: "BlackWidow V4 Low-Profile HyperSpeed", productIDs: [0x02CC, 0x02C9], transactionID: 0x1F, rollerProductIDs: [0x02CC]),
     ]
 
     public static func model(vendorID: Int?, productID: Int?) -> Model? {

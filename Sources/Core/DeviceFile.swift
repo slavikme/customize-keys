@@ -13,6 +13,8 @@ public struct DeviceFile: Equatable, Sendable {
     public static let currentFormat = 1
     /// Each one is a file to read and keep in memory.
     static let maximumLayouts = 20
+    /// Far more than any keyboard has. Row and column numbers must fit in the commands sent to it.
+    static let maximumLights = (rows: 16, columns: 32)
 
     public let id: String, name: String, maker: String
     public let kind: DeviceKind
@@ -66,6 +68,9 @@ public struct DeviceFile: Equatable, Sendable {
             let rows = try root.strings("lights")
             guard !rows.contains(where: { $0.contains(where: \.isNewline) }), let lights = KeyLights(rows.joined(separator: "\n")) else {
                 throw root.fail("lights", "should be rows with the same number of known keys or -, and no key twice")
+            }
+            guard lights.rows.count <= Self.maximumLights.rows, lights.columns <= Self.maximumLights.columns else {
+                throw root.fail("lights", "can't have more than \(Self.maximumLights.rows) rows or \(Self.maximumLights.columns) columns")
             }
             self.lights = lights
         }

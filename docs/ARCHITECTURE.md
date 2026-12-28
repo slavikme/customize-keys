@@ -39,6 +39,7 @@ Separately, `KeyBlocker` stops the usual job of keys that ask for it.
 | How keys are named | `Core/KeyID.swift` |
 | Press, double press, hold | `Core/Gestures.swift` |
 | Reading devices | `App/Services/HIDService.swift` |
+| Device files and drawings | `Devices`, `Core/DeviceLibrary.swift` |
 | Razer | `Core/Vendor.swift`, `App/Services/RazerSupport.swift` |
 | Stopping a key's usual job | `App/Services/KeyBlocker.swift` |
 | Permissions | `Core/Permissions.swift`, `App/Services/PermissionService.swift` |
@@ -76,7 +77,8 @@ with `--probe-permissions` to get a current one.
   the keyboard's own memory, so the app reads it first and writes only what differs. Only effects tested on the model
   are offered.
 - **Colors for single keys need measured positions.** `KeyLights` names the key at each place in a model's grid of
-  lights. Until a model has one, the app doesn't offer them, because a guessed layout would light the wrong keys.
+  lights. It comes from `lights` in the model's `device.json`. Until a model has one, the app doesn't offer them, because
+  a guessed layout would light the wrong keys. A device file alone never makes the app send anything.
 - **Blocked keys are written down** in `blocked-keys.json`, so a crash can't leave them dead.
 - **While the Mac is locked**, only media keys act and nothing is blocked. Presses still reach the app then,
   and a blocked letter could get in the way of a password.

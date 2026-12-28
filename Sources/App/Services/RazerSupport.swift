@@ -18,6 +18,7 @@ final class RazerSupport {
     private var wanted = false
     private var lastReassert = Date.distantPast
     private var lighting: Lighting?
+    private var keyLights: KeyLights?
     private var lightingJob: DispatchWorkItem?
     private(set) var lightingFailed = false
     /// What the keyboard's lights are really doing.
@@ -67,12 +68,12 @@ final class RazerSupport {
 
         /// Writes only what differs, because this goes into the keyboard's own memory, which wears.
         /// Colours for single keys don't, so they are always sent.
-        func apply(_ lighting: Lighting, model: RazerProtocol.Model) -> Bool {
+        func apply(_ lighting: Lighting, lights: KeyLights?, model: RazerProtocol.Model) -> Bool {
             for step in RazerProtocol.lightingSteps(lighting, transactionID: model.transactionID) {
                 let isAlreadySet = step.checks.allSatisfy { ask($0.query)?.starts(with: $0.expected) == true }
                 if !isAlreadySet || (showsKeyColors && lighting.keys.isEmpty), ask(step.packet) == nil { return false }
             }
-            let packets = RazerProtocol.keyColorPackets(lighting, lights: model.keyLights, transactionID: model.transactionID)
+            let packets = RazerProtocol.keyColorPackets(lighting, lights: lights, transactionID: model.transactionID)
             guard packets.allSatisfy({ ask($0) != nil }) else { return false }
             if lighting.on { showsKeyColors = !packets.isEmpty }
             return true
@@ -132,9 +133,10 @@ final class RazerSupport {
     // MARK: Lighting
 
     /// Nil only reads the lighting and leaves it as it is.
-    func setLighting(_ new: Lighting?) {
-        let new = new?.limited(to: model.keyLights)
-        guard new != lighting || !hasStartedLighting else { return }
+    func setLighting(_ new: Lighting?, lights: KeyLights?) {
+        let new = new?.limited(to: lights), hasMoved = lights != keyLights && new?.keys.isEmpty == false
+        keyLights = lights
+        guard new != lighting || hasMoved || !hasStartedLighting else { return }
         lighting = new
         if let new, case .known(let now) = lightingStatus { lightingStatus = .known(now.applying(new)) }
         // Turning the special keys on comes first, and does this when it finishes.
@@ -154,11 +156,11 @@ final class RazerSupport {
         let generation = lightingGeneration
         hasStartedLighting = true
         isSyncing = true
-        let link = link, model = model, chosen = lighting, wanted = onlyReads ? nil : lighting
+        let link = link, model = model, lights = keyLights, chosen = lighting, wanted = onlyReads ? nil : lighting
         // A change that this replaces may still echo for a moment.
         ignoresBrightnessUntil = wanted != nil ? .distantFuture : min(ignoresBrightnessUntil, .now + 1)
         lightingJob = link.schedule(after: delay) {
-            let worked = wanted.map { link.apply($0, model: model) } ?? true
+            let worked = wanted.map { link.apply($0, lights: lights, model: model) } ?? true
             let now = link.readLighting(transactionID: model.transactionID)
             Task { @MainActor in
                 guard generation == self.lightingGeneration else { return }

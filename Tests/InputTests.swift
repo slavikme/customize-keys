@@ -198,17 +198,6 @@ struct RazerTests {
         for level in [0xE6, 0xD9, 0xCC, 0xC0, 0x40, 0x33] as [UInt8] { #expect(start.following(level: level).level.distance(to: level).magnitude <= 1) }
     }
 
-    /// Places the owner of one confirmed by eye.
-    @Test func blackWidowLightsAreWhereTheyWereSeen() throws {
-        let lights = try #require(RazerProtocol.model(vendorID: 0x1532, productID: 0x02CC)?.keyLights)
-        #expect(lights.rows.count == 7 && lights.columns == 22)
-        for (key, row, column) in [("razer.m1", 0, 2), ("razer.next", 0, 17), ("keyboard.escape", 1, 1), ("keyboard.f8", 1, 9), ("keyboard.f9", 1, 11), ("keyboard.f12", 1, 14), ("keyboard.equals", 2, 12), ("keyboard.delete", 2, 14), ("razer.ai", 1, 20), ("keyboard.r", 3, 4), ("keyboard.capsLock", 4, 0),
-                                   ("keyboard.a", 4, 2), ("keyboard.space", 6, 6), ("razer.copilot", 6, 12), ("keyboard.left", 6, 14), ("keyboard.keypad0", 6, 18), ("keyboard.keypadPeriod", 6, 20)] {
-            #expect(lights.positions[KeyID(key)!] == .init(row: row, column: column), "\(key)")
-        }
-        for key in "abcdefghijklmnopqrstuvwxyz0123456789" { #expect(lights.positions[KeyID("keyboard.\(key)")!] != nil) }
-    }
-
     @Test func decodesCopilot() {
         var decoder = RazerProtocol.Decoder()
         let events = decoder.decode([0x04, 0xF6, 0])
@@ -221,7 +210,6 @@ struct RazerTests {
         #expect(lights.positions[KeyID("keyboard.w")!] == .init(row: 1, column: 2))
         #expect(KeyLights(lights.text) == lights)
         #expect(KeyLights("") == nil && KeyLights("a b\nc") == nil && KeyLights("a a") == nil && KeyLights("nothing") == nil)
-        for model in RazerProtocol.models { if let lights = model.keyLights { #expect(KeyLights(lights.text) == lights) } }
     }
 
     @Test func keyColorsCoverEveryLight() throws {

@@ -41,6 +41,14 @@ public struct DeviceLibrary: Sendable {
         self.entries = entries; self.problems = problems
     }
 
+    /// Reports changes in these folders, including ones that don't exist yet, for as long as the result is kept.
+    @MainActor public static func watch(_ folders: [URL], action: @escaping @MainActor () -> Void) -> FolderWatcher {
+        // A folder that doesn't exist yet is only found by its real path. Foundation leaves "/private" out of those.
+        func real(_ url: URL) -> URL? { realpath(url.path, nil).map { path in defer { free(path) }; return URL(filePath: String(cString: path)) } }
+        let named = folders.map { (real($0.deletingLastPathComponent()) ?? $0.deletingLastPathComponent()).appending(path: $0.lastPathComponent) }
+        return FolderWatcher(folders: Set(named + named.compactMap(real)), action: action)
+    }
+
     public func entry(for hardware: HardwareID) -> Entry? {
         entries.last { $0.file.matches(vendorID: hardware.vendorID, productIDs: hardware.productID.map { [$0] } ?? []) }
     }

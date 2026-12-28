@@ -256,13 +256,15 @@ for sample in samples {
 show(lights.frame(test))
 let isGood = isYes("   Is that right, with all other keys dark blue?")
 
-print("\n\(lights.text)\n\n\(lights.positions.count) keys.")
+// The form device.json uses.
+let rows = "\"lights\": [\n" + lights.text.split(separator: "\n").map { "  \"\($0)\"" }.joined(separator: ",\n") + "\n]"
+print("\n\(rows)\n\n\(lights.positions.count) keys.")
 if isDryRun {
     print("This was a dry run, so it isn't the layout of any real keyboard and wasn't saved.")
 } else {
     let file = URL(filePath: "build/key-lights.txt")
     do {
-        try (lights.text + "\n").write(to: file, atomically: true, encoding: .utf8)
+        try (rows + "\n").write(to: file, atomically: true, encoding: .utf8)
         print("Saved in \(file.relativePath).")
     } catch { print("Couldn't save it: \(error.localizedDescription)") }
 }
