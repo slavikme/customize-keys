@@ -96,6 +96,8 @@ enum ScreenRenderer {
                                                     context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!)
                 RunLoop.main.run(until: .now + 0.05)
             }
+            // The app asks macOS whether ⌘ is held, and someone may be using this Mac right now.
+            for _ in 0..<100 where NSEvent.modifierFlags.contains(.command) { RunLoop.main.run(until: .now + 0.1) }
             send(.leftMouseDown, points[0])
             points.dropFirst().forEach { send(.leftMouseDragged, $0) }
             send(.leftMouseUp, points.last!)

@@ -25,7 +25,7 @@ The serial number on a drawing's label is made up. If you type your own, the app
 
 - It's saved only in the app's preferences on this Mac, not in the folder with your configuration.
 - It's never put in an export, a backup made by the app, `status.json`, a notification or a log.
-- To remove it, empty the field and choose Save. Forgetting the device removes it too.
+- To remove it, empty the field and choose Save. Forgetting the device removes it too, unless another device of the same model still shows it.
 - A screenshot of the label shows it, so hide it before you share one.
 
 ## What is saved on your Mac

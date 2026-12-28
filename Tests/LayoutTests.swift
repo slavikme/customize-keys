@@ -115,6 +115,12 @@ struct SVGReaderTests {
         #expect(problem(Data((mark + svg).utf8)) == nil, "a byte order mark alone is fine")
         #expect(problem(Data((mark + #"<?xml version="1.0" encoding="UTF-7"?>"# + hidden + svg).utf8))?.message.contains("UTF-8") == true)
         #expect(problem(Data((#"<?xml version=">" encoding="UTF-7"?>"# + hidden + svg).utf8))?.message.contains("UTF-8") == true)
+        // Only the first declaration is removed, so a second one must not count.
+        for second in [#"<?xml version="1.0" encoding="UTF-7"?>"#, #"<?xml version="1.0" encoding="ISO-8859-1"?>"#] {
+            #expect(problem(Data((#"<?xml version="1.0"?>"# + second + hidden + svg).utf8)) != nil)
+            #expect(problem(Data((#"<?xml version="1.0"?>"# + second + svg).utf8)) != nil)
+            #expect(problem(Data((" " + second + svg).utf8)) != nil)
+        }
         // UTF-16 text made of plain letters is also valid UTF-8, with a zero after each letter.
         #expect(problem(("<!DOCTYPE svg>" + svg).data(using: .utf16LittleEndian)!)?.message.contains("UTF-8") == true)
         // Removing the first line must not move the others.
@@ -669,6 +675,7 @@ struct SerialNumberTests {
         }
         #expect(problem(#"<path data-serial="text" d="M0 0H5V5Z"/>"#) == nil)
         #expect(problem(#"<path data-serial="number" d="M0 0H5V5Z"/>"#)?.contains("data-serial") == true)
+        #expect(problem(#"<path data-serial="code" d="M0 0H5V5Z"/><path data-serial="code" d="M0 0H5V5Z"/>"#)?.contains("twice") == true)
         #expect(problem(#"<g data-key="keyboard.a"><path data-part="cap" data-serial="text" d="M0 0H5V5Z"/></g>"#)?.contains("data-serial") == true)
     }
 }
@@ -697,6 +704,38 @@ struct ListeningTests {
         var keys = SilencedKeys(downBefore: [1, 56])
         let swallowed = [keys.swallows(1, .down), keys.swallows(1, .up), keys.swallows(1, .up), keys.swallows(56, .modifier), keys.swallows(56, .modifier), keys.swallows(9, .up)]
         #expect(swallowed == [true, false, true, false, true, true])
+    }
+}
+
+struct StrangersFilesTests {
+    private func problem(_ content: String, viewBox: String = "0 0 100 40") -> String? {
+        do { _ = try DeviceDrawing(svg: Data(#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="\#(viewBox)">\#(content)</svg>"#.utf8)); return nil } catch { return (error as? DrawingError)?.message }
+    }
+
+    @Test func limitsHowDetailedADrawingIs() {
+        let path = #"<path d="M0 0\#(String(repeating: "h1", count: 30_000))"/>"#
+        #expect(problem(path + path) == nil)
+        #expect(problem(path + path + path)?.contains("too detailed") == true)
+    }
+
+    @Test(arguments: ["0 0 1e6 1e-320", "0 0 1e-320 1e6", "0 0 100 1", "0 0 1 100", "0 0 20000 20000"]) func refusesExtremeSizes(viewBox: String) {
+        #expect(problem("", viewBox: viewBox)?.contains("viewBox") == true)
+    }
+
+    @Test func shortensAndRevealsWhatAFileSays() throws {
+        let parent = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString), folder = parent.appending(path: "device")
+        defer { try? FileManager.default.removeItem(at: parent) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(#"{ "format": 1, "id": "a", "name": "A", "maker": "B", "kind": "\u202e\#(String(repeating: "x", count: 5_000))" }"#.utf8).write(to: folder.appending(path: "device.json"))
+        let message = try #require(DeviceLibrary(folders: [parent]).problems.first?.message)
+        #expect(message.count < 400 && !message.contains("\u{202E}"))
+    }
+
+    @Test func readsManyNamesQuickly() throws {
+        let text = "{" + (0..<50_000).map { "\"n\($0)\":0" }.joined(separator: ",") + "}"
+        let start = ContinuousClock.now
+        _ = try JSONValue.parse(text)
+        #expect(ContinuousClock.now - start < .seconds(3))
     }
 }
 

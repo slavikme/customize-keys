@@ -18,6 +18,12 @@ public struct DeviceLibrary: Sendable {
     /// Why one folder was left out.
     public struct Problem: Equatable, Sendable {
         public let folder: String, message: String
+
+        /// Both can hold text from a stranger's file, and end up in `status.json`, which AI tools read.
+        init(folder: String, message: String) {
+            func short(_ text: String, _ length: Int) -> String { ReviewItem.revealed(text.count > length ? text.prefix(length) + "…" : text) }
+            self.folder = short(folder, 60); self.message = short(message, 300)
+        }
     }
 
     public let entries: [Entry]

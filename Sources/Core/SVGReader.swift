@@ -5,6 +5,8 @@ import Foundation
 /// Files can come from strangers, so nothing here follows a link, opens another file or runs anything.
 final class SVGReader: NSObject, XMLParserDelegate {
     private static let maximumSize = 1_000_000, maximumShapes = 5_000
+    /// Moves, lines and curves of all shapes together. The BlackWidow has under half of this.
+    private static let maximumCommands = 80_000
     private static let shapeNames: Set<String> = ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "text"]
     private static let look: Set<String> = ["id", "transform", "fill", "stroke", "stroke-width", "opacity"]
     /// Every element that can be used, with every attribute it can have.
@@ -41,7 +43,8 @@ final class SVGReader: NSObject, XMLParserDelegate {
     private var openText: (part: DeviceDrawing.Part, string: String)?
     private var bounds = CGRect.zero
     private var body: [DeviceDrawing.Shape] = [], controls: [DeviceDrawing.Control] = []
-    private var shapeCount = 0
+    private var shapeCount = 0, commandCount = 0
+    private var usedMarks: Set<SerialNumber.Mark> = []
     private var usedKeys: Set<KeyID> = [], usedNames: Set<String> = []
     private var failure: DrawingError?
 
@@ -51,7 +54,8 @@ final class SVGReader: NSObject, XMLParserDelegate {
         if let doctype = text.range(of: "<!DOCTYPE", options: .caseInsensitive) {
             throw DrawingError(line: 1 + text[..<doctype.lowerBound].count(where: \.isNewline), message: "Remove <!DOCTYPE>. It can't be used here")
         }
-        let reader = SVGReader(), parser = XMLParser(data: Data(text.utf8))
+        // With a declaration of our own in front, one in the file can't choose another encoding.
+        let reader = SVGReader(), parser = XMLParser(data: Data((#"<?xml version="1.0" encoding="UTF-8"?>"# + text).utf8))
         parser.shouldResolveExternalEntities = false
         parser.delegate = reader
         let finished = parser.parse()
@@ -110,7 +114,9 @@ final class SVGReader: NSObject, XMLParserDelegate {
     func parser(_ parser: XMLParser, foundInternalEntityDeclarationWithName name: String, value: String?) { refuseEntity(parser) }
     func parser(_ parser: XMLParser, foundExternalEntityDeclarationWithName name: String, publicID: String?, systemID: String?) { refuseEntity(parser) }
     func parser(_ parser: XMLParser, foundUnparsedEntityDeclarationWithName name: String, publicID: String?, systemID: String?, notationName: String?) { refuseEntity(parser) }
-    private func refuseEntity(_ parser: XMLParser) { attempt(parser) { throw Problem(message: "<!ENTITY> can't be used") } }
+    func parser(_ parser: XMLParser, foundAttributeDeclarationWithName name: String, forElement element: String, type: String?, defaultValue: String?) { refuseEntity(parser) }
+    func parser(_ parser: XMLParser, foundElementDeclarationWithName name: String, model: String) { refuseEntity(parser) }
+    private func refuseEntity(_ parser: XMLParser) { attempt(parser) { throw Problem(message: "Declarations such as <!ENTITY> can't be used") } }
 
     private func start(_ name: String, _ attributes: Attributes, line: Int) throws {
         guard let allowed = Self.allowed[name] else { throw Problem(message: "<\(name)> can't be used") }
@@ -159,6 +165,9 @@ final class SVGReader: NSObject, XMLParserDelegate {
         guard attributes.values["xmlns"] == "http://www.w3.org/2000/svg" else { throw Problem(message: "<svg> needs xmlns=\"http://www.w3.org/2000/svg\"") }
         guard let text = attributes.values["viewBox"], let box = try? Scanner.numbers(text), box.count == 4, box[2] > 0, box[3] > 0 else {
             throw Problem(message: "<svg> needs a viewBox with four numbers, such as \"0 0 440 140\"")
+        }
+        guard box[2...].allSatisfy({ (1...10_000).contains($0) }), (0.02...50).contains(box[2] / box[3]) else {
+            throw Problem(message: "The viewBox should be 1 to 10,000 wide and high, and not more than 50 times longer one way")
         }
         bounds = CGRect(x: box[0], y: box[1], width: box[2], height: box[3])
     }
@@ -215,11 +224,14 @@ final class SVGReader: NSObject, XMLParserDelegate {
             return
         }
         let commands = try Self.commands(name, attributes).map { $0.applying(style.transform) }
+        commandCount += commands.count
+        guard commandCount <= Self.maximumCommands else { throw Problem(message: "The drawing is too detailed. All paths together can have 80,000 points") }
         var serial: SerialNumber.Mark?
         if let mark = attributes.values["data-serial"] {
             guard control == nil else { throw Problem(message: "data-serial can't be inside a control") }
             serial = SerialNumber.Mark(rawValue: mark)
-            guard serial != nil else { throw Problem(message: "data-serial can only be \"text\" or \"code\"") }
+            guard let serial else { throw Problem(message: "data-serial can only be \"text\" or \"code\"") }
+            guard usedMarks.insert(serial).inserted else { throw Problem(message: "data-serial=\"\(mark)\" is used twice") }
         }
         try append(.init(part: part, commands: commands, text: nil, fill: name == "line" ? nil : style.fill, stroke: style.stroke, lineWidth: style.lineWidth, opacity: style.opacity, serial: serial))
     }

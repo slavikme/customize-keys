@@ -336,8 +336,10 @@ final class AppModel {
     /// Devices of the same model share a drawing. Only twins need to be told apart.
     private func serialKey(_ item: DeviceItem) -> String? {
         if let saved = item.saved, saved.match.serial != nil { return "device:\(saved.id)" }
-        return entry(for: item).map { "drawing:\($0.file.maker) \($0.file.name)" }
+        return entry(for: item).map(Self.serialKey)
     }
+
+    private static func serialKey(_ entry: DeviceLibrary.Entry) -> String { "drawing:\(entry.file.maker) \(entry.file.name)" }
 
     func serial(of item: DeviceItem) -> String { serialKey(item).flatMap { serials[$0] } ?? "" }
 
@@ -430,6 +432,9 @@ final class AppModel {
             config.devices.removeAll { $0.id == id }
             for index in config.configurations.indices { config.configurations[index].mappings.removeAll { $0.device == id } }
         }
+        // Numbers that nothing shows anymore, because a drawing was renamed or a device was removed from the file.
+        let used = Set(library.entries.map(Self.serialKey) + config.devices.map { "device:\($0.id)" })
+        serials = serials.filter { used.contains($0.key) }
     }
 
     private func updateBlocking() {

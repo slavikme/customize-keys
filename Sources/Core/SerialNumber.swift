@@ -157,6 +157,9 @@ private enum Letters {
 
 /// The square code (QR) next to a serial number.
 private enum SquareCode {
+    /// Slow to make.
+    private static let context = CIContext(options: [.cacheIntermediates: false])
+
     static func path(_ text: String, in box: CGRect) -> CGPath? {
         guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
         filter.setValue(Data(text.utf8), forKey: "inputMessage")
@@ -164,7 +167,7 @@ private enum SquareCode {
         guard let image = filter.outputImage else { return nil }
         let size = Int(image.extent.width)
         var pixels = [UInt8](repeating: 255, count: size * size)
-        CIContext(options: [.cacheIntermediates: false]).render(image, toBitmap: &pixels, rowBytes: size, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
+        context.render(image, toBitmap: &pixels, rowBytes: size, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
         let dark = pixels.indices.filter { pixels[$0] < 128 }.map { (x: $0 % size, y: $0 / size) }
         // Without the empty edge around it.
         guard let left = dark.map(\.x).min(), let right = dark.map(\.x).max(), let top = dark.map(\.y).min() else { return nil }

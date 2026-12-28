@@ -86,6 +86,10 @@ To make one from photos, see [Drawing a device](DRAWING_DEVICES.md).
 In a drawing, each key is a `<g data-key="keyboard.a">`. Shapes in it have a `data-part`: `cap` for the key itself, `legend` for symbols the
 light shines through, or `print` for symbols that are only printed. Units are millimeters. If the light doesn't also shine around a key, add `data-light="symbols"` to its `<g>`.
 
+A drawing can only use `g`, `title`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path` and `text`, with plain colors such as `#3a3a3c`, and
+no styles, links or images. It can have 5,000 shapes, 80,000 points and 1 MB. Two more attributes go on a `<g>`: `data-also` lists other keys the same control sends, and
+`data-name` names a control the app can't recognize, instead of `data-key`.
+
 On a drawing of the back, `data-serial="text"` marks the `<path>` of the made-up serial number, and `data-serial="code"` its square code. The app can
 then show the user's own there. That number is never in this file.
 
